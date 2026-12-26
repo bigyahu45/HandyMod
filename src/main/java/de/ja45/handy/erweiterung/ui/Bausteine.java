@@ -126,6 +126,27 @@ public final class Bausteine {
         return z.gekuerzt(varianten[varianten.length - 1], breite);
     }
 
+    /** Bricht {@code text} an Leerzeichen um, höchstens {@code max} Zeilen; die letzte wird gekürzt. Leerer Text gibt keine Zeile. */
+    public static List<String> zeilen(Zeichner z, String text, int breite, int max) {
+        List<String> aus = new java.util.ArrayList<>();
+        String rest = text.replace('\n', ' ').strip();
+        while (!rest.isEmpty() && aus.size() < max) {
+            if (aus.size() == max - 1 || z.font.width(rest) <= breite) {
+                aus.add(z.gekuerzt(rest, breite));
+                break;
+            }
+            String passt = z.font.plainSubstrByWidth(rest, breite);
+            int ende = Math.max(1, passt.length());
+            if (ende < rest.length() && rest.charAt(ende) != ' ') {
+                int luecke = passt.lastIndexOf(' ');
+                ende = luecke > 0 ? luecke : ende;
+            }
+            aus.add(rest.substring(0, ende).strip());
+            rest = rest.substring(ende).strip();
+        }
+        return aus;
+    }
+
     /**
      * Beschriftung links, Wert rechtsbündig bis {@code xRechts}. Der Wert bleibt ganz; die Beschriftung nimmt die erste
      * passende Variante (mit „|“ getrennt) oder wird gekürzt – vorher liefen lange Beschriftungen in den Wert hinein.

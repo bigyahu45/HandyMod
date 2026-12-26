@@ -1,6 +1,7 @@
 package de.ja45.handy.mod.ui;
 
 import com.mojang.blaze3d.Blaze3D;
+import de.ja45.handy.erweiterung.hand.Schirmecken;
 import de.ja45.handy.mod.Tastatur;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.ja45.handy.kern.Tonliste;
@@ -72,7 +73,9 @@ public final class AnpassenScreen extends Bildschirm {
       int vx = px + 14 + (110 - hb) / 2;
       int vy = py + 28 + (vh - hh) / 2;
       z.rund(px + 10, py + 26, 118.0F, vh + 4, 8.0F, -14540249);
+      Schirmecken.dahinter = -14540249;
       this.vorschau.zeichnen(g, e, vx, vy, hb, -1, -1);
+      Schirmecken.dahinter = 0;
       int rx = px + 138;
       int ry = py + 28;
       int rb = pb - 150;

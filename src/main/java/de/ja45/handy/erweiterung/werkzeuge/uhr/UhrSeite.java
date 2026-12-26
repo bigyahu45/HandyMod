@@ -15,6 +15,7 @@ public final class UhrSeite implements Seite {
     private static final String[] TABS = {"Wecker", "Stoppuhr", "Timer"};
     private static int tab;
     private final Rollbereich scroll = new Rollbereich();
+    private final Rollbereich rundenRolle = new Rollbereich();
 
     public UhrSeite() {
     }
@@ -104,7 +105,12 @@ public final class UhrSeite implements Seite {
         List<Long> runden = s.runden();
         int n = runden.size();
         long vorher = runden.stream().mapToLong(Long::longValue).sum();
-        for (int i = 0; i < Math.min(n + (laeuft ? 1 : 0), 8); i++) {
+        y = rundenRolle.beginnen(z, y) - 4;
+        for (int i = 0; i < n + (laeuft ? 1 : 0); i++) {
+            if (!rundenRolle.sichtbar(y, 17)) {
+                y += 17;
+                continue;
+            }
             long dauer;
             String name;
             if (laeuft && i == 0) {
@@ -120,6 +126,7 @@ public final class UhrSeite implements Seite {
             z.textRechts(Stoppuhr.format(dauer), x + b - 4, y + 5, Farben.TEXT);
             y += 17;
         }
+        rundenRolle.beenden(z, y);
     }
 
     // ------------------------------------------------------------------ Timer
@@ -152,13 +159,19 @@ public final class UhrSeite implements Seite {
             stepper(z, cx + r - 26, cy - r - 2, "+10s", () -> Uhr.TIMER.dauer(d + 10_000));
         }
         y = Math.round(cy + r + 12);
-        if (!aktiv) {
+        {
+            // Der Platz bleibt auch bei laufendem Timer frei, sonst springen Start und Pause unter der Maus weg
             int px = x;
             for (int min : new int[] {1, 3, 5, 10, 15, 30}) {
                 String txt = min + " Min.";
                 int w = Bausteine.pillenBreite(z, txt);
-                if (px + w > x + b) {
-                    break;
+                if (px > x && px + w > x + b) {
+                    px = x;
+                    y += 18;
+                }
+                if (aktiv) {
+                    px += w + 4;
+                    continue;
                 }
                 final int m = min;
                 Bausteine.pille(z, px, y, txt, t.dauer() == m * 60_000L ? ORANGE : Farben.FLAECHE,
@@ -198,6 +211,6 @@ public final class UhrSeite implements Seite {
 
     @Override
     public boolean rad(double delta, HandyAnzeige anzeige) {
-        return tab == 0 && scroll.rad(delta);
+        return tab == 0 ? scroll.rad(delta) : tab == 1 && rundenRolle.rad(delta);
     }
 }

@@ -63,6 +63,11 @@ public final class StartseitenAufteilung {
         return seiten;
     }
 
+    /** Wie {@link #aufteilen}, aber ohne auf den Platz zu achten: So wird die eigene Anordnung gespeichert. */
+    public static List<List<String>> ordnen(List<List<String>> gespeichert, List<String> vorhanden, boolean leereBehalten) {
+        return aufteilen(gespeichert, vorhanden, Integer.MAX_VALUE, Integer.MAX_VALUE, leereBehalten);
+    }
+
     /** App von ihrer Seite nehmen und auf Seite {@code seite} an Stelle {@code index} einfügen. */
     public static void verschieben(List<List<String>> seiten, String app, int seite, int index) {
         if (seite < 0) {

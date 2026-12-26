@@ -91,7 +91,7 @@
   }
 
   // Knöpfe, die nur in die echte App führen würden
-  var APP = /^\s*(app öffnen|in der app öffnen|open app|open in app|app holen|get app|get the app|app installieren|install app|use app)\s*$/i;
+  var APP = /^\s*((die )?app öffnen|in (der )?app öffnen|zur app|app (holen|installieren|herunterladen|nutzen|verwenden)|(open|open in|get|install|use|download) (the )?app)\s*$/i;
   function appKnoepfe() {
     if (!daheim) { return; }
     [].forEach.call(document.querySelectorAll('button:not([data-handy]),a:not([data-handy]),[role="button"]:not([data-handy])'), function (e) {

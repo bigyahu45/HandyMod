@@ -379,6 +379,25 @@ public final class WebAppsClientTest {
         ok("Knopf holt das Video zurück ins Handy", mini() == null && ctx.computeOnClient(mc -> WebApp.zeigt(HandyMod.anzeige(), WebApps.YOUTUBE)));
         ok("Es läuft ohne Unterbrechung weiter " + (hatNach("spielt", "pause") ? gemeldet : ""), !hatNach("spielt", "pause"));
 
+        // YouTube schiebt das Video nach dem Ende nach oben weg: Das Fenster darf dann nicht den Rest der Seite zeigen
+        ctx.runOnClient(mc -> HandyMod.anzeige().schliessen());
+        warten(3, () -> mini() != null);
+        js(WebApps.YOUTUBE, "document.getElementById('player').style.transform='translateY(-400px)'");
+        ok("Kleines Fenster verschwindet, wenn das Video von der Seite rutscht", warten(4, () -> mini() == null));
+        js(WebApps.YOUTUBE, "document.getElementById('player').style.transform=''");
+        ok("… und kommt mit dem nächsten Video wieder", warten(4, () -> mini() != null));
+        js(WebApps.YOUTUBE, "document.getElementById('player').style.transform='translateY(-70px)'");
+        ctx.waitTicks(12);
+        ctx.takeScreenshot("videos_14b_halb_draussen");
+        js(WebApps.YOUTUBE, "document.getElementById('player').style.transform='translateY(-400px)'");
+        ok("Kommt keins mehr, geht es nach ein paar Sekunden ganz zu", warten(14, () -> KleinesFenster.app() == null));
+        js(WebApps.YOUTUBE, "document.getElementById('player').style.transform=''");
+        oeffnen(WebApps.YOUTUBE);
+        ctx.waitTicks(10);
+        gemeldet.clear();
+        ctx.runOnClient(mc -> WebApps.YOUTUBE.seite().umschalten());
+        warten(5, () -> hat("spielt"));
+
         // Startbildschirm: auch dann klein weiter, und X beendet es
         bedienen();
         ctx.runOnClient(mc -> HandyMod.anzeige().home());
@@ -474,6 +493,14 @@ public final class WebAppsClientTest {
         ok("Zurückdrehen führt zur Handy-Ansicht", zeile("ansicht=").contains("b=360 ") || warten(5, () -> zeile("groesse=").startsWith("groesse=360x")));
         ctx.waitTicks(16);
 
+        // Neu laden: Chromium weiß noch von der Berührung, sonst liefe das Video danach stumm
+        tippen(60, 24);
+        ctx.waitTicks(6);
+        gemeldet.clear();
+        ctx.runOnClient(mc -> WebApps.YOUTUBE.neuLaden());
+        ok("Nach „Neu laden“ darf das Video mit Ton starten (" + (warten(8, () -> hat("beruehrt=")) ? zeile("beruehrt=") : "nichts") + ")", hat("beruehrt=true"));
+        ctx.waitTicks(16);
+
         // Links: eigene bleiben hier (auch mit target=_blank), fremde gehen in den Browser des Handys
         gemeldet.clear();
         int y = ctx.computeOnClient(mc -> 0) + 92 + 203 + 28;
@@ -533,6 +560,12 @@ public final class WebAppsClientTest {
         ok("… und läuft flüssig weiter (" + z1 + " → " + zeit() + " s)", zeit() > z1 + 2.5);
         ok("Kein Fehler im Puffer", !hat("fehler"));
         ctx.takeScreenshot("videos_21_twitch");
+        ok("„Open the app“ ist ausgeblendet", warten(6, () -> hat("knopf=none")));
+        js(WebApps.TWITCH, "location.href='intent://twitch.tv/testkanal#Intent;scheme=twitch;end'");
+        ctx.waitTicks(30);
+        gemeldet.clear();
+        ok("Ein Sprung in die Twitch-App führt nicht auf eine Fehlerseite", warten(4, () -> hat("laeuft=true"))
+                && ctx.computeOnClient(mc -> WebApps.TWITCH.tab().browser.getCefBrowser().getURL()).startsWith("http://127.0.0.1"));
         tippenUnten(322, 0, true);
         ok("Stream im Vollbild legt das Handy quer", warten(6, () -> lage() != null));
         ctx.waitTicks(24);
@@ -740,6 +773,10 @@ public final class WebAppsClientTest {
             }
         });
         ctx.waitTicks(8);
+    }
+
+    private void js(WebApp a, String skript) {
+        ctx.runOnClient(mc -> a.tab().browser.getCefBrowser().executeJavaScript(skript, "test", 0));
     }
 
     private void gehe(String pfad) {

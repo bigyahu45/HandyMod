@@ -100,4 +100,14 @@ class VideoUmwandlerTest {
             assertTrue(VideoUmwandler.zusage(s) > s * (3_200_000 + 96_000) / 8);
         }
     }
+
+    @Test
+    void adressenFuerAppsWerdenNichtGeoeffnet() {
+        for (String s : new String[] {"intent://twitch.tv/x#Intent;scheme=twitch;end", "twitch://open", "vnd.youtube:abc", "market://details?id=x", "mailto:a@b.c"}) {
+            assertTrue(VideoUmwandler.fuehrtInApp(s), s);
+        }
+        for (String s : new String[] {"https://www.twitch.tv/a:b", "http://127.0.0.1:80/", "about:blank", "data:text/html,x", "mod://mcef/home.html", "BLOB:https://x", ""}) {
+            assertFalse(VideoUmwandler.fuehrtInApp(s), s);
+        }
+    }
 }

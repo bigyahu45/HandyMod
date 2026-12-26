@@ -67,8 +67,10 @@ class WerkzeugeTest {
         assertFalse(new SpielZeit(6000).schlafenMoeglich(false));
         assertTrue(new SpielZeit(6000).schlafenMoeglich(true), "bei Gewitter immer");
         assertTrue(new SpielZeit(13000).schlafenMoeglich(false));
-        assertTrue(new SpielZeit(15000).monsterImFreien(false));
-        assertFalse(new SpielZeit(3000).monsterImFreien(false));
+        assertTrue(new SpielZeit(15000).monsterImFreien(false, false));
+        assertFalse(new SpielZeit(3000).monsterImFreien(false, false));
+        assertFalse(new SpielZeit(3000).monsterImFreien(true, false));
+        assertTrue(new SpielZeit(3000).monsterImFreien(true, true));
         assertEquals("Vollmond", new SpielZeit(100).mondphaseName());
         assertEquals("Neumond", new SpielZeit(4L * 24000 + 18000).mondphaseName());
         assertEquals(0, new SpielZeit(8L * 24000).mondphase());
@@ -118,6 +120,15 @@ class WerkzeugeTest {
         assertEquals("1.234.567.000", r.anzeige());
         r.eingeben("÷1000");
         assertEquals("1.234.567", r.gleich(), "mit großem Ergebnis weiterrechnen");
+        r.taste('5');
+        assertEquals("", r.letzterAusdruck(), "die alte Rechnung verschwindet");
+        r.allesLoeschen();
+        r.eingeben("9999999999999*9999999999999*9999999999999");
+        assertEquals(40, r.ausdruck().length(), "mehr als 40 Zeichen kann man nicht tippen");
+        r.gleich();
+        int lang = r.ausdruck().length();
+        r.eingeben("+1");
+        assertEquals(lang + 2, r.ausdruck().length(), "mit einem langen Ergebnis geht es trotzdem weiter");
     }
 
     @Test

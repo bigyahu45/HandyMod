@@ -10,9 +10,9 @@ public enum Berechtigung {
     ABBAUEN(0, "abbauen", "Abbauen", "Blöcke abbauen"),
     BAUEN(1, "bauen", "Bauen", "Blöcke platzieren"),
     RENNEN(2, "rennen", "Rennen", "Sprinten"),
-    KAEMPFEN(3, "kaempfen", "Kämpfen", "Spieler und Mobs angreifen"),
+    KAEMPFEN(3, "kaempfen", "Kämpfen", "Spieler und Mobs"),
     ESSEN(4, "essen", "Essen", "Nahrung essen"),
-    INTERAGIEREN(5, "interagieren", "Interagieren", "Türen, Truhen, Knöpfe, Dorfbewohner …");
+    INTERAGIEREN(5, "interagieren", "Interagieren", "Türen, Truhen …");
 
     private final int bit;
     private final String schluessel;

@@ -22,6 +22,7 @@ header b{flex:1;font-size:18px}header button,header select{background:#272727;co
 function melde(t){fetch('/melde?'+encodeURIComponent(t));}
 var v=document.getElementById('v'),p=document.getElementById('player'),q=new URLSearchParams(location.search);
 melde('seite='+location.pathname+location.search);
+melde('beruehrt='+navigator.userActivation.hasBeenActive);
 addEventListener('pageshow',function(e){if(e.persisted)melde('seite='+location.pathname+location.search);});
 melde('ansicht= b='+innerWidth+' h='+innerHeight+' dpr='+devicePixelRatio.toFixed(2)+' touch='+navigator.maxTouchPoints+' dunkel='+matchMedia('(prefers-color-scheme: dark)').matches+' ua='+navigator.userAgent);
 for(var i=0,s='';i<40;i++)s+='<a class="reihe" href="/watch?v='+(i+10)+'"><div class="bild" style="background:hsl('+i*37+',55%,45%)"></div><div>Video Nummer '+(i+1)+'<br><small>Kanal '+(i%5+1)+' · '+(i*13+4)+' Tsd. Aufrufe</small></div></a>';

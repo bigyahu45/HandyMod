@@ -57,4 +57,15 @@ class StartseitenAufteilungTest {
     void ersteSeiteBleibtAuchLeer() {
         assertEquals(List.of(List.of()), StartseitenAufteilung.aufteilen(new ArrayList<>(), List.of(), 3, 3, false));
     }
+
+    @Test
+    void kuerzeresModellRaeumtNichtUm() {
+        List<String> apps = List.of("a", "b", "c", "d", "e", "f");
+        var eigene = StartseitenAufteilung.ordnen(seiten(List.of("f", "e", "d", "c"), List.of("b")), apps, false);
+        assertEquals(List.of(List.of("f", "e", "d", "c"), List.of("b", "a")), eigene);
+        // auf dem kurzen Handy passen nur zwei auf die erste Seite …
+        assertEquals(List.of(List.of("f", "e"), List.of("d", "c", "b"), List.of("a")), StartseitenAufteilung.aufteilen(eigene, apps, 2, 3, false));
+        // … auf dem langen liegt danach alles wieder wie vorher
+        assertEquals(eigene, StartseitenAufteilung.aufteilen(eigene, apps, 9, 15, false));
+    }
 }

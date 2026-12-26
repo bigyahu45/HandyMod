@@ -8,8 +8,6 @@ import java.nio.file.Path;
 import java.time.LocalTime;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
 /** Wecker, Timer und Stoppuhr – laufen auch, wenn das Handy zu ist. Klingeln = Ton + Hinweis oben rechts + Mitteilung. */
@@ -97,10 +95,7 @@ public final class Uhr {
     }
 
     public static void klingeln(String titel, String text) {
-        Minecraft mc = Minecraft.getInstance();
         klingelnRest = Mitteilungen.nichtStoeren() ? 0 : 60;
-        SystemToast.add(mc.gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal(titel),
-                Component.literal(text));
         Mitteilungen.hinzufuegen("Uhr", "app_uhr", titel, text, () -> HandyIntegration.oeffnen(new UhrSeite()));
     }
 }

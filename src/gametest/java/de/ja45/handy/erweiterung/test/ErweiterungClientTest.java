@@ -154,6 +154,11 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 bericht();
                 return;
             }
+            if (System.getenv("HANDY_NUR_FUNDE") != null) {
+                FundeTest.test(ctx, welt, this::pruefen);
+                bericht();
+                return;
+            }
             if (System.getenv("HANDY_NUR_VIDEO") != null) {
                 videoAufnahmeTest(ctx);
                 bericht();
@@ -259,6 +264,8 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 bericht();
                 return;
             }
+
+            FundeTest.test(ctx, welt, this::pruefen);
 
             // 3) AppStore öffnen
             ctx.runOnClient(mc -> HandyIntegration.oeffnen(new AppStoreSeite()));

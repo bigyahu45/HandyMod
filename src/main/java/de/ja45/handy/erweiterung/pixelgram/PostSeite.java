@@ -21,6 +21,8 @@ public final class PostSeite implements Seite {
     private final Rollbereich rolle = new Rollbereich();
     private final Eingabe eingabe = new Eingabe(Pixelgram.MAX_TEXT, "Kommentieren …");
     private long geoeffnet;
+    /** So viele Kommentare gab es beim Absenden des eigenen; -1 = keiner unterwegs. */
+    private int gesendetBei = -1;
 
     public PostSeite(String id) {
         this.id = id;
@@ -36,7 +38,7 @@ public final class PostSeite implements Seite {
 
     @Override
     public boolean dunkleStatusleiste() {
-        return true;
+        return false;
     }
 
     @Override
@@ -75,6 +77,10 @@ public final class PostSeite implements Seite {
             for (Pixelgram.Kommentar k : l) {
                 y = kommentar(z, p, k, y);
             }
+        }
+        if (gesendetBei >= 0 && l != null && l.size() > gesendetBei) {
+            gesendetBei = -1;
+            rolle.nachUnten(); // erst jetzt steht der eigene Kommentar da
         }
         rolle.beenden(z, y + 4);
         // Eingabe unten
@@ -120,7 +126,8 @@ public final class PostSeite implements Seite {
         }
         Pixelgram.kommentieren(id, t);
         eingabe.leeren();
-        rolle.nachUnten();
+        List<Pixelgram.Kommentar> l = Pixelgram.kommentare(id);
+        gesendetBei = l == null ? 0 : l.size();
     }
 
     @Override

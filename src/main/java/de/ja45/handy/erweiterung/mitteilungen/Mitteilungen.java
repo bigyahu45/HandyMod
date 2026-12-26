@@ -102,7 +102,7 @@ public final class Mitteilungen {
     private static Daten daten = new Daten();
     /** Apps, die Mitteilungen schicken können, auch wenn noch keine kam. */
     private static final List<String> BEKANNT = List.of("Messenger", "Pixelgram", "Family Link", "Uhr", "Karte", "Todes-App", "Haustier",
-            "Schrittzähler", "Update");
+            "Schrittzähler", "Spielhalle", "Update");
 
     public static synchronized void initialisieren(java.nio.file.Path ordner) {
         datei = new de.ja45.handy.erweiterung.storage.JsonDatei<>(ordner.resolve("mitteilungen.json"), Daten.class, Daten::new);

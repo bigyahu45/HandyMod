@@ -97,9 +97,9 @@ public final class AppDetailSeite implements Seite {
         if (status == AppStatus.INSTALLIERT && app.entfernbar()) {
             boolean bestaetigen = System.currentTimeMillis() < entfernenBestaetigenBis;
             Bausteine.karte(z, x, y, b, 20);
-            String t = bestaetigen ? (b >= 150 ? "Wirklich entfernen? Nochmal tippen" : "Nochmal tippen")
-                    : (b >= 110 ? "App deinstallieren" : "Entfernen");
-            z.textMitte(z.gekuerzt(t, b - 8), x + b / 2, y + 6, Farben.ROT);
+            String t = bestaetigen ? Bausteine.passend(z, b - 8, "Wirklich entfernen? Nochmal tippen", "Wirklich? Nochmal tippen", "Nochmal tippen")
+                    : Bausteine.passend(z, b - 8, "App deinstallieren", "Entfernen");
+            z.textMitte(t, x + b / 2, y + 6, Farben.ROT);
             rolle.klickbar(z, x, y, b, 20, () -> {
                 if (System.currentTimeMillis() < entfernenBestaetigenBis) {
                     inst.deinstallieren(appId);

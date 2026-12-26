@@ -73,8 +73,8 @@ final class Widgets {
             z.kreis(sx, sy, 4.5f, 0xFFFFD84D);
         }
         String wetter = mc.level.isThundering() ? "Gewitter" : mc.level.isRaining() ? "Regen" : "Klar";
-        z.text(z.gekuerzt(zeit.tageszeitName() + " · " + wetter, w - 10), x + 6, y + h - 22, Farben.WEISS);
-        z.text(z.gekuerzt("Tag " + zeit.tag(), w - 10), x + 6, y + h - 12, 0xC0FFFFFF);
+        z.text(z.gekuerzt(zeit.tageszeitName(), w - 10), x + 6, y + h - 22, Farben.WEISS);
+        z.text(Bausteine.passend(z, w - 10, wetter + " · Tag " + zeit.tag(), wetter), x + 6, y + h - 12, 0xC0FFFFFF);
         if (klick && installiert("wetter")) {
             z.klickbar(x, y, w, h, () -> HandyIntegration.oeffnen(new WetterSeite()));
         }

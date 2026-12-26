@@ -249,8 +249,8 @@ public final class WebApp {
     }
 
     void neuLaden() {
-        if (tab != null) {
-            tab.browser.getCefBrowser().reload();
+        if (tab != null && seite != null) {
+            seite.neuLaden();
         }
     }
 

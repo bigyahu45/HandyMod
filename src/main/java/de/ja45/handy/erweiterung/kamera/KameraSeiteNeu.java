@@ -86,7 +86,9 @@ public final class KameraSeiteNeu {
         // links: Fotos
         int bx = z.x + 14;
         z.rund(bx, ky - 12, 24, 24, 6f, 0xFF2C2C2E);
-        z.textMitte("▦", bx + 12, (int) ky - 4, Farben.WEISS);
+        for (int i = 0; i < 4; i++) {
+            z.rund(bx + 6.5f + i % 2 * 6, ky - 5.5f + i / 2 * 6, 5, 5, 1.2f, Farben.WEISS);
+        }
         z.klickbar(bx, (int) ky - 12, 24, 24, () -> HandyIntegration.oeffnen(new FotosSeite()));
         z.textMitte("Fotos", bx + 12, (int) ky + 15, Farben.TEXT_GRAU);
 

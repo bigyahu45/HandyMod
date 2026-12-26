@@ -588,8 +588,8 @@ public final class RelayServer {
                 boolean video = "video".equals(typ);
                 boolean pgBild = "pg_bild".equals(typ);
                 if (pgBild ? s.bildDrosseln() : video ? s.videoDrosseln() : audio ? s.audioDrosseln() : s.drosseln()) {
-                    if (video || pgBild) {
-                        continue; // zu viele Bilder: still verwerfen statt Fehlermeldung
+                    if (video || pgBild || audio) {
+                        continue; // zu viele Bilder oder Tonpakete (etwa nach einem Netzstau): still verwerfen statt Fehlermeldung
                     }
                     fehler(s, "Zu viele Nachrichten – kurz warten.");
                     continue;

@@ -41,6 +41,11 @@ public final class NeueStartSeite {
     private static boolean gewischt;
     private static de.ja45.handy.erweiterung.storage.JsonDatei<StartseiteDaten> datei;
     private static StartseiteDaten daten = new StartseiteDaten();
+    /**
+     * Die Seiten, wie sie gerade zu sehen sind. Auf einem kürzeren Modell passt weniger auf eine Seite: Was übersteht, rutscht
+     * nur hier weiter. Gespeichert bleibt die eigene Anordnung, bis man selbst etwas verschiebt.
+     */
+    private static List<List<String>> sicht = new ArrayList<>();
     /** Platz pro Seite vom letzten Bild (für Verschieben/Aufteilen außerhalb des Zeichnens). */
     private static int kapErste = 9;
     private static int kapWeitere = 15;
@@ -82,14 +87,15 @@ public final class NeueStartSeite {
                 s.replaceAll(x -> "app_nachrichten".equals(x) ? "app_messenger" : x);
             }
         }
-        List<List<String>> geordnet = StartseitenAufteilung.aufteilen(daten.seiten, new ArrayList<>(da.keySet()), kapErste, kapWeitere,
-                bearbeiten);
+        List<String> namen = new ArrayList<>(da.keySet());
+        List<List<String>> geordnet = StartseitenAufteilung.ordnen(daten.seiten, namen, bearbeiten);
         if (!geordnet.equals(daten.seiten)) {
             daten.seiten = geordnet;
             speichern();
         }
+        sicht = StartseitenAufteilung.aufteilen(geordnet, namen, kapErste, kapWeitere, bearbeiten);
         List<List<StartSeite.App>> aus = new ArrayList<>();
-        for (List<String> s : geordnet) {
+        for (List<String> s : sicht) {
             List<StartSeite.App> l = new ArrayList<>();
             for (String sym : s) {
                 StartSeite.App a = da.get(sym);
@@ -114,7 +120,7 @@ public final class NeueStartSeite {
     /** App {@code symbol} an die Stelle von {@code ziel} schieben (auch über Seiten hinweg). */
     public static void verschieben(String symbol, String zielSymbol) {
         seiten();
-        int[] z = StartseitenAufteilung.finden(daten.seiten, zielSymbol);
+        int[] z = StartseitenAufteilung.finden(sicht, zielSymbol);
         if (z == null || symbol.equals(zielSymbol)) {
             return;
         }
@@ -124,17 +130,31 @@ public final class NeueStartSeite {
     /** App auf Seite {@code s} an Stelle {@code index} legen. */
     public static void verschiebenNach(String symbol, int s, int index) {
         seiten();
-        StartseitenAufteilung.verschieben(daten.seiten, symbol, s, index);
-        daten.seiten = StartseitenAufteilung.aufteilen(daten.seiten, new ArrayList<>(vorhandene().keySet()), kapErste, kapWeitere, true);
+        List<List<String>> neu = kopie(sicht);
+        StartseitenAufteilung.verschieben(neu, symbol, s, index);
+        uebernehmen(StartseitenAufteilung.aufteilen(neu, new ArrayList<>(vorhandene().keySet()), kapErste, kapWeitere, true));
+    }
+
+    private static List<List<String>> kopie(List<List<String>> seiten) {
+        List<List<String>> neu = new ArrayList<>();
+        seiten.forEach(s -> neu.add(new ArrayList<>(s)));
+        return neu;
+    }
+
+    /** Selbst umgeräumt: Ab jetzt gilt, was zu sehen ist. */
+    private static void uebernehmen(List<List<String>> neu) {
+        daten.seiten = neu;
+        sicht = kopie(neu);
         speichern();
     }
 
     /** Neue, leere Seite hinten anlegen und dorthin wechseln (nur im Bearbeiten-Modus sinnvoll). */
     public static void neueSeite() {
         seiten();
-        daten.seiten.add(new ArrayList<>());
-        speichern();
-        seiteSetzen(daten.seiten.size() - 1);
+        List<List<String>> neu = kopie(sicht);
+        neu.add(new ArrayList<>());
+        uebernehmen(neu);
+        seiteSetzen(sicht.size() - 1);
     }
 
     public static int seitenAnzahl() {
@@ -146,13 +166,13 @@ public final class NeueStartSeite {
     }
 
     public static void seiteSetzen(int s) {
-        seite = Math.max(0, Math.min(Math.max(0, daten.seiten.size() - 1), s));
+        seite = Math.max(0, Math.min(Math.max(0, sicht.size() - 1), s));
     }
 
     /** Symbole auf einer Seite (für Tests). */
     public static List<String> appsAufSeite(int s) {
         seiten();
-        return s < 0 || s >= daten.seiten.size() ? List.of() : List.copyOf(daten.seiten.get(s));
+        return s < 0 || s >= sicht.size() ? List.of() : List.copyOf(sicht.get(s));
     }
 
     public static boolean widgetsAn() {
@@ -578,6 +598,16 @@ public final class NeueStartSeite {
         int alt = seite;
         seiteSetzen(seite + (delta < 0 ? 1 : -1));
         return alt != seite;
+    }
+
+    /** Home gedrückt, obwohl der Startbildschirm schon zu sehen ist: erst fertig bearbeiten, dann zur ersten Seite. */
+    public static void home() {
+        loeschenFrage = null;
+        if (bearbeiten) {
+            bearbeitenBeenden();
+        } else {
+            seiteSetzen(0);
+        }
     }
 
     /** Beim Zurück zum Startbildschirm auf der ersten Seite anfangen. */

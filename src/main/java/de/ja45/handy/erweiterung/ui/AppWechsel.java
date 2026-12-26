@@ -74,7 +74,8 @@ public final class AppWechsel {
             }
             List<Seite> unten = new ArrayList<>(d);
             Collections.reverse(unten); // Deque.push legt oben an – wir wollen unten zuerst
-            while (!unten.isEmpty() && (unten.get(0) instanceof StartSeite || unten.get(0) instanceof SuchSeite)) {
+            while (!unten.isEmpty() && (unten.get(0) instanceof StartSeite || unten.get(0) instanceof SuchSeite
+                    || unten.get(0) instanceof de.ja45.handy.mod.ui.seiten.SperrSeite)) {
                 unten.remove(0);
             }
             if (unten.isEmpty() || unten.get(0) instanceof AppWechslerSeite || unten.get(unten.size() - 1) instanceof AppWechslerSeite) {

@@ -134,9 +134,9 @@ public final class SuchSeite implements Seite {
         for (AppWechsel.Eintrag e : AppWechsel.liste()) {
             alle.stream().filter(a -> a.symbol().equals(e.symbol)).findFirst().ifPresent(apps::add);
         }
-        boolean zuletzt = !apps.isEmpty();
+        boolean zuletzt = apps.size() >= 4; // sonst mit anderen Apps auffüllen, dann sind es Vorschläge
         for (StartSeite.App a : alle) {
-            if (apps.size() < 8 && !apps.contains(a)) {
+            if (!zuletzt && apps.size() < 8 && !apps.contains(a)) {
                 apps.add(a);
             }
         }

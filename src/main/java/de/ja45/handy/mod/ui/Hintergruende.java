@@ -187,6 +187,11 @@ public final class Hintergruende {
       }
    }
 
+   /** Breite geteilt durch Höhe des Bildes, oder {@code sonst}, wenn es sich nicht laden lässt. */
+   public static float verhaeltnis(String id, float sonst) {
+      return textur(id).filter(t -> t.b() > 0 && t.h() > 0).map(t -> (float)t.b() / t.h()).orElse(sonst);
+   }
+
    /** Füllt die Fläche, Überstehendes wird gleichmäßig abgeschnitten. */
    private static void malen(Zeichner z, Bilder.Textur tex, int x, int y, int b, int h) {
       float ziel = (float)b / h;

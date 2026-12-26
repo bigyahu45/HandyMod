@@ -155,7 +155,7 @@ public final class WettClientTest {
         List<Integer> v = WettSpiel.angebot(WettArt.TTT, sid, 50, NELE, ich, geheim);
         ctx.runOnClient(mc -> HandyMod.anzeige().home());
         nele.spiel(ich, sid, WettArt.TTT.id, v, "");
-        pruefen("Tic-Tac-Toe: Mitteilung über die Herausforderung", warten(() -> ctx.computeOnClient(mc -> Mitteilungen.alle().stream().anyMatch(m -> m.text().contains("Einsatz 50")))));
+        pruefen("Tic-Tac-Toe: Mitteilung über die Herausforderung", warten(() -> ctx.computeOnClient(mc -> Mitteilungen.alle().stream().anyMatch(m -> m.text().contains("Um 50 spielen")))));
         ctx.runOnClient(mc -> Mitteilungen.bannerWeg());
         zeigen(() -> new WettSeite(sid));
         ctx.takeScreenshot("wetten_30_annehmen");

@@ -21,9 +21,17 @@ public final class RechnerSeite implements Seite {
             {"±", "0", ",", "="}};
 
     private static final Rechner RECHNER = new Rechner();
+    /** Größere Mengen zeigt niemand mehr in Kisten. */
+    private static final BigDecimal MENGE_MAX = BigDecimal.valueOf(1_000_000_000L);
     private String fehler;
     private String gedrueckt;
     private long gedruecktUm;
+
+    public RechnerSeite() {
+        if (RECHNER.frisch() && RECHNER.ausdruck().isEmpty()) {
+            RECHNER.allesLoeschen(); // beim letzten Mal stand hier „Fehler“
+        }
+    }
 
     @Override
     public void zeichnen(Zeichner z, HandyAnzeige anzeige) {
@@ -31,7 +39,7 @@ public final class RechnerSeite implements Seite {
         int kopf = z.kopf("", de.ja45.handy.erweiterung.integration.HandyIntegration::zurueck);
         int x = z.x + Bausteine.RAND;
         int b = z.b - 2 * Bausteine.RAND;
-        int unten = z.y + z.h - 6;
+        int unten = z.y + z.h - 14; // die Null lag halb unter dem Home-Balken
 
         int abstand = 5;
         int spalten = 4;
@@ -63,8 +71,9 @@ public final class RechnerSeite implements Seite {
         z.textRechts(z.gekuerzt(oben, b - 8), rechts, ay - 14, Farben.TEXT_GRAU);
         // Minecraft-Mengen
         BigDecimal wert = wert();
-        String stacks = Rechner.stacks(wert);
-        String kisten = Rechner.kisten(wert);
+        boolean zuViel = wert != null && wert.abs().compareTo(MENGE_MAX) > 0;
+        String stacks = zuViel ? null : Rechner.stacks(wert);
+        String kisten = zuViel ? null : Rechner.kisten(wert);
         int my = ay - 26;
         if (kisten != null) {
             z.textRechts(z.gekuerzt(kisten, b - 8), rechts, my, 0xFFFF9F0A);

@@ -81,7 +81,7 @@ public final class Zentrale {
             z.kreis(z.x + 40, z.y + 6, 2.2f, 0xFFFF453A);
         }
         if (Taschenlampe.an()) {
-            z.kreis(z.x + z.b - rechtsB - 4, z.y + 6, 2.2f, 0xFFFFD60A);
+            z.kreis(z.x + z.b - 36, z.y + 8, 2.2f, 0xFFFFD60A); // zwischen Kamera-Aussparung und Empfang
         }
         // zuletzt: grüne Anruf-Pille oben links (gewinnt gegen das Antippen der Statusleiste)
         anrufPille(z, handy);
@@ -124,9 +124,9 @@ public final class Zentrale {
             z.klickbar(x + b - 60, y - 3, 60, 13, Mitteilungen::alleLoeschen);
             y += 11;
             // Liste rollt mit dem Mausrad – auch die älteren sind erreichbar
-            int kh = 34;
             int ry = ROLLE.beginnen(z, y, y0 + z.h - 18) - 2;
             for (Mitteilungen.Mitteilung m : alle) {
+                int kh = 16 + 9 * Math.max(2, zeilen(z, m, b - 30, 3).size());
                 if (ROLLE.sichtbar(ry, kh)) {
                     karte(z, m, x, ry, b, kh, ROLLE);
                 }
@@ -135,8 +135,10 @@ public final class Zentrale {
             ROLLE.beenden(z, ry);
             Mitteilungen.gelesen(); // was hier zu sehen ist, gilt als gelesen – auch wenn es gerade erst kommt
         }
-        // Griff unten zum Schließen
-        z.rund(z.x + z.b / 2f - 18, y0 + z.h - 9, 36, 3, 1.5f, 0x90FFFFFF);
+        // Griff unten zum Schließen – bei Modellen mit Home-Balken übernimmt der das
+        if (de.ja45.handy.mod.ui.Gehaeuse.hatHomeKnopf(HandyMod.einstellungen().modell)) {
+            z.rund(z.x + z.b / 2f - 18, y0 + z.h - 9, 36, 3, 1.5f, 0x90FFFFFF);
+        }
         z.klickbar(z.x, y0 + z.h - 16, z.b, 16, Zentrale::schliessen);
     }
 
@@ -161,13 +163,28 @@ public final class Zentrale {
         }
     }
 
+    /**
+     * Was auf der Karte steht: der Titel, darunter der Text in höchstens zwei Zeilen. Nennt der Titel nur noch einmal die App,
+     * bekommt der Text seinen Platz.
+     */
+    static List<String> zeilen(Zeichner z, Mitteilungen.Mitteilung m, int breite, int hoechstens) {
+        List<String> l = new java.util.ArrayList<>();
+        if (!m.titel().isBlank() && !m.titel().equalsIgnoreCase(m.app())) {
+            l.add(z.gekuerzt(m.titel(), breite));
+        }
+        l.addAll(Bausteine.zeilen(z, m.text(), breite, Math.min(2, hoechstens - l.size())));
+        return l;
+    }
+
     private static void karte(Zeichner z, Mitteilungen.Mitteilung m, int x, int y, int b, int h, de.ja45.handy.erweiterung.ui.Rollbereich r) {
         z.rund(x, y, b, h, 9f, 0xC03A3A44);
         Bausteine.icon(z, m.symbol(), x + 6, y + 6, 14);
         z.text(z.gekuerzt(m.app().toUpperCase(Locale.GERMAN), b - 60), x + 24, y + 5, 0xB0FFFFFF);
         z.textRechts(Mitteilungen.vor(m.zeit()), x + b - 14, y + 5, 0x90FFFFFF);
-        z.text(z.gekuerzt(m.titel(), b - 30), x + 24, y + 15, Farben.WEISS);
-        z.text(z.gekuerzt(m.text(), b - 30), x + 24, y + 24, 0xD0FFFFFF);
+        List<String> zeilen = zeilen(z, m, b - 30, (h - 16) / 9);
+        for (int i = 0; i < zeilen.size(); i++) {
+            z.text(zeilen.get(i), x + 24, y + 15 + i * 9, i == 0 ? Farben.WEISS : 0xD0FFFFFF);
+        }
         klick(z, r, x, y, b - 14, h, () -> {
             schliessen();
             Mitteilungen.entfernen(m);
@@ -269,7 +286,15 @@ public final class Zentrale {
         kachel(z, x, y, b, rh, 0xD02C2C34);
         float vol = Musik.lautstaerke();
         z.rund(x + 1, y + 1, (b - 2) * vol, rh - 2, 8f, 0xE0FFFFFF);
-        z.text("♪ Musik " + Math.round(vol * 100) + " %", x + 8, y + 9, vol > 0.45f ? 0xFF000000 : Farben.WEISS);
+        // Schwarz auf dem hellen Balken, weiß daneben – auch mitten im Wort
+        String musik = "♪ Musik " + Math.round(vol * 100) + " %";
+        int kante = Math.round(x + 1 + (b - 2) * vol);
+        z.schere(kante, y, x + b, y + rh);
+        z.text(musik, x + 8, y + 9, Farben.WEISS);
+        z.schereAus();
+        z.schere(x, y, kante, y + rh);
+        z.text(musik, x + 8, y + 9, 0xFF000000);
+        z.schereAus();
         int stufen = 20;
         for (int i = 0; i <= stufen; i++) {
             final float w = i / (float) stufen;
@@ -379,15 +404,17 @@ public final class Zentrale {
         t = 1 - (1 - t) * (1 - t); // weich auslaufen
         int x = z.x + 5;
         int b = z.b - 10;
-        int h = 36;
+        List<String> zeilen = zeilen(z, m, b - 30, 3);
+        int h = 16 + 10 * Math.max(2, zeilen.size());
         int y = Math.round(z.y + LEISTE + 3 - (1 - t) * (h + LEISTE + 10));
         z.rund(x, y + 1, b, h, 10f, 0x50000000);
         z.rund(x, y, b, h, 10f, 0xF02C2C30);
         Bausteine.icon(z, m.symbol(), x + 6, y + 6, 14);
         z.text(z.gekuerzt(m.app().toUpperCase(Locale.GERMAN), b - 60), x + 24, y + 5, 0xB0FFFFFF);
         z.textRechts("jetzt", x + b - 6, y + 5, 0x90FFFFFF);
-        z.text(z.gekuerzt(m.titel(), b - 30), x + 24, y + 15, Farben.WEISS);
-        z.text(z.gekuerzt(m.text(), b - 30), x + 24, y + 25, 0xD0FFFFFF);
+        for (int i = 0; i < zeilen.size(); i++) {
+            z.text(zeilen.get(i), x + 24, y + 15 + i * 10, i == 0 ? Farben.WEISS : 0xD0FFFFFF);
+        }
         if (t > 0.9f) {
             z.klickbar(x, y, b, h, () -> {
                 Mitteilungen.bannerWeg();

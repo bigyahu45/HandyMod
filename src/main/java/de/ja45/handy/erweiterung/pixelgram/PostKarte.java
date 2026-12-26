@@ -58,7 +58,9 @@ final class PostKarte {
         if (sichtbar) {
             Bitmoji.kopf(z, p.uuid(), p.skin(), x + 4, y + 3, 14, 0);
             z.text("§l" + z.gekuerzt(p.von(), b - 60), x + 22, y + 7, Farben.TEXT);
-            z.textRechts("⋯", x + b - 6, y + 6, Farben.TEXT);
+            for (int i = 0; i < 3; i++) {
+                z.kreis(x + b - 16 + i * 4, y + 10, 1.1f, Farben.TEXT);
+            }
             klick(z, r, x, y, b - 22, 20, () -> HandyIntegration.oeffnen(new ProfilSeite(p.von())));
             klick(z, r, x + b - 22, y, 22, 20, () -> {
                 menue = p.id();

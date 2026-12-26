@@ -79,8 +79,8 @@ public final class HudPopups {
             String titel = gruppe ? de.ja45.handy.erweiterung.messenger.GruppenAnruf.gruppenName() + " – "
                     + (de.ja45.handy.erweiterung.messenger.GruppenAnruf.video() ? "Gruppen-Video" : "Gruppenanruf")
                     : Anrufe.mit() + (Anrufe.video() ? " – FaceTime-Video" : " ruft an");
-            karte(z, rechts - BREITE, y, "app_messenger", "MESSENGER", titel,
-                    taste.isEmpty() ? "Handy öffnen zum Annehmen" : "Handy öffnen [" + taste + "] zum Annehmen", 1f, true);
+            karte(z, rechts - BREITE, y, "app_messenger", "MESSENGER", List.of(z.gekuerzt(titel, BREITE - 33),
+                    z.gekuerzt(taste.isEmpty() ? "Handy öffnen zum Annehmen" : "Handy öffnen [" + taste + "] zum Annehmen", BREITE - 33)), 1f, true);
             y += HOEHE + 4;
         }
         boolean erste = true;
@@ -91,7 +91,8 @@ public final class HudPopups {
             float t = Math.max(0f, Math.min(rein, raus));
             t = 1 - (1 - t) * (1 - t);
             int x = Math.round(rechts - BREITE + (1 - t) * (BREITE + 8));
-            karte(z, x, y, m.symbol(), m.app().toUpperCase(Locale.GERMAN), m.titel(), m.text(), t, false);
+            List<String> zeilen = Zentrale.zeilen(z, m, BREITE - 33, 3);
+            karte(z, x, y, m.symbol(), m.app().toUpperCase(Locale.GERMAN), zeilen, t, false);
             if (erste && !taste.isEmpty() && t > 0.5f) {
                 // Hinweis, wie man das Handy öffnet – in der Kopfzeile links neben „jetzt“
                 String hinweis = "[" + taste + "] öffnen";
@@ -99,23 +100,29 @@ public final class HudPopups {
                 z.textKleinMitte(hinweis, x + BREITE - 6 - z.font.width("jetzt") - 6 - hb / 2, y + 6, 0.6f, 0x80FFFFFF);
             }
             erste = false;
-            y += Math.round((HOEHE + 4) * t);
+            y += Math.round((hoehe(zeilen) + 4) * t);
         }
     }
 
-    private static void karte(Zeichner z, int x, int y, String symbol, String app, String titel, String text, float deckung, boolean puls) {
+    private static void karte(Zeichner z, int x, int y, String symbol, String app, List<String> zeilen, float deckung, boolean puls) {
         int a = Math.round(0xE8 * Math.max(0.2f, deckung));
-        z.rund(x, y + 1, BREITE, HOEHE, 9f, (Math.round(0x50 * deckung) << 24));
-        z.rund(x, y, BREITE, HOEHE, 9f, (a << 24) | 0x202024);
+        int h = hoehe(zeilen);
+        z.rund(x, y + 1, BREITE, h, 9f, (Math.round(0x50 * deckung) << 24));
+        z.rund(x, y, BREITE, h, 9f, (a << 24) | 0x202024);
         if (puls) {
             float p = (float) (Math.sin(System.currentTimeMillis() / 180.0) * 0.5 + 0.5);
-            z.rund(x, y, 3, HOEHE, 1.5f, (Math.round(0x80 + 0x7F * p) << 24) | 0x30D158);
+            z.rund(x, y, 3, h, 1.5f, (Math.round(0x80 + 0x7F * p) << 24) | 0x30D158);
         }
         Bausteine.icon(z, symbol == null ? "app_messenger" : symbol, x + 6, y + 6, 16);
         z.text(z.gekuerzt(app, BREITE - 100), x + 27, y + 5, 0xB0FFFFFF);
         z.textRechts("jetzt", x + BREITE - 6, y + 5, 0x90FFFFFF);
-        z.text(z.gekuerzt(titel == null ? "" : titel, BREITE - 33), x + 27, y + 15, 0xFFFFFFFF);
-        z.text(z.gekuerzt(text == null ? "" : text, BREITE - 33), x + 27, y + 25, 0xD0FFFFFF);
+        for (int i = 0; i < zeilen.size(); i++) {
+            z.text(zeilen.get(i), x + 27, y + 15 + i * 10, i == 0 ? 0xFFFFFFFF : 0xD0FFFFFF);
+        }
+    }
+
+    private static int hoehe(List<String> zeilen) {
+        return HOEHE + 10 * Math.max(0, zeilen.size() - 2);
     }
 
     /** Platz für die Trank-Effekt-Symbole oben rechts lassen. */

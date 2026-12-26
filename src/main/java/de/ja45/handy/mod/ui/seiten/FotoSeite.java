@@ -26,8 +26,10 @@ public final class FotoSeite implements Seite {
       String id = "foto:" + this.foto.getFileName();
       int knoepfe = 62;
       int bh = z.h - (y - z.y) - knoepfe;
-      int bb = Math.min(z.b, Math.round(bh * 3.0F / 4.0F));
-      Hintergruende.zeichnen(z, id, z.x + (z.b - bb) / 2, y, bb, Math.round(bb * 4.0F / 3.0F));
+      float form = Hintergruende.verhaeltnis(id, 0.75F);
+      int bb = Math.max(1, Math.min(z.b, Math.round(bh * form)));
+      int fh = Math.max(1, Math.min(bh, Math.round(bb / form)));
+      Hintergruende.zeichnen(z, id, z.x + (z.b - bb) / 2, y + (bh - fh) / 2, bb, fh);
       int ky = z.y + z.h - knoepfe + 4;
       ModEinstellungen e = HandyMod.einstellungen();
       int halb = (z.b - 20) / 2;

@@ -28,7 +28,7 @@ public final class NeuerPostSeite implements Seite {
 
     @Override
     public boolean dunkleStatusleiste() {
-        return true;
+        return false;
     }
 
     @Override

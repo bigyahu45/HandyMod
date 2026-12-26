@@ -183,6 +183,28 @@ final class WebAppTab {
         ruf("spulen(" + sekunden + ")");
     }
 
+    /**
+     * Lädt die Seite neu, wenn möglich von ihr selbst aus: Dann weiß Chromium noch, dass man sie schon berührt hat, und ein
+     * Video darf gleich mit Ton starten. Von außen neu geladen liefe es stumm.
+     */
+    void neuLaden() {
+        if (zustand.da() && zustand.daheim()) {
+            browser.executeJavaScript("location.reload()", "handymod", 0);
+        } else {
+            browser.reload();
+        }
+    }
+
+    private void gehen(String url) {
+        if (zustand.da() && zustand.daheim() && !url.equals(browser.getURL())) {
+            browser.executeJavaScript("location.href=" + new Gson().toJson(url), "handymod", 0);
+        } else if (zustand.da() && zustand.daheim()) {
+            neuLaden();
+        } else {
+            browser.loadURL(url);
+        }
+    }
+
     void vollbildAus() {
         ruf("vollbildAus()");
     }
@@ -213,7 +235,7 @@ final class WebAppTab {
     /** Wechselt zwischen Handy- und PC-Ansicht und öffnet dann die Adresse. */
     void ansichtWechseln(boolean pc, String url) {
         var fertig = ansicht(pc).stream().map(b -> leitung.befehl(b.name(), b.werte())).toArray(java.util.concurrent.CompletableFuture[]::new);
-        java.util.concurrent.CompletableFuture.allOf(fertig).orTimeout(3, java.util.concurrent.TimeUnit.SECONDS).whenComplete((r, t) -> browser.loadURL(url));
+        java.util.concurrent.CompletableFuture.allOf(fertig).orTimeout(3, java.util.concurrent.TimeUnit.SECONDS).whenComplete((r, t) -> gehen(url));
     }
 
     /** Cookies sofort auf die Platte schreiben, damit die Anmeldung auch einen Absturz übersteht. */

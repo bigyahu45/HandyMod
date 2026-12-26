@@ -107,9 +107,9 @@ public final class WetterSeite implements Seite {
             y = zeile(z, x, y, b, zeit.nacht() ? "Sonnenaufgang|Aufgang" : "Sonnenuntergang|Untergang", wechsel.substring(wechsel.indexOf(" in ") + 4), Farben.TEXT);
             boolean bett = zeit.schlafenMoeglich(gewitter);
             y = zeile(z, x, y, b, "Schlafen", bett ? "möglich" : "noch nicht", bett ? Farben.GRUEN : Farben.TEXT_GRAU);
-            boolean monster = zeit.monsterImFreien(regen);
+            boolean monster = zeit.monsterImFreien(regen, gewitter);
             y = zeile(z, x, y, b, "Monster im Freien|Monster", monster ? "ja – Vorsicht" : "kaum", monster ? Farben.ROT : Farben.GRUEN);
-            y = zeile(z, x, y, b, "Mondphase", zeit.mondphaseName(), Farben.TEXT);
+            y = zeile(z, x, y, b, "Mondphase|Mond", zeit.mondphaseName(), Farben.TEXT);
         } else {
             y = Bausteine.absatz(z, Navigation.NETHER.equals(dim) ? "Im Nether gibt es weder Tag noch Wetter. Betten explodieren hier!"
                     : "Im End gibt es weder Tag noch Wetter. Betten explodieren hier!", x + 4, y, b - 8, Farben.TEXT_GRAU);

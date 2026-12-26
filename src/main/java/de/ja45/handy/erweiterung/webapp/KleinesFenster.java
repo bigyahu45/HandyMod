@@ -133,7 +133,7 @@ public final class KleinesFenster {
         Browser.Tab t = app.tab();
         WebAppTab.Video v = app.video();
         long jetzt = System.currentTimeMillis();
-        if (t == null || t.abgestuerzt() || v == null || v.ort()[2] < 8 || v.ort()[3] < 8) {
+        if (t == null || t.abgestuerzt() || v == null || v.ort()[2] < 8 || v.ort()[3] < 8 || zuSehen(v.ort(), t.breite(), t.hoehe()) < 0.5f) {
             // Seitenwechsel (nächstes Video) dauert einen Moment, danach ist wirklich keins mehr da
             gezeichnet = false;
             endeSeit = endeSeit == 0 ? jetzt : endeSeit;
@@ -189,7 +189,21 @@ public final class KleinesFenster {
             float tb = t.breite();
             float th = t.hoehe();
             float[] o = v.ort();
-            TabFlaeche.bild(g, view, 1 / s, px, py, pb, ph, anteil(o[0], tb), anteil(o[1], th), anteil(o[0] + o[2], tb), anteil(o[1] + o[3], th), r);
+            float l = Math.max(0, o[0]);
+            float ob = Math.max(0, o[1]);
+            float re = Math.min(tb, o[0] + o[2]);
+            float un = Math.min(th, o[1] + o[3]);
+            if (l - o[0] > 1 || ob - o[1] > 1 || o[0] + o[2] - re > 1 || o[1] + o[3] - un > 1) {
+                // Ein Stück liegt außerhalb der Seite: schwarz lassen statt den Rest zu strecken
+                z.rund(zx, zy, zb, zh, 4, 0xFF000000);
+                int x0 = px + Math.round((l - o[0]) / o[2] * pb);
+                int y0 = py + Math.round((ob - o[1]) / o[3] * ph);
+                pb = Math.max(2, px + Math.round((re - o[0]) / o[2] * pb) - x0);
+                ph = Math.max(2, py + Math.round((un - o[1]) / o[3] * ph) - y0);
+                px = x0;
+                py = y0;
+            }
+            TabFlaeche.bild(g, view, 1 / s, px, py, pb, ph, anteil(l, tb), anteil(ob, th), anteil(re, tb), anteil(un, th), r);
         }
         gezeichnet = true;
         if (an >= 1) {
@@ -200,6 +214,16 @@ public final class KleinesFenster {
             geaendert = 0;
             WebAppDaten.speichern();
         }
+    }
+
+    /**
+     * Welcher Teil des Videos auf der Seite liegt, 0 bis 1. YouTube schiebt es nach dem Ende nach oben hinaus; an seiner Stelle
+     * war hier sonst die gestreckte Kopfzeile der Seite zu sehen.
+     */
+    static float zuSehen(float[] ort, float breite, float hoehe) {
+        float w = Math.min(breite, ort[0] + ort[2]) - Math.max(0, ort[0]);
+        float hh = Math.min(hoehe, ort[1] + ort[3]) - Math.max(0, ort[1]);
+        return w <= 0 || hh <= 0 ? 0 : w * hh / (ort[2] * ort[3]);
     }
 
     private static float anteil(float v, float ganz) {

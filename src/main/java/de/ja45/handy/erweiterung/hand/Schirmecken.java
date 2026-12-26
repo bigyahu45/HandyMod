@@ -12,6 +12,11 @@ import de.ja45.handy.mod.ui.Zeichner;
  */
 public final class Schirmecken {
     private static final int RAND = 0xFF0B0B0C;
+    /**
+     * Farbe hinter dem Handy, wo es flach auf einer Fläche liegt (Vorschau in „Handy anpassen“), sonst 0. Dort steht die Ecke
+     * des Bildschirms ein paar Bildpunkte über den runden Rahmen hinaus.
+     */
+    public static int dahinter;
 
     private Schirmecken() {
     }
@@ -27,13 +32,16 @@ public final class Schirmecken {
         int[] rahmen = flaeche(0, 0, b, h, radius, n);
         int[] innen = flaeche(kante, kante, b - 2 * kante, h - 2 * kante, radius - kante, n);
         int[] schirm = flaeche(s.x(), s.y(), s.b(), s.h(), s.radius(), n);
+        // Die Seiten malen bis zur gerundeten Kante, nicht über eine gerundete Breite – sonst bleibt rechts und unten ein Strich
+        schirm[2] = (int) Math.round((s.x() + (double) s.b()) * n) - schirm[0];
+        schirm[3] = (int) Math.round((s.y() + (double) s.h()) * n) - schirm[1];
         int ende = schirm[0] + schirm[2];
         z.g.pose().pushMatrix();
         z.g.pose().scale((float) (1 / n), (float) (1 / n));
         // je Ecke ein Element: links oben, rechts oben, links unten, rechts unten
         Rechtecke[] ecken = new Rechtecke[4];
         for (int k = 0; k < 4; k++) {
-            ecken[k] = new Rechtecke(z.g, 3 * schirm[4]);
+            ecken[k] = new Rechtecke(z.g, 4 * schirm[4]);
         }
         for (int i = 0; i < schirm[4]; i++) {
             for (int k = 0; k < 4; k += 2) {
@@ -53,6 +61,14 @@ public final class Schirmecken {
                     if (nr > r) {
                         ecken[k + 1].dazu(r, y, nr, y + 1, c);
                         r = nr;
+                    }
+                }
+                if (dahinter != 0) {
+                    if (schirm[0] < l) {
+                        ecken[k].dazu(schirm[0], y, l, y + 1, dahinter);
+                    }
+                    if (ende > r) {
+                        ecken[k + 1].dazu(r, y, ende, y + 1, dahinter);
                     }
                 }
             }

@@ -57,12 +57,17 @@ public final class Tasten {
       }
 
       for (KeyMapping andere : Minecraft.getInstance().options.keyMappings) {
-         if (andere != k && andere.same(k)) {
+         if (andere != k && andere.same(k) && !nurMitF3(andere.getName())) {
             return true;
          }
       }
 
       return false;
+   }
+
+   /** F3+H und Ähnliches: Minecraft führt sie als eigene Tasten, sie wirken aber nur zusammen mit F3. */
+   static boolean nurMitF3(String name) {
+      return name.startsWith("key.debug.") && !name.equals("key.debug.modifier") && !name.equals("key.debug.overlay");
    }
 
    public static void setzen(KeyMapping k, int taste) {

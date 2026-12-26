@@ -76,6 +76,7 @@ class FamilyLinkDienstTest {
         assertTrue(ben.dienst.verbindungen().isEmpty());
         assertTrue(anna.dienst.verbindungen().isEmpty());
         assertTrue(ben.letzterHinweis().startsWith("Keine Antwort"));
+        assertEquals(ben.letzterHinweis(), ben.dienst.beitrittFehler(), "der Grund steht auch auf der Seite");
         assertEquals(1, anna.dienst.ungueltigeNachrichten());
     }
 

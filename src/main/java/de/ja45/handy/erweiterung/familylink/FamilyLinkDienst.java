@@ -60,6 +60,8 @@ public final class FamilyLinkDienst {
     private final Map<String, Long> letzteWiederholung = new HashMap<>();
 
     private Beitritt beitritt;
+    /** Warum der letzte Beitritt nicht geklappt hat, oder null. */
+    private String beitrittFehler;
     private boolean aktiv = true;
     private long letztePruefung = Long.MIN_VALUE / 2;
     private int ungueltig;
@@ -243,6 +245,7 @@ public final class FamilyLinkDienst {
         }
         long jetzt = uhr.getAsLong();
         byte[] schluessel = Krypto.einladungsSchluessel(norm);
+        beitrittFehler = null;
         beitritt = new Beitritt(name, schluessel, jetzt + BEITRITT_TIMEOUT_MS);
         final String empfaenger = name;
         postausgang.einreihen(empfaenger, "j", zeit -> {
@@ -250,6 +253,11 @@ public final class FamilyLinkDienst {
             return me == null ? null : Protokoll.bauen(schluessel, me, empfaenger, zeit, "j");
         }, jetzt, BEITRITT_TIMEOUT_MS);
         return null;
+    }
+
+    /** Warum der letzte Beitritt nicht geklappt hat; null, solange er läuft oder geklappt hat. */
+    public String beitrittFehler() {
+        return beitrittFehler;
     }
 
     public void beitrittAbbrechen() {
@@ -413,8 +421,8 @@ public final class FamilyLinkDienst {
             String n = beitritt.name();
             beitritt = null;
             postausgang.entfernenFuer(n);
-            hinweise.accept(Hinweis.fehler("Keine Antwort von " + n + ". Code falsch oder abgelaufen, oder "
-                    + n + " hat die Mod nicht."));
+            beitrittFehler = "Keine Antwort von " + n + ". Code falsch oder abgelaufen, oder " + n + " hat die Mod nicht.";
+            hinweise.accept(Hinweis.fehler(beitrittFehler));
         }
         if (transport.meinName() == null) {
             return;

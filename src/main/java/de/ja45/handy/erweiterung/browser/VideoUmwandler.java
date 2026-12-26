@@ -129,6 +129,11 @@ public final class VideoUmwandler {
         installiert = true;
         client.addRequestHandler(new CefRequestHandlerAdapter() {
             @Override
+            public boolean onBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, boolean geste, boolean umleitung) {
+                return fuehrtInApp(request.getURL());
+            }
+
+            @Override
             public void onRenderProcessTerminated(CefBrowser browser, TerminationStatus status, int code, String text) {
                 HandyErweiterung.LOG.warn("[HandyErweiterung] Browser-Seite abgestürzt: {} {}", status, text);
                 ABGESTUERZT.add(browser.getIdentifier());
@@ -187,6 +192,19 @@ public final class VideoUmwandler {
             }
         });
     }
+
+    /** Adressen wie intent: oder twitch: öffnen am echten Handy eine App. Hier gibt es sie nicht, es käme nur eine Fehlerseite. */
+    static boolean fuehrtInApp(String url) {
+        int i = url.indexOf(':');
+        if (i <= 0) {
+            return false;
+        }
+        String art = url.substring(0, i).toLowerCase(Locale.ROOT);
+        return art.matches("[a-z][a-z0-9+.-]*") && !SEITEN.contains(art);
+    }
+
+    private static final java.util.Set<String> SEITEN = java.util.Set.of("http", "https", "about", "data", "blob", "javascript", "file", "mod",
+            "filesystem", "view-source", "chrome", "chrome-error", "chrome-extension", "devtools", "ws", "wss");
 
     /** Nur Video-Dateien über http(s), bei denen H.264 zu erwarten ist – Radiostreams, WebM usw. bleiben unberührt. */
     static boolean abfangen(CefRequest r) {

@@ -88,10 +88,10 @@ public final class SpielZeit {
         return gewitter || (t >= SCHLAF_AB && t <= SCHLAF_BIS);
     }
 
-    /** Monster können im Freien spawnen (bei klarem Himmel). */
-    public boolean monsterImFreien(boolean regen) {
+    /** Monster können im Freien spawnen – bei Gewitter auch mitten am Tag. */
+    public boolean monsterImFreien(boolean regen, boolean gewitter) {
         int t = tick();
-        return t >= MONSTER_AB && t <= MONSTER_BIS || (regen && t >= 12_969 && t <= 23_031);
+        return gewitter || t >= MONSTER_AB && t <= MONSTER_BIS || (regen && t >= 12_969 && t <= 23_031);
     }
 
     /** Mondphase 0..7 (0 = Vollmond). */

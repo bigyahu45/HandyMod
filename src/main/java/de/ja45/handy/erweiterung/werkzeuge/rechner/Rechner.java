@@ -19,6 +19,8 @@ public final class Rechner {
     private String letztesErgebnis;
     private String letzterAusdruck = "";
     private boolean frischesErgebnis;
+    /** Länge des übernommenen Ergebnisses – die Grenze gilt nur für das, was man selbst tippt. */
+    private int uebernommen;
 
     public String ausdruck() {
         return ausdruck.toString();
@@ -76,11 +78,16 @@ public final class Rechner {
         boolean ziffer = Character.isDigit(c) || c == ',';
         if (frischesErgebnis) {
             frischesErgebnis = false;
+            letzterAusdruck = ""; // gehört zur Rechnung davor
             if (ziffer || c == '(') {
                 ausdruck.setLength(0);
             }
+            uebernommen = ausdruck.length();
         }
-        if (ausdruck.length() >= MAX_LAENGE) {
+        if (ausdruck.length() < uebernommen) {
+            uebernommen = 0;
+        }
+        if (ausdruck.length() >= MAX_LAENGE + uebernommen) {
             return;
         }
         if (istOperator(c)) {

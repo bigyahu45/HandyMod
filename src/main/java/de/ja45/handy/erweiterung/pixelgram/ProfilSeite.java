@@ -17,7 +17,7 @@ public final class ProfilSeite implements Seite {
 
     @Override
     public boolean dunkleStatusleiste() {
-        return true;
+        return false;
     }
 
     @Override

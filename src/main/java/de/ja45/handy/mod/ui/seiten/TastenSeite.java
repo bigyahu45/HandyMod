@@ -19,8 +19,9 @@ public final class TastenSeite implements Seite {
 
       for (Tasten.Eintrag e : Tasten.alle()) {
          KeyMapping k = e.mapping();
-         z.text(z.gekuerzt(e.name(), z.b / 2), z.x + 8, y + 4, -1);
-         String wert = k == this.wartet ? "drücken …" : Tasten.anzeige(k);
+         z.text(z.gekuerzt(e.name(), z.b - 58), z.x + 8, y + 4, -1);
+         int platz = z.b - 30 - Math.min(z.font.width(e.name()), z.b - 58);
+         String wert = k == this.wartet ? de.ja45.handy.erweiterung.ui.Bausteine.passend(z, platz, "drücken …", "Taste?") : z.gekuerzt(Tasten.anzeige(k), platz);
          int farbe = k == this.wartet ? -16087809 : (Tasten.konflikt(k) ? -47814 : -13882322);
          int kb = Math.max(36, z.font.width(wert) + 10);
          z.knopf(z.x + z.b - 8 - kb, y, kb, 14, wert, farbe, () -> this.wartet = k);

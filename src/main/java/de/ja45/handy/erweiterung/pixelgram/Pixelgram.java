@@ -341,7 +341,8 @@ public final class Pixelgram {
             case "pg_weg" -> {
                 String id = str(o, "id");
                 synchronized (Pixelgram.class) {
-                    POSTS.remove(id);
+                    Post weg = POSTS.remove(id);
+                    int herzen = weg == null ? 0 : weg.likes();
                     FEED.remove(id);
                     KOMMENTARE.remove(id);
                     PROFILE.replaceAll((k, pr) -> {
@@ -350,7 +351,8 @@ public final class Pixelgram {
                         }
                         List<String> ids = new ArrayList<>(pr.posts());
                         ids.remove(id);
-                        return new Profil(pr.name(), pr.uuid(), pr.skin(), pr.beschreibung(), Collections.unmodifiableList(ids), pr.likes());
+                        return new Profil(pr.name(), pr.uuid(), pr.skin(), pr.beschreibung(), Collections.unmodifiableList(ids),
+                                Math.max(0, pr.likes() - herzen));
                     });
                 }
             }

@@ -28,7 +28,7 @@ public final class PixelgramSeite implements Seite {
 
     @Override
     public boolean dunkleStatusleiste() {
-        return true;
+        return false;
     }
 
     @Override
@@ -36,7 +36,7 @@ public final class PixelgramSeite implements Seite {
         Bausteine.frame();
         z.rechteck(z.x, z.y, z.b, z.h, Farben.HINTERGRUND);
         int kopf = z.kopf("", HandyIntegration::zurueck);
-        int y = z.y + kopf;
+        int y = z.y + kopf + 4;
         // Titel und „+“
         Bausteine.textSkaliert(z, "§lPixelgram", z.x + 8, y, 1.4f, Farben.TEXT);
         int px = z.x + z.b - 22;
@@ -145,7 +145,7 @@ public final class PixelgramSeite implements Seite {
         if (tab == 1) {
             z.kreis(ix, y + 12, 8.5f, Farben.TEXT);
         }
-        Bitmoji.kopf(z, null, Relay.ichSkin(), ix - 7, y + 5, 14, 0);
+        Bitmoji.kopf(z, net.minecraft.client.Minecraft.getInstance().getUser().getProfileId(), Relay.ichSkin(), ix - 7, y + 5, 14, 0);
         z.klickbar(z.x + 2 * w, y, z.b - 2 * w, NAV, () -> {
             if (tab != 1) {
                 profil.neuLaden();

@@ -2,6 +2,9 @@ package de.ja45.handy.mod.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.ja45.handy.kern.Verbindungsstatus;
+import de.ja45.handy.erweiterung.mitteilungen.Zentrale;
+import de.ja45.handy.erweiterung.ui.AppWechsel;
+import de.ja45.handy.erweiterung.ui.NeueStartSeite;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.Kamera;
 import de.ja45.handy.mod.ModEinstellungen;
@@ -27,6 +30,7 @@ public final class HandyAnzeige {
    public static final int EINHEITEN_B = 180;
    private final Deque<Seite> stapel = new ArrayDeque<>();
    private boolean offen;
+   private long letztesHome;
    private long umgeschaltet;
    private boolean klickTasteVorher;
    private float ursprungX;
@@ -81,6 +85,7 @@ public final class HandyAnzeige {
 
    public void schliessen() {
       if (this.offen) {
+         Zentrale.schliessen(); // sonst läge sie beim nächsten Mal über dem Sperrbildschirm
          this.aktuelle().fokusLoesen();
          this.offen = false;
          this.umgeschaltet = System.currentTimeMillis();
@@ -262,7 +267,7 @@ public final class HandyAnzeige {
       z.schere(s.x(), s.y(), s.x() + s.b(), s.y() + s.h());
       this.statusleiste(z, seite.dunkleStatusleiste());
       if (!Gehaeuse.hatHomeKnopf(e.modell)) {
-         this.homeBalken(z, seite.dunkleStatusleiste());
+         this.homeBalken(z, seite.dunkleStatusleiste() && Zentrale.ebene() == Zentrale.Ebene.KEINE);
       }
 
       z.schereAus();
@@ -274,7 +279,7 @@ public final class HandyAnzeige {
             aussen.kreis(knopf.x(), knopf.y(), knopf.r() - 1.5F, -12961218);
          }
 
-         aussen.klickbar(Math.round(knopf.x()) - r, Math.round(knopf.y()) - r, 2 * r, 2 * r, this::home);
+         aussen.klickbar(Math.round(knopf.x()) - r, Math.round(knopf.y()) - r, 2 * r, 2 * r, this::homeTaste);
       }
 
       g.pose().popMatrix();
@@ -308,6 +313,28 @@ public final class HandyAnzeige {
       float x = z.x + (z.b - b) / 2.0F;
       float y = z.y + z.h - 6.0F;
       z.rund(x, y, b, 2.5F, 1.25F, dunkel ? -16777216 : -1);
-      z.klickbar(Math.round(x) - 6, Math.round(y) - 6, b + 12, 12, this::home);
+      z.klickbar(Math.round(x) - 6, Math.round(y) - 6, b + 12, 12, this::homeTaste);
+   }
+
+   /**
+    * Home-Balken oder Home-Knopf: schließt zuerst Mitteilungs- oder Kontrollzentrum, sonst geht es zum Startbildschirm. Der
+    * runde Knopf öffnet mit einem Doppeltipp die App-Übersicht, dieses Modell hat keinen Platz für den kleinen Knopf dafür.
+    */
+   private void homeTaste() {
+      long jetzt = System.currentTimeMillis();
+      boolean doppelt = jetzt - this.letztesHome < 400L;
+      this.letztesHome = jetzt;
+      if (Zentrale.ebene() != Zentrale.Ebene.KEINE) {
+         Zentrale.schliessen();
+      } else if (doppelt && Gehaeuse.hatHomeKnopf(HandyMod.einstellungen().modell)) {
+         this.letztesHome = 0L;
+         AppWechsel.uebersicht(this);
+      } else {
+         if (this.aktuelle() instanceof StartSeite) {
+            NeueStartSeite.home();
+         }
+
+         this.home();
+      }
    }
 }

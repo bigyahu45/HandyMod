@@ -29,6 +29,7 @@ public final class BeitretenSeite implements Seite {
     private final Eingabe code = new Eingabe(9, "XXXX-XXXX");
     private final Rollbereich scroll = new Rollbereich();
     private String fehler;
+    private String gezeigt;
     private String gestartetFuer;
     private long gestartetUm;
 
@@ -132,9 +133,14 @@ public final class BeitretenSeite implements Seite {
             y += 24;
         }
 
-        if (fehler != null) {
-            y = Bausteine.absatz(z, fehler, x + 4, y, b - 8, Farben.ROT) + 4;
+        String grund = fehler != null ? fehler : gestartetFuer != null ? d.beitrittFehler() : null;
+        if (grund != null) {
+            y = Bausteine.absatz(z, grund, x + 4, y, b - 8, Farben.ROT) + 4;
+            if (!grund.equals(gezeigt)) {
+                scroll.nachUnten(); // steht ganz unten, auf kurzen Handys sonst außerhalb
+            }
         }
+        gezeigt = grund;
         scroll.beenden(z, y);
     }
 

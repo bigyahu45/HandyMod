@@ -106,4 +106,12 @@ class WebAppTest {
         assertEquals(-1, d.miniX);
         assertEquals(1, d.laut);
     }
+
+    @Test
+    void wieVielVomVideoZuSehenIst() {
+        assertEquals(1, KleinesFenster.zuSehen(new float[] {0, 48, 360, 202}, 360, 720), 0.001f);
+        assertEquals(0.5f, KleinesFenster.zuSehen(new float[] {0, -100, 360, 200}, 360, 720), 0.001f);
+        assertEquals(0, KleinesFenster.zuSehen(new float[] {0, -202, 360, 202}, 360, 720), 0.001f);
+        assertEquals(0, KleinesFenster.zuSehen(new float[] {0, 900, 360, 202}, 360, 720), 0.001f);
+    }
 }
