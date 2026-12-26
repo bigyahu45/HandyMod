@@ -3032,7 +3032,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         }
         try {
             // Übrig gebliebene Test-Relays aus früheren Läufen beenden
-            ProcessHandle.allProcesses().filter(h -> h.info().commandLine().map(c -> c.contains("handymod-relay") && c.contains("--offline"))
+            ProcessHandle.allProcesses().filter(h -> h.info().command().map(c -> c.endsWith("java")).orElse(false) && h.info().commandLine().map(c -> c.contains("handymod-relay") && c.contains("--offline"))
                     .orElse(false) && h.parent().flatMap(e -> e.info().command()).map(c -> !c.endsWith("java")).orElse(true)) // nicht die von gleichzeitig laufenden Tests
                     .forEach(ProcessHandle::destroyForcibly);
             try (java.net.ServerSocket frei = new java.net.ServerSocket(0)) {

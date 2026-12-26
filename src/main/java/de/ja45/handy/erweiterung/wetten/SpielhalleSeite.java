@@ -49,7 +49,7 @@ public final class SpielhalleSeite implements Seite {
             if (rolle.sichtbar(y, 48)) {
                 Bausteine.karte(z, kx, y, kw, 48, z.ueber(kx, y, kw, 48) ? Farben.FLAECHE_HELL : Farben.FLAECHE);
                 WettBild.symbol(z, a, kx + kw / 2f, y + 18, 12);
-                Bausteine.kleinMitte(z, kx + kw / 2, y + 36, kw - 6, 0.85f, Farben.TEXT, a.name, a == WettArt.SSP ? "Schere Stein Papier" : a.name, a.kurz);
+                Bausteine.kleinMitte(z, kx + kw / 2, y + 36, kw - 4, a == WettArt.SSP ? 0.72f : 0.85f, Farben.TEXT, a.name);
                 rolle.klickbar(z, kx, y, kw, 48, () -> HandyIntegration.oeffnen(new WettNeuSeite(a, null)));
             }
             if (i % 2 == 1 || ganz) {
