@@ -18,7 +18,8 @@ Der Freund bekommt eine Mitteilung und kann annehmen, ablehnen oder einen andere
 **Warum niemand schummeln kann.** Der Herausforderer legt sich mit einer geheimen Zahl fest und schickt nur ihre Prüfsumme (SHA-256). Der
 andere nimmt mit seiner eigenen Zahl an. Erst danach wird aufgedeckt, und das Ergebnis entsteht aus beiden Zahlen zusammen. Keiner kennt
 beim Zusagen die Zahl des anderen, keiner kann seine danach ändern, und beide Handys rechnen nach. Nachrichten, die nicht dazu passen,
-verwirft die Mod. Wer nicht aufdeckt, nicht mehr zieht (10 Minuten) oder aufgibt, hat verloren.
+verwirft die Mod. Wer nicht mehr zieht (10 Minuten) oder aufgibt, hat verloren. Deckt der Herausforderer nicht auf, platzt die Wette:
+Keiner zahlt, und vor der nächsten Wette mit ihm steht dabei, wie oft das schon war.
 
 **Bezahlen.** Um Geld geht es nur, wenn beide auf demselben Server sind und der Server einen Bezahlbefehl hat. Voreingestellt ist
 `/pay {name} {betrag}`, in der „Kasse“ lässt er sich für jeden Server ändern. Das Handy des Verlierers schickt den Befehl kurz nach dem

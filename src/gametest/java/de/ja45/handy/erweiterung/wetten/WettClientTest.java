@@ -237,10 +237,21 @@ public final class WettClientTest {
         nele.spiel(ich, sid2, WettArt.MUENZE.id, WettSpiel.mit(an, WettSpiel.geheimnis(zufall, 0)), "");
         ctx.waitTicks(20);
         pruefen("Betrug: anderes Geheimnis als versprochen wird abgelehnt", an(w2, x -> x.stand() == Wette.Stand.WARTET));
+        pruefen("Betrug: Solange Nele nicht aufdeckt, gibt es keine neue Wette um Geld", hindernis(5) != null);
+        // Aufgeben, bevor gelost ist: Früher stand da „Gewonnen“ ohne Ergebnis, und das Spiel stürzte beim Ansehen ab
+        zeigen(() -> new WettSeite(sid2));
+        nele.spiel(ich, sid2, WettArt.MUENZE.id, an, "G");
+        nele.spiel(ich, sid2, WettArt.MUENZE.id, an, "BBBBBB");
+        ctx.waitTicks(20);
+        pruefen("Betrug: Vor dem Auslosen gibt es nichts aufzugeben und nichts zu bezahlen", an(w2, x -> x.stand() == Wette.Stand.WARTET && x.seine.isEmpty()));
         nele.spiel(ich, sid2, WettArt.MUENZE.id, angebot, "L");
         ctx.waitTicks(20);
-        pruefen("Betrug: Zurückziehen nach der Annahme zählt nicht", an(w2, x -> x.stand() == Wette.Stand.WARTET && x.seine.isEmpty()));
-        pruefen("Betrug: Solange Nele nicht aufdeckt, gibt es keine neue Wette um Geld", hindernis(5) != null);
+        pruefen("Betrug: Zieht Nele zurück, nachdem sie das Ergebnis kennt, platzt die Wette und das fällt auf",
+                an(w2, x -> x.stand() == Wette.Stand.GEPLATZT) && ctx.computeOnClient(mc -> Wetten.geplatzt(NELE)) == 1);
+        ctx.takeScreenshot("wetten_35_geplatzt");
+        zeigen(() -> new WettNeuSeite(WettArt.MUENZE, NELE));
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("wetten_36_warnung");
         ctx.waitTicks(100);
         pruefen("Betrug: Bis hier wurde nichts gezahlt " + TestServer.GEZAHLT, TestServer.GEZAHLT.isEmpty());
         nele.spiel(ich, sid2, WettArt.MUENZE.id, WettSpiel.mit(an, h), "");
@@ -258,6 +269,27 @@ public final class WettClientTest {
             ctx.waitTicks(10);
         }
         ctx.runOnClient(mc -> Wetten.erledigt(w2));
+
+        // Zurückgezogen, und Nele nimmt eine halbe Minute später trotzdem an
+        TestServer.GEZAHLT.clear();
+        Wette zu = ctx.computeOnClient(mc -> Wetten.herausfordern(WettArt.MUENZE, NELE, 100, 0));
+        pruefen("Betrug: Neues Angebot geht raus", zu != null);
+        ctx.runOnClient(mc -> {
+            Wetten.ablehnen(zu);
+            zu.zuUm -= 30_000;
+        });
+        nele.spiel(ich, zu.sid, zu.art, WettSpiel.mit(zu.verlauf, WettSpiel.geheimnis(zufall, 0)), "");
+        ctx.waitTicks(20);
+        pruefen("Betrug: Ein zurückgezogenes Angebot lässt sich später nicht mehr annehmen", an(zu, x -> x.stand() == Wette.Stand.ZURUECKGEZOGEN) && hindernis(5) == null);
+
+        // Fertig gewonnen, und Nele behauptet im Voraus, mehrmals bezahlt zu haben
+        Wette sieg = runde(WettArt.MUENZE, 60, WettSpiel.GASTGEBER, null);
+        nele.spiel(ich, sieg.sid, sieg.art, sieg.verlauf, "BBBBBB");
+        ctx.waitTicks(10);
+        pruefen("Betrug: „Bezahlt“ zählt nur einmal", an(sieg, x -> x.seine.equals("B")));
+        ctx.runOnClient(mc -> Wetten.nichtAngekommen(sieg));
+        pruefen("Betrug: „Nicht angekommen“ wirkt danach", an(sieg, Wette::erSchuldet) && hindernis(5) != null);
+        ctx.runOnClient(mc -> Wetten.erledigt(sieg));
     }
 
     /** Wenn das Geld nicht reicht oder nicht ankommt. */

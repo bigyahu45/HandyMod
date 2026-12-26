@@ -165,7 +165,7 @@ public final class Wette {
                     meine = "";
                 }
                 case GEPLATZT -> { // doch noch aufgedeckt
-                    if (jetzt - zuUm > NACHZUEGLER_MS) {
+                    if (jetzt - zuUm > NACHZUEGLER_MS || einsatz() > 0 && andereGeldwette) {
                         return Folge.NICHTS;
                     }
                     meine = "";

@@ -160,6 +160,7 @@ class WetteTest {
         List<Integer> auf = WettSpiel.mit(w.verlauf, neles);
         assertFalse(w.empfangen(auf, "", false, T0 + 200_000 + 11 * 60_000).neu());
         assertEquals(Stand.GEPLATZT, w.stand());
+        assertFalse(w.empfangen(auf, "", true, T0 + 200_000 + 60_000).neu(), "inzwischen läuft schon die nächste Geldwette");
         assertTrue(w.empfangen(auf, "", false, T0 + 200_000 + 60_000).neu());
         assertTrue(w.fertig());
         assertEquals("", w.meine);
