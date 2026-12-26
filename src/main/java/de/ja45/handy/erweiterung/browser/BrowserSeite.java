@@ -20,6 +20,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 public final class BrowserSeite implements Seite {
     private static final int OBEN = 16;
     private static final int UNTEN = 44;
+    private static final int MAX_PIXEL = 1920;
     /** Breite der Webseite in CSS-Pixeln: Handy- oder Desktop-Ansicht. */
     private static final int BREITE_HANDY = 390;
     private static final int BREITE_DESKTOP = 1024;
@@ -90,12 +91,12 @@ public final class BrowserSeite implements Seite {
         int cssB = Browser.daten().desktop ? BREITE_DESKTOP : BREITE_HANDY;
         pixelB = cssB;
         pixelH = Math.max(1, Math.round(cssB * bh / (float) bb));
-        Object tab = Browser.holen(pixelB, pixelH);
+        Object tab = Browser.holen(pixelB, pixelH, TabFlaeche.skala((float) (Math.min(bb * z.sichtbar(), MAX_PIXEL) / cssB)));
         if (!(tab instanceof Browser.Tab t)) {
             z.textMitte("Seite wird geöffnet …", bx + bb / 2, by + bh / 2 - 4, Farben.TEXT_GRAU);
             return;
         }
-        if (!flaeche.zeichnen(z, t, bx, by, bb, bh)) {
+        if (!flaeche.zeichnenScharf(z, t, bx, by, bb, bh)) {
             z.rechteck(bx, by, bb, bh, 0xFFFFFFFF);
         }
         if (Browser.Mcef.laedt(t)) {

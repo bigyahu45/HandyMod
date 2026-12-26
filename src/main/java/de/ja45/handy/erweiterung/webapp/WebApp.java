@@ -4,6 +4,7 @@ import de.ja45.handy.erweiterung.HandyErweiterung;
 import de.ja45.handy.erweiterung.browser.Browser;
 import de.ja45.handy.erweiterung.browser.Ffmpeg;
 import de.ja45.handy.erweiterung.browser.TabFlaeche;
+import de.ja45.handy.erweiterung.browser.TabGroesse;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.net.URI;
@@ -24,8 +25,6 @@ public final class WebApp {
     static final int CSS_PC = 1100;
     /** So lange bleibt die App im Hintergrund offen (angehalten), danach wird der Tab geschlossen. */
     private static final long BEHALTEN_MS = 10 * 60_000L;
-    /** Bei Größenänderungen mit dem Mausrad zeichnet Chromium erst neu, wenn sich so lange nichts mehr ändert. */
-    private static final long RUHE_MS = 150;
     /** Mehr Bildpunkte in der Breite bringen bei Videos nichts und kosten nur Leistung. */
     private static final int MAX_PIXEL = 1920;
 
@@ -53,10 +52,7 @@ public final class WebApp {
     private boolean pc;
     private boolean gedreht;
     // zuletzt gewünschte Größe
-    private int wunschB;
-    private int wunschH;
-    private float wunschSkala;
-    private long wunschSeit;
+    private final TabGroesse groesse = new TabGroesse();
     /** Wo das Video zuletzt im Handy zu sehen war (x, y, Breite, Höhe in GUI-Einheiten), oder null. */
     private float[] videoOrt;
 
@@ -130,7 +126,7 @@ public final class WebApp {
 
     /** Der Tab, passend zu einer Fläche auf dem Handy, oder null, solange Chromium noch startet. */
     Browser.Tab holen(Zeichner z, int b, int h, int css) {
-        double nativ = z.nativ();
+        double nativ = z.sichtbar();
         float skala = TabFlaeche.skala((float) (Math.min(b * nativ, MAX_PIXEL) / css));
         int cssH = Math.max(1, (int) Math.ceil(css * (double) h / b - 0.01));
         if (tab != null && tab.abgestuerzt()) {
@@ -159,25 +155,10 @@ public final class WebApp {
         return tab;
     }
 
-    /** Größe des Tabs; ändert sie sich gerade laufend (Mausrad), erst danach. */
     void groesse(int css, int cssH, float skala) {
-        if (tab == null) {
-            return;
+        if (tab != null) {
+            groesse.wuenschen(tab, css, cssH, skala);
         }
-        long jetzt = System.currentTimeMillis();
-        if (css != wunschB || cssH != wunschH || skala != wunschSkala) {
-            boolean ruhig = jetzt - wunschSeit > 500;
-            wunschB = css;
-            wunschH = cssH;
-            wunschSkala = skala;
-            wunschSeit = jetzt;
-            if (!ruhig) {
-                return;
-            }
-        } else if (jetzt - wunschSeit < RUHE_MS) {
-            return;
-        }
-        Browser.tabGroesse(tab, css, cssH, skala);
     }
 
     void schliessen() {

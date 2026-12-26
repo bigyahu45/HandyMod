@@ -7,6 +7,8 @@ import de.ja45.handy.erweiterung.browser.TabFlaeche;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.ui.KlickOrt;
 import de.ja45.handy.erweiterung.ui.TastenSpiel;
+import de.ja45.handy.erweiterung.ui.TonRegler;
+import de.ja45.handy.erweiterung.webapp.WebAppDaten;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
@@ -46,6 +48,11 @@ public final class TikTokSeite implements TastenSpiel {
     private long letztesRad;
     private int hoverX = -1;
     private int hoverY = -1;
+    private final TonRegler regler = new TonRegler();
+    /** Bis dahin bleibt der Lautstärkeregler offen. */
+    private long reglerBis;
+    private boolean ueberRegler;
+    private static final long REGLER_MS = 3500;
 
     public TikTokSeite() {
         TikTok.vorbereiten();
@@ -78,7 +85,7 @@ public final class TikTokSeite implements TastenSpiel {
         } else {
             TikTokTab.Zustand s = zustand();
             int css = s.bereich().equals("hochladen") ? CSS_HOCHLADEN : CSS_BREITE;
-            Browser.Tab t = TikTok.holen(css, Math.max(1, Math.round(css * bh / (float) z.b)));
+            Browser.Tab t = TikTok.holen(css, Math.max(1, Math.round(css * bh / (float) z.b)), z.b * z.sichtbar());
             if (t != null) {
                 seite(z, t, s, bh);
             } else {
@@ -96,7 +103,7 @@ public final class TikTokSeite implements TastenSpiel {
 
     private void seite(Zeichner z, Browser.Tab t, TikTokTab.Zustand s, int bh) {
         bildNr++;
-        boolean bild = flaeche.zeichnen(z, t, z.x, z.y, z.b, bh);
+        boolean bild = flaeche.zeichnenScharf(z, t, z.x, z.y, z.b, bh);
         if (!bild || !s.da() && TikTok.offenSeit() < 4000) {
             z.rechteck(z.x, z.y, z.b, bh, 0xFF000000);
             laden(z, bh, null);
@@ -111,6 +118,9 @@ public final class TikTokSeite implements TastenSpiel {
                 z.rechteck(z.x + 9 + i, z.y + 24 + i, 1, 1, Farben.WEISS);
             }
             z.klickbar(z.x + 3, z.y + 16, 18, 16, () -> t.browser.getCefBrowser().goBack());
+        }
+        if (s.da() && !s.dialog() && !s.bereich().equals("hochladen")) {
+            ton(z, s);
         }
         if (s.gast() && (s.dialog() || s.bereich().equals("anmelden"))) {
             anmeldeHinweis(z, z.y + bh);
@@ -137,6 +147,52 @@ public final class TikTokSeite implements TastenSpiel {
         z.klickbar(m + 2, y - 3, z.font.width("Für dich") + 8, 16, () -> gehe("start"));
         lupe(z, z.x + z.b - 14, y + 3, Farben.WEISS, 0);
         z.klickbar(z.x + z.b - 24, y - 4, 22, 18, () -> gehe("suche"));
+    }
+
+    /** Lautsprecher oben links (im Feed) oder rechts, darunter klappt der Regler auf. */
+    private void ton(Zeichner z, TikTokTab.Zustand s) {
+        boolean feed = s.video() && (s.bereich().equals("start") || s.bereich().equals("folge"));
+        if (!feed && !s.ton() && !s.stumm() && !reglerOffen()) {
+            return; // Listen ohne Video: nichts zu regeln
+        }
+        float wert = s.stumm() ? 0 : WebAppDaten.get().lautTikTok;
+        int x = feed ? z.x + 8 : z.x + z.b - 22;
+        z.g.nextStratum();
+        if (!feed) {
+            z.kreis(x + 6, z.y + 24, 8, 0x80000000);
+        }
+        TonRegler.lautsprecher(z, x, z.y + 17, wert);
+        z.klickbar(x - 5, z.y + 14, 22, 18, () -> {
+            if (reglerOffen()) {
+                TikTok.stummUmschalten();
+            } else if (zustand().stumm()) {
+                TikTok.stummUmschalten(); // „es kommt kein Ton“: ein Tipp genügt
+            }
+            reglerBis = System.currentTimeMillis() + REGLER_MS;
+        });
+        ueberRegler = false;
+        if (!reglerOffen()) {
+            return;
+        }
+        int bx = z.x + 6;
+        int by = z.y + 35;
+        int bb = z.b - 12;
+        z.rund(bx, by, bb, 19, 7, 0xE61C1C1F);
+        z.klickbar(bx, by, bb, 19, () -> { });
+        double[] m = z.mausX >= 0 && z.mausY >= 0 ? new double[] {z.mausX, z.mausY} : null;
+        ueberRegler = m != null && z.ueber(bx, by, bb, 19);
+        if (regler.zieht() || ueberRegler) {
+            reglerBis = System.currentTimeMillis() + REGLER_MS;
+        }
+        String prozent = Math.round(wert * 100) + " %";
+        int pb = z.font.width("100 %");
+        regler.zeichnen(z, bx + 6, by + 3, bb - 16 - pb, m, wert, ROT, TikTok::laut, WebAppDaten::speichern);
+        z.text(prozent, bx + bb - 5 - z.font.width(prozent), by + 6, Farben.WEISS);
+        z.klickbar(bx + 2, by, 18, 19, TikTok::stummUmschalten);
+    }
+
+    private boolean reglerOffen() {
+        return regler.zieht() || System.currentTimeMillis() < reglerBis;
     }
 
     private static void anmeldeHinweis(Zeichner z, int unten) {
@@ -302,6 +358,11 @@ public final class TikTokSeite implements TastenSpiel {
         if (t == null || hoverX < 0) {
             return false;
         }
+        if (ueberRegler) {
+            TikTok.laut(TonRegler.begrenzt(WebAppDaten.get().lautTikTok + (float) Math.signum(delta) * 0.05f));
+            WebAppDaten.speichern();
+            return true;
+        }
         String art = zustand().art();
         if (art.equals("video") || art.equals("knopf")) {
             long jetzt = System.currentTimeMillis();
@@ -337,6 +398,11 @@ public final class TikTokSeite implements TastenSpiel {
         }
         if (taste == InputConstants.KEY_DOWN || taste == InputConstants.KEY_UP) {
             sag(s -> s.weiter(taste == InputConstants.KEY_DOWN ? 1 : -1));
+            return true;
+        }
+        if (taste == InputConstants.KEY_M && zustand().video()) {
+            TikTok.stummUmschalten();
+            reglerBis = System.currentTimeMillis() + REGLER_MS;
             return true;
         }
         if (taste == InputConstants.KEY_SPACE && zustand().video()) {

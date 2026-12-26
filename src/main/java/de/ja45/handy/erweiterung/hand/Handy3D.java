@@ -2,6 +2,7 @@ package de.ja45.handy.erweiterung.hand;
 
 import com.mojang.blaze3d.platform.Lighting;
 import de.ja45.handy.mod.Grafik;
+import de.ja45.handy.mod.HandyMod;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.state.WindowRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import org.joml.Matrix3x2f;
@@ -32,6 +34,12 @@ public final class Handy3D {
     private static GuiRenderer renderer;
     private static TextureTarget ziel;
     private static boolean zeichnet;
+    private static GuiGraphicsExtractor leinwand;
+    /** Bildpunkte der Leinwand pro Bildpunkt auf dem Monitor. */
+    private static int fein = 1;
+    private static int skala = 1;
+    /** Ab dieser Höhe auf dem Monitor (Bildpunkte) ist das Handy auch einfach gezeichnet fein genug. */
+    private static final int GROSS_GENUG = 1500;
 
     private Handy3D() {
     }
@@ -41,16 +49,23 @@ public final class Handy3D {
         return zeichnet && r == renderer ? ziel : null;
     }
 
-    /** Ein leeres GuiGraphicsExtractor, das ins Handy-Bild zeichnet. */
-    public static GuiGraphicsExtractor leinwand() {
+    /** So viel feiner als der Monitor wird mit {@code g} gezeichnet: 1 überall außer auf der Leinwand des Handys. */
+    public static int feinheit(GuiGraphicsExtractor g) {
+        return g == leinwand ? fein : 1;
+    }
+
+    /** Ein leeres GuiGraphicsExtractor, das ins Handy-Bild zeichnet; darauf passt ein Handy von {@code b} mal {@code h}. */
+    public static GuiGraphicsExtractor leinwand(float hb, float hh) {
         Minecraft mc = Minecraft.getInstance();
         if (zustand == null) {
             zustand = new GuiRenderState();
             renderer = new GuiRenderer(zustand, mc.gameRenderer.featureRenderDispatcher(), List.of());
         }
-        // Größe des Fensters, nicht des letzten Bildes: Das Handy wird gezeichnet, bevor Minecraft sein Bild anpasst
-        int b = Math.max(1, mc.getWindow().getWidth());
-        int h = Math.max(1, mc.getWindow().getHeight());
+        int monitor = Math.max(1, mc.getWindow().getGuiScale());
+        fein = HandyMod.einstellungen().feinesBild && hh * monitor < GROSS_GENUG ? 2 : 1;
+        skala = monitor * fein;
+        int b = (int) Math.ceil(hb + 2 * RAND) * skala;
+        int h = (int) Math.ceil(hh + 2 * RAND) * skala;
         if (ziel == null) {
             ziel = Grafik.ziel("HandyMod 3D", b, h, true);
         } else if (ziel.width != b || ziel.height != h) {
@@ -58,7 +73,7 @@ public final class Handy3D {
         }
         // brach das letzte Bild mittendrin ab, liegen noch Teile davon da und würden sich mit jedem Bild weiter ansammeln
         zustand.reset();
-        return new GuiGraphicsExtractor(mc, zustand, -1, -1);
+        return leinwand = new GuiGraphicsExtractor(mc, zustand, -1, -1);
     }
 
     /** Was auf der Leinwand liegt, jetzt ins Handy-Bild zeichnen. */
@@ -72,11 +87,23 @@ public final class Handy3D {
         mc.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
         spiel.handyErweiterung$setOberflaechenLicht(true);
         zeichnet = true;
+        // Der GUI-Renderer nimmt Größe und Skalierung vom Fenster; für die Leinwand gelten ihre eigenen
+        WindowRenderState fenster = mc.gameRenderer.gameRenderState().windowRenderState;
+        int fb = fenster.width;
+        int fh = fenster.height;
+        int fs = fenster.guiScale;
+        fenster.width = ziel.width;
+        fenster.height = ziel.height;
+        fenster.guiScale = skala;
         try {
             renderer.render();
             renderer.endFrame();
         } finally {
             zeichnet = false;
+            leinwand = null;
+            fenster.width = fb;
+            fenster.height = fh;
+            fenster.guiScale = fs;
             spiel.handyErweiterung$setOberflaechenLicht(false);
         }
     }
@@ -178,7 +205,6 @@ public final class Handy3D {
 
     /** Texturkoordinaten des Handy-Bildes für einen Punkt (gx, gy) in GUI-Einheiten der Leinwand. */
     public static float[] uv(float gx, float gy) {
-        int skala = Minecraft.getInstance().getWindow().getGuiScale();
         return new float[] {gx * skala / ziel.width, 1f - gy * skala / ziel.height};
     }
 }

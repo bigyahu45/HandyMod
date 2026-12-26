@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.browser;
 
+import de.ja45.handy.erweiterung.hand.Handy3D;
 import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.mod.Grafik;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -62,7 +63,7 @@ public final class TabFlaeche {
         if (view == null) {
             return false;
         }
-        double s = z.nativ();
+        double s = z.sichtbar();
         int px = (int) Math.round(x * s);
         int py = (int) Math.round(y * s);
         int pb = (int) Math.round((x + b) * s) - px;
@@ -89,10 +90,12 @@ public final class TabFlaeche {
         if (pb <= 0 || ph <= 0) {
             return;
         }
+        // Auf der feineren Leinwand des Handys muss jeder Bildpunkt der Seite ein scharfes Quadrat bleiben, sonst wird sie weich
+        boolean genau = Handy3D.feinheit(g) > 1 && Math.abs((u1 - u0) * view.getWidth(0) - pb) < 0.01 && Math.abs((v1 - v0) * view.getHeight(0) - ph) < 0.01;
         g.nextStratum(); // Bilder landen ohne Prüfung auf der aktuellen Ebene: sonst liegen Teile des Hintergrunds darüber
         g.pose().pushMatrix();
         g.pose().scale((float) einheit, (float) einheit);
-        TextureSetup textur = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        TextureSetup textur = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(genau ? FilterMode.NEAREST : FilterMode.LINEAR));
         r = Math.min(r, Math.min(pb, ph) / 2);
         for (int i = 0; i < r; i++) { // Rundung: Zeile für Zeile, wie bei allen runden Flächen des Handys
             int e = de.ja45.handy.erweiterung.ui.RundeEcken.einzug(r, i);

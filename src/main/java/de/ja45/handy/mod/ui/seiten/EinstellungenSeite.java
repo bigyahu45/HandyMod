@@ -39,7 +39,7 @@ public final class EinstellungenSeite implements Seite {
          e.speichern();
       });
       y = zeile(z, s, y, "Töne", HandyMod.einstellungen().nichtStoeren ? "Nicht stören" : "", ToeneSeite::new);
-      y = zeile(z, s, y, "Handy-Größe", Math.round(HandyMod.einstellungen().groesse * 100.0F) + " %", GroesseSeite::new);
+      y = zeile(z, s, y, "Größe & Bild", Math.round(HandyMod.einstellungen().groesse * 100.0F) + " %", GroesseSeite::new);
       y = zeile(z, s, y, "Handy-Server", Texte.status(HandyMod.zustand().status()), ServerSeite::new);
       y += 4;
       z.link("Modell, Farbe & mehr …", z.x + 12, y, -16087809, () -> Minecraft.getInstance().gui.setScreen(new AnpassenScreen(null)));

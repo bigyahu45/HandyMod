@@ -119,7 +119,7 @@ public final class HandHalter {
         ortX = x;
         ortY = y;
         try {
-            GuiGraphicsExtractor leinwand = Handy3D.leinwand();
+            GuiGraphicsExtractor leinwand = Handy3D.leinwand(b, b * Gehaeuse.verhaeltnis(e.modell));
             handy.zeichnen(leinwand, e, Handy3D.RAND, Handy3D.RAND, b, -1, -1);
             Handy3D.ausfuehren();
         } catch (RuntimeException ex) {
@@ -155,7 +155,7 @@ public final class HandHalter {
         ortX = x;
         ortY = y;
         try {
-            GuiGraphicsExtractor leinwand = Handy3D.leinwand();
+            GuiGraphicsExtractor leinwand = Handy3D.leinwand(b, b * Gehaeuse.verhaeltnis(e.modell));
             handy.zeichnen(leinwand, e, Handy3D.RAND, Handy3D.RAND, b, mausX < 0 ? -1 : mausX - x + Handy3D.RAND, mausY < 0 ? -1 : mausY - y + Handy3D.RAND);
             Handy3D.ausfuehren();
         } catch (RuntimeException ex) {

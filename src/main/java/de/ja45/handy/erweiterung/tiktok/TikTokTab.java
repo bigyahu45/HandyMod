@@ -25,8 +25,8 @@ final class TikTokTab {
     private static final int VORAUS = 3;
 
     /** Was die Seite zuletzt gemeldet hat. */
-    record Zustand(String art, String bereich, boolean video, boolean tippt, boolean gast, boolean da, boolean dialog, boolean ton) {
-        static final Zustand LEER = new Zustand("liste", "", false, false, false, false, false, false);
+    record Zustand(String art, String bereich, boolean video, boolean tippt, boolean gast, boolean da, boolean dialog, boolean ton, boolean stumm) {
+        static final Zustand LEER = new Zustand("liste", "", false, false, false, false, false, false, false);
     }
 
     final VideoListe videos = new VideoListe();
@@ -35,17 +35,22 @@ final class TikTokTab {
     private volatile Zustand zustand = Zustand.LEER;
     private volatile boolean verbunden;
     private volatile boolean pausiert;
+    /** Lautstärke von 0 bis 1, wie am Regler eingestellt. */
+    private volatile float laut;
     private volatile String fremd;
 
-    TikTokTab(CefBrowser browser) {
+    TikTokTab(CefBrowser browser, float laut) {
         this.browser = browser;
+        this.laut = laut;
         this.leitung = new SeitenLeitung(browser, this::nachricht, TikTokTab::videoliste, this::antwort);
     }
 
     /** Verbindet den Tab und öffnet die Adresse. Dauert einen Moment, nicht auf dem Spiel-Thread aufrufen. */
     void starten(String url) {
         VideoUmwandler.beobachter(this::angefordert);
-        verbunden = leitung.verbinden(skript());
+        // Die Kopfzeile und die Leiste des Handys sind schwarz, dazu passt nur TikToks dunkle Ansicht
+        JsonObject dunkel = JsonParser.parseString("{\"features\":[{\"name\":\"prefers-color-scheme\",\"value\":\"dark\"}]}").getAsJsonObject();
+        verbunden = leitung.verbinden(skript(), List.of(new SeitenLeitung.Befehl("Emulation.setEmulatedMedia", dunkel)));
         browser.loadURL(url);
     }
 
@@ -68,7 +73,11 @@ final class TikTokTab {
         switch (text(o, "t")) {
             case "start" -> {
                 zustand = Zustand.LEER;
-                pausiert = false;
+                // Lädt die Seite neu, während die App zu ist, muss auch die neue Seite still bleiben
+                if (pausiert) {
+                    ruf("pause()");
+                }
+                laut(laut);
                 // Den Anfang des Feeds merkt sich TikTok vom letzten Mal – der ist da, bevor die Seite geladen ist
                 leitung.auswerten("/^\\/(foryou)?$/.test(location.pathname)&&localStorage.getItem('fyp-feed-cache')||''")
                         .thenAcceptAsync(this::antwort);
@@ -78,7 +87,7 @@ final class TikTokTab {
             case "zustand" -> {
                 boolean vorherGast = zustand.gast();
                 zustand = new Zustand(text(o, "art"), text(o, "bereich"), ja(o, "video"), ja(o, "tippt"), ja(o, "gast"), ja(o, "da"), ja(o, "dialog"),
-                        ja(o, "ton"));
+                        ja(o, "ton"), ja(o, "stumm"));
                 if (vorherGast && !zustand.gast() && zustand.da()) {
                     sichern(); // gerade angemeldet
                 }
@@ -157,6 +166,12 @@ final class TikTokTab {
                 sichern();
             }
         }
+    }
+
+    /** Als Tipp des Nutzers gewertet: Ohne den lässt Chromium auf einer frisch geladenen Seite keinen Ton zu. */
+    void laut(float v) {
+        laut = v;
+        leitung.auswerten(String.format(java.util.Locale.ROOT, "window.__handyTikTok&&window.__handyTikTok.laut(%.3f)", v), true);
     }
 
     /** Cookies sofort auf die Platte schreiben, damit die Anmeldung auch einen Absturz übersteht. */

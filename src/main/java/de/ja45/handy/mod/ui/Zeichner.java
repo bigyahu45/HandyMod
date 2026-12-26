@@ -1,6 +1,8 @@
 package de.ja45.handy.mod.ui;
 
+import de.ja45.handy.erweiterung.hand.Handy3D;
 import de.ja45.handy.erweiterung.ui.Rechtecke;
+import de.ja45.handy.erweiterung.ui.Schrift;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -31,7 +33,7 @@ public final class Zeichner {
       this.g = g;
       this.faktor = faktor;
       this.ziele = ziele;
-      this.font = Minecraft.getInstance().font;
+      this.font = Schrift.handy();
       this.x = x;
       this.y = y;
       this.b = b;
@@ -62,7 +64,13 @@ public final class Zeichner {
       return Math.max(1.0, Minecraft.getInstance().getWindow().getGuiScale());
    }
 
+   /** Bildpunkte pro Einheit dort, wo gerade gezeichnet wird. Das Handy entsteht oft doppelt so fein, wie es zu sehen ist. */
    public double nativ() {
+      return this.sichtbar() * Handy3D.feinheit(this.g);
+   }
+
+   /** Bildpunkte auf dem Monitor pro Einheit, für Bilder und Webseiten, die genau in dieser Größe geholt werden. */
+   public double sichtbar() {
       return skala() * this.faktor;
    }
 
@@ -188,10 +196,11 @@ public final class Zeichner {
    }
 
    public void textGross(String s, int mitteX, int y, float faktor, int farbe) {
+      Font f = faktor > 1.7F ? Schrift.gross(this.font) : this.font;
       this.g.pose().pushMatrix();
-      this.g.pose().translate(mitteX - this.font.width(s) * faktor / 2.0F, y);
+      this.g.pose().translate(mitteX - f.width(s) * faktor / 2.0F, y);
       this.g.pose().scale(faktor, faktor);
-      this.g.text(this.font, s, 0, 0, farbe, false);
+      this.g.text(f, s, 0, 0, farbe, false);
       this.g.pose().popMatrix();
    }
 

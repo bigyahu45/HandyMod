@@ -29,6 +29,10 @@ public final class ModEinstellungen {
    public String bedienen = "halten";
    public String tonNachricht = "glas";
    public String tonAnruf = "welle";
+   /** Glatte Schrift auf dem Handy statt Minecrafts Pixelschrift. */
+   public boolean glatteSchrift = true;
+   /** Das Handy doppelt so fein zeichnen und dann verkleinern: glatte Kanten, kostet etwas Leistung. */
+   public boolean feinesBild = true;
    private transient Path datei;
 
    public static ModEinstellungen laden(Path datei) {

@@ -147,8 +147,10 @@ public final class Browser {
         }
     }
 
-    /** Der Chromium-Tab in der gewünschten Größe (Pixel), oder null, solange Chromium nicht bereit ist. */
-    static Object holen(int breite, int hoehe) {
+    private static final TabGroesse GROESSE = new TabGroesse();
+
+    /** Der Chromium-Tab in der gewünschten Größe (Pixel der Seite), oder null, solange Chromium nicht bereit ist. */
+    static Object holen(int breite, int hoehe, float skala) {
         zuletztAngezeigt = System.currentTimeMillis();
         if (aufStartseite() || !bereit()) {
             return null;
@@ -156,10 +158,12 @@ public final class Browser {
         if (instanz == null) {
             instanz = Mcef.erzeugen("about:blank", breite, hoehe);
             if (instanz != null) {
+                Mcef.groesse(instanz, breite, hoehe, skala);
+                GROESSE.gesetzt(breite, hoehe, skala);
                 Mcef.verbinden(instanz, () -> adresse);
             }
         } else {
-            Mcef.groesse(instanz, breite, hoehe);
+            GROESSE.wuenschen((Tab) instanz, breite, hoehe, skala);
         }
         return instanz;
     }

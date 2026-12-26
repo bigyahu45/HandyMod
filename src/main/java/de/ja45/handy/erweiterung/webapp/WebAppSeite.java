@@ -71,7 +71,7 @@ public abstract class WebAppSeite implements TastenSpiel {
         if (anzeige.offen()) {
             Browser.Tab t = inhalt(z, z.x, y, z.b, h, WebApp.CSS_HANDY, m);
             if (t != null && !voll) {
-                hochkant = new float[] {t.breite(), t.hoehe(), TabFlaeche.skala((float) (z.b * z.nativ() / WebApp.CSS_HANDY))};
+                hochkant = new float[] {t.breite(), t.hoehe(), TabFlaeche.skala((float) (z.b * z.sichtbar() / WebApp.CSS_HANDY))};
             }
             merkeOrt(t, HandHalter.ortX(), HandHalter.ortY(), f);
         } else if (app.tab() != null) {

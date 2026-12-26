@@ -1,8 +1,7 @@
 package de.ja45.handy.erweiterung.webapp;
 
 import de.ja45.handy.erweiterung.ui.Bausteine;
-import de.ja45.handy.erweiterung.ui.KlickOrt;
-import de.ja45.handy.erweiterung.ui.MausTaste;
+import de.ja45.handy.erweiterung.ui.TonRegler;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.Zeichner;
 
@@ -15,7 +14,7 @@ final class WebAppMenue {
 
     private final WebApp app;
     private boolean offen;
-    private boolean zieht;
+    private TonRegler regler = new TonRegler();
 
     WebAppMenue(WebApp app) {
         this.app = app;
@@ -27,7 +26,7 @@ final class WebAppMenue {
 
     void umschalten() {
         offen = !offen;
-        zieht = false;
+        regler = new TonRegler();
     }
 
     /** Zeichnet das Blatt an den unteren Rand der Fläche, {@code unten} weitere Einheiten reicht es darüber hinaus. {@code m}: Maus oder null. */
@@ -86,48 +85,12 @@ final class WebAppMenue {
     }
 
     private void lautstaerke(Zeichner z, int x, int y, int b, double[] m) {
-        WebAppDaten d = WebAppDaten.get();
-        // Lautsprecher
-        z.rund(x, y + 4, 3, 5, 0.5f, Farben.WEISS);
-        for (int i = 0; i < 4; i++) {
-            z.rund(x + 3 + i, y + 4 - i * 0.8f, 1, 5 + i * 1.6f, 0, Farben.WEISS);
-        }
-        if (d.laut <= 0) {
-            z.text("×", x + 9, y + 3, 0xFFFF453A);
-        } else {
-            z.rund(x + 9, y + 4.5f, 1, 4, 0.5f, 0xC0FFFFFF);
-            if (d.laut > 0.5f) {
-                z.rund(x + 11, y + 3, 1, 7, 0.5f, 0x90FFFFFF);
+        regler.zeichnen(z, x, y, b, m, WebAppDaten.get().laut, app.farbe, v -> {
+            if (v != WebAppDaten.get().laut) {
+                WebAppDaten.get().laut = v;
+                WebApps.alle().forEach(a -> a.laut(v));
             }
-        }
-        int sx = x + 18;
-        int sb = b - 18;
-        if (zieht) {
-            if (m == null || !MausTaste.links()) {
-                zieht = false;
-                WebAppDaten.speichern();
-            } else {
-                setzen((float) ((m[0] - sx) / sb));
-            }
-        }
-        z.rund(sx, y + 5, sb, 3, 1.5f, 0xFF4A4A52);
-        z.rund(sx, y + 5, Math.max(3, sb * d.laut), 3, 1.5f, app.farbe);
-        z.kreis(sx + sb * d.laut, y + 6.5f, 4, Farben.WEISS);
-        z.klickbar(sx - 5, y, sb + 10, 13, () -> {
-            zieht = true;
-            setzen((KlickOrt.x() - sx) / sb);
-        });
-    }
-
-    private void setzen(float v) {
-        float neu = Math.max(0, Math.min(1, v));
-        if (neu < 0.03f) {
-            neu = 0;
-        }
-        if (neu != WebAppDaten.get().laut) {
-            WebAppDaten.get().laut = neu;
-            WebApps.alle().forEach(a -> a.laut(WebAppDaten.get().laut));
-        }
+        }, WebAppDaten::speichern);
     }
 
     private static void symbol(Zeichner z, int nr, int cx, int cy) {

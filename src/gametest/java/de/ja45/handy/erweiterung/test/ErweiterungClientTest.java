@@ -143,6 +143,11 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             if (System.getenv("HANDY_NUR_MODELLE") != null) {
                 return;
             }
+            if (System.getenv("HANDY_NUR_BILDER") != null) {
+                BilderTest.test(ctx, this::pruefen, this::ergebnisZeile);
+                bericht();
+                return;
+            }
             if (System.getenv("HANDY_NUR_SEITEN") != null) {
                 seitenUndWechselTest(ctx);
                 bericht();

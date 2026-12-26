@@ -20,6 +20,9 @@ public final class WebAppDaten {
     public float miniY = -1;
     /** Lautstärke der Videos, 0 bis 1. */
     public float laut = 1;
+    /** Dasselbe für TikTok, und was dort galt, bevor stumm geschaltet wurde. */
+    public float lautTikTok = 0.8f;
+    public float lautTikTokVorher = 0.8f;
     /** Minecraft leiser stellen, solange ein Video mit Ton läuft. */
     public boolean leiser = true;
     /** Video klein weiterlaufen lassen, wenn man die App verlässt oder das Handy wegsteckt. */
@@ -41,7 +44,7 @@ public final class WebAppDaten {
         return daten;
     }
 
-    static void speichern() {
+    public static void speichern() {
         if (datei != null) {
             datei.speichern(daten);
         }
@@ -56,6 +59,8 @@ public final class WebAppDaten {
         miniX = gueltig(miniX, -1, 1, -1);
         miniY = gueltig(miniY, -1, 1, -1);
         laut = gueltig(laut, 0, 1, 1);
+        lautTikTok = gueltig(lautTikTok, 0, 1, 0.8f);
+        lautTikTokVorher = gueltig(lautTikTokVorher, 0.05f, 1, 0.8f);
     }
 
     static float gueltig(float v, float min, float max, float sonst) {
