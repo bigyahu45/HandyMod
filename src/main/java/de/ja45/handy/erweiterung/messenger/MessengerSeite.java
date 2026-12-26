@@ -441,7 +441,9 @@ public final class MessengerSeite implements Seite {
             farbe = 0xFF8E8E93;
             voll = false;
         } else if (!letzte.vonMir && letzte.spiel != null) {
-            status = Spiele.stand(Spiele.partie(letzte.spiel.sid));
+            status = de.ja45.handy.erweiterung.wetten.WettArt.von(letzte.spiel.art) != null
+                    ? de.ja45.handy.erweiterung.wetten.Wetten.stand(de.ja45.handy.erweiterung.wetten.Wetten.wette(letzte.spiel.sid))
+                    : Spiele.stand(Spiele.partie(letzte.spiel.sid));
             farbe = GRUEN;
             voll = !letzte.gesehen;
         } else if (!letzte.vonMir && letzte.ort != null) {

@@ -35,6 +35,6 @@ document.addEventListener('play',function(e){if(e.target===v(i)&&!seit)melde('we
 document.querySelector('[data-e2e=feed-navigation-next]').onclick=function(){zeige(i+1)};
 document.querySelector('[data-e2e=feed-navigation-prev]').onclick=function(){zeige(i-1)};
 document.querySelector('[data-e2e=like-icon] button').onclick=function(){var an=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',an);this.style.color=an?'#f36':'#fff';melde('herz='+an);};
-setTimeout(function(){var r=v(0).getBoundingClientRect(),l=document.querySelector('.a-DivSideNavPlaceholderContainer').getBoundingClientRect();melde('aussehen= b='+Math.round(r.width)+' h='+Math.round(r.height)+' leiste='+Math.round(l.width));},1500);
+setTimeout(function(){var r=v(0).getBoundingClientRect(),l=document.querySelector('.a-DivSideNavPlaceholderContainer').getBoundingClientRect();melde('aussehen= b='+Math.round(r.width)+' h='+Math.round(r.height)+' voll='+(Math.abs(r.width-innerWidth)<1&&r.left===0)+' leiste='+Math.round(l.width));},1500);
 zeige(0);
 </script></body></html>

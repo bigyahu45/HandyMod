@@ -224,11 +224,13 @@
     if (document.body) document.body.classList.toggle('handy-seite', !vollbild && b !== 'hochladen');
     var lauf = aktivesVideo();
     var gast = !!q('[data-e2e="top-login-button"],#header-login-button,#top-right-login-button');
+    var unten = document.elementFromPoint(innerWidth / 2, innerHeight - 50); // das Cookie-Fenster steckt in einem eigenen Element
     var o = {
       t: 'zustand', art: unterMaus, bereich: b, video: vollbild, tippt: schreibfeld(document.activeElement),
       gast: gast, da: !!q('#app') && (vollbild || gast || !!q('[data-e2e="nav-profile"]') || b === 'anmelden'),
       dialog: [].some.call(document.querySelectorAll('[role="dialog"],[data-e2e="login-modal"],[id*="captcha" i]'), sichtbar),
-      ton: [].some.call(document.querySelectorAll('video,audio'), hoerbar), stumm: !!lauf && !lauf.paused && M.get.call(lauf)
+      ton: [].some.call(document.querySelectorAll('video,audio'), hoerbar), stumm: !!lauf && !lauf.paused && M.get.call(lauf),
+      cookies: !!unten && !!unten.closest('tiktok-cookie-banner,[class*="cookie-banner"]')
     };
     var s = JSON.stringify(o);
     if (s !== letzter) { letzter = s; melde(o); }

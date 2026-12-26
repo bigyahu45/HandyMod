@@ -51,6 +51,7 @@ public final class HandyErweiterung implements ClientModInitializer {
         de.ja45.handy.erweiterung.werkzeuge.uhr.Uhr.initialisieren(ordner);
         de.ja45.handy.erweiterung.mitteilungen.Mitteilungen.initialisieren(ordner);
         de.ja45.handy.erweiterung.messenger.Relay.initialisieren(ordner);
+        de.ja45.handy.erweiterung.wetten.Wetten.initialisieren(ordner);
         de.ja45.handy.erweiterung.werkzeuge.bauliste.Bauliste.initialisieren(ordner);
         de.ja45.handy.erweiterung.werkzeuge.tod.Tode.initialisieren(ordner);
         de.ja45.handy.erweiterung.werkzeuge.notizen.Notizen.initialisieren(ordner);
@@ -86,6 +87,7 @@ public final class HandyErweiterung implements ClientModInitializer {
             de.ja45.handy.erweiterung.taschenlampe.Taschenlampe.tick();
             de.ja45.handy.erweiterung.werkzeuge.uhr.Uhr.tick();
             de.ja45.handy.erweiterung.messenger.Relay.tick();
+            de.ja45.handy.erweiterung.wetten.Wetten.tick();
             de.ja45.handy.erweiterung.messenger.Anrufe.tick();
             de.ja45.handy.erweiterung.messenger.Flammen.tick();
             de.ja45.handy.erweiterung.messenger.GruppenAnruf.tick();

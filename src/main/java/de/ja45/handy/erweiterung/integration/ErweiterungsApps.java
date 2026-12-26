@@ -79,6 +79,12 @@ public final class ErweiterungsApps {
                         + "Der erste Tipp ist immer sicher. Drei Stufen mit Bestzeit.", "0,9 MB", 1400),
                 MinesweeperSeite::new);
 
+        app(neuesSpiel(de.ja45.handy.erweiterung.wetten.Wetten.APP_ID, "Spielhalle", "Um Geld oder zum Spaß gegen Freunde",
+                "Tic-Tac-Toe, Vier gewinnt, Schere-Stein-Papier, Münzwurf, Würfelduell, höhere Karte und Glücksrad gegen deine Freunde aus "
+                        + "dem Messenger. Wer mag, setzt Spielgeld vom Server: Ihr einigt euch auf einen Betrag, und wer verliert, dessen "
+                        + "Handy zahlt von selbst mit dem Bezahlbefehl des Servers. Gelost wird von beiden Handys zusammen, keiner kann das "
+                        + "Ergebnis lenken.", "1,1 MB", 1500),
+                de.ja45.handy.erweiterung.wetten.SpielhalleSeite::new);
         app(neuesSpiel("snake", "Snake", "Äpfel fressen, länger werden",
                 "Der Klassiker: Lenke die Schlange zu den Äpfeln. Mit jedem Apfel wird sie länger und schneller. Wand und eigener "
                         + "Schwanz beenden das Spiel. Pfeiltasten, WASD oder das Steuerkreuz, Leertaste = Pause.", "0,7 MB", 1100),

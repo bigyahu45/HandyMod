@@ -66,6 +66,11 @@ public final class Fassung {
         return SimpleSoundInstance.forUI(ton, hoehe, laut);
     }
 
+    /** Hat der Server diesen Befehl für den Spieler freigegeben? {@code wort} ohne Schrägstrich. */
+    public static boolean befehlBekannt(net.minecraft.client.multiplayer.ClientPacketListener c, String wort) {
+        return c.getCommands().getRoot().getChild(wort) != null;
+    }
+
     /** Tastendruck mit SDL-Tastencode und Zusatztasten. */
     public static KeyEvent tastendruck(int taste, int mods) {
         return new KeyEvent(taste, 0, mods);

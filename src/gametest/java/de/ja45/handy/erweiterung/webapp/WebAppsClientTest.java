@@ -107,7 +107,7 @@ public final class WebAppsClientTest {
                     video("live.mp4", "854x480", "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "main", "-bf", "0", "-pix_fmt", "yuv420p", "-g", "25", "-b:v",
                             "900k", "-c:a", "aac", "-movflags", "+frag_keyframe+empty_moov+default_base_moof")};
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-            server.setExecutor(Executors.newCachedThreadPool());
+            server.setExecutor(Executors.newCachedThreadPool(Thread.ofPlatform().daemon().factory())); // sonst wartet das Spiel beim Beenden darauf
             port = server.getAddress().getPort();
             server.createContext("/", ex -> antworten(ex, videos));
             server.start();
@@ -624,7 +624,7 @@ public final class WebAppsClientTest {
             }
             stelle(s, 90, -52, 40, 48);
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-            server.setExecutor(Executors.newCachedThreadPool());
+            server.setExecutor(Executors.newCachedThreadPool(Thread.ofPlatform().daemon().factory())); // sonst wartet das Spiel beim Beenden darauf
             port = server.getAddress().getPort();
             Path[] videos = {stream, stream, stream};
             server.createContext("/", ex -> antworten(ex, videos));

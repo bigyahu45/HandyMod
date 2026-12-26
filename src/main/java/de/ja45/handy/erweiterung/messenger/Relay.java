@@ -834,6 +834,7 @@ public final class Relay {
                 gelesenNachmelden();
                 offeneStorysSenden();
                 Spiele.verbunden();
+                de.ja45.handy.erweiterung.wetten.Wetten.verbunden();
                 de.ja45.handy.erweiterung.pixelgram.Pixelgram.verbunden();
                 if (wiederherstellung) {
                     wiederherstellenSchicken();
@@ -933,7 +934,13 @@ public final class Relay {
             }
             case "verpasst" -> Anrufe.verpasst(str(o, "von"), o.has("video") && o.get("video").getAsBoolean(),
                     o.has("zeit") ? o.get("zeit").getAsLong() : System.currentTimeMillis());
-            case "spiel" -> Spiele.empfangen(o);
+            case "spiel" -> {
+                if (de.ja45.handy.erweiterung.wetten.WettArt.von(str(o, "art")) != null) {
+                    de.ja45.handy.erweiterung.wetten.Wetten.empfangen(o);
+                } else {
+                    Spiele.empfangen(o);
+                }
+            }
             case "geoeffnet" -> {
                 if (o.has("ids")) {
                     boolean neu = false;
@@ -1249,6 +1256,29 @@ public final class Relay {
         MessengerDaten.Nachricht n = neueNachricht("🎮 " + name + " – spiel mit!");
         n.spiel = e;
         abschicken(an, n);
+    }
+
+    /** Einladung in die Spielhalle: Wer noch eine alte Version hat, sieht im Chat, dass er die HandyMod aktualisieren soll. */
+    public static void spielEinladen(String an, String sid, String art, String name) {
+        MessengerDaten.Einladung e = new MessengerDaten.Einladung();
+        e.sid = sid;
+        e.art = art;
+        spielEinladen(an, e, name);
+    }
+
+    /** Ganzer Verlauf eines Spiels an einen Freund. */
+    public static void spielstandSenden(String an, String sid, String art, List<Integer> zuege, String ende) {
+        JsonObject o = obj("spiel");
+        o.addProperty("an", an);
+        o.addProperty("sid", sid);
+        o.addProperty("art", art);
+        JsonArray z = new JsonArray();
+        zuege.forEach(z::add);
+        o.add("zuege", z);
+        if (!ende.isEmpty()) {
+            o.addProperty("ende", ende);
+        }
+        senden(o);
     }
 
     private static MessengerDaten.Nachricht neueNachricht(String text) {

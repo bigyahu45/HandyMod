@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head><title>Nachbau, neues Layout</title><style>
+/* Wie TikTok seit Ende 2026: keine sprechenden Klassen, links die Leiste, die Knöpfe rechts neben dem Video */
+body{margin:0;background:#000;color:#fff;font:15px sans-serif}
+.x1{display:flex;width:100vw;height:100vh}.x2{flex:0 0 72px;width:72px;background:#333}.x2 a{display:block;padding:14px}
+main{flex:1;min-width:320px;position:relative}
+#column-list-container{position:relative;overflow:hidden;height:100vh}
+article{position:absolute;left:0;top:0;width:100%;height:100vh;transition:transform .2s}
+.x3{display:flex;gap:16px;height:100%;padding:10px}.x4{flex:0 0 320px;position:relative}video{width:100%;height:100%;object-fit:cover;background:#222}
+.x5{flex:0 0 48px;display:flex;flex-direction:column;justify-content:flex-end}
+.x5 button,.x6 button{width:44px;height:44px;border:0;border-radius:22px;background:#0008;color:#fff}
+</style></head><body>
+<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">{"itemList":[__LISTE__]}</script>
+<div id="app"><div class="x1">
+<div class="x2"><div><nav><a data-e2e="nav-foryou" href="/foryou">F</a><a data-e2e="nav-explore" href="/explore">E</a><a data-e2e="nav-profile" href="/login">P</a></nav></div><button data-e2e="top-login-button">A</button></div>
+<main id="main-content-homepage_hot"><div id="column-list-container"></div>
+<div class="x6"><button data-e2e="feed-navigation-prev">↑</button><button data-e2e="feed-navigation-next">↓</button></div></main>
+</div></div>
+<script>
+function melde(t){fetch('/melde?'+encodeURIComponent(t));}
+// Die echten Werte des Browsers, nicht die, die das Handy der Seite zeigt
+var rahmen=document.createElement('iframe');rahmen.style.display='none';document.body.appendChild(rahmen);
+var W=rahmen.contentWindow.HTMLMediaElement.prototype,echt=function(n,e){return Object.getOwnPropertyDescriptor(W,n).get.call(e)};
+var i=0,liste=document.getElementById('column-list-container'),teile=[];
+for(var n=0;n<3;n++){var a=document.createElement('article');a.setAttribute('data-e2e','recommend-list-item-container');
+ a.innerHTML='<div class="x3"><section class="x4" data-e2e="feed-video"><video loop playsinline crossorigin="use-credentials"></video></section>'
+  +'<section class="x5"><button data-e2e="like-icon" aria-pressed="false">♥</button><button data-e2e="comment-icon">K</button></section></div>';liste.appendChild(a);teile.push(a);}
+function v(n){return teile[n]&&teile[n].querySelector('video');}
+function zeige(n){if(n<0||n>2)return;v(i).pause();i=n;teile.forEach(function(a,k){a.style.transform='translateY('+(k-i)*100+'vh)'});
+ var e=v(i);if(!e.src)e.src='http://localhost:__PORT__/video/tos/t/b/v'+i+'.mp4?a='+Date.now();e.volume=0.5;e.play().catch(function(x){melde('fehler='+x)});}
+document.querySelector('[data-e2e=feed-navigation-next]').onclick=function(){zeige(i+1)};
+document.querySelector('[data-e2e=feed-navigation-prev]').onclick=function(){zeige(i-1)};
+var letzte='',spielte={};
+setInterval(function(){
+ // wie eine Seite, die von sich aus weiterspielen und lauter stellen will
+ if(window.__drang){v(i).muted=false;v(i).volume=1;v(i).play().catch(function(){});}
+ var an=[].filter.call(document.querySelectorAll('video'),function(e){return !e.paused}),e=v(i);
+ var laut=an.filter(function(e){return !echt('muted',e)&&echt('volume',e)>0});
+ var t='ton= spielt='+an.length+' hoerbar='+laut.length+' v='+echt('volume',e).toFixed(2)+' stumm='+echt('muted',e);
+ if(t!==letzte){letzte=t;melde(t);}
+},200);
+setTimeout(function(){var r=v(i).getBoundingClientRect(),l=document.querySelector('.x2').getBoundingClientRect(),h=teile[i].querySelector('[data-e2e=like-icon]').getBoundingClientRect();
+ melde('neu= x='+Math.round(r.left)+' b='+Math.round(r.width)+' voll='+(Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<2)+' leiste='+Math.round(l.width)+' herz='+(h.left>200&&h.right<=innerWidth&&h.top>0&&h.bottom<=innerHeight));},2500);
+zeige(0);
+</script></body></html>

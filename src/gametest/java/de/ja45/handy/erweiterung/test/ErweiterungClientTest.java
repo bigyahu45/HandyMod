@@ -93,6 +93,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             });
         }
 
+        TestServer.registrieren();
         // Kleines Fenster und kleine Sichtweite beim Laden: auf Rechnern ohne Grafikkarte (Software-Rendering)
         // braucht sonst das Zeichnen so viel CPU, dass die Welt nicht rechtzeitig fertig wird.
         ctx.getInput().resizeWindow(320, 240);
@@ -230,6 +231,16 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 pixelgramTest(ctx);
                 kameraZielUndZoomTest(ctx, welt);
                 messengerKnoepfe(ctx);
+                bericht();
+                return;
+            }
+            if (System.getenv("HANDY_NUR_WETTEN") != null) {
+                wettenTest(ctx, welt);
+                bericht();
+                return;
+            }
+            if (System.getenv("HANDY_FERN") != null) {
+                new Fernsteuerung(ctx, welt, java.nio.file.Path.of(System.getenv("HANDY_FERN")), this::freundeFuerFern).laufen();
                 bericht();
                 return;
             }
@@ -1004,6 +1015,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
 
             // 5p2) Alles Neue aus 0.15.0
             neu15Test(ctx, welt);
+            wettenTest(ctx, welt);
             anruf17Test(ctx, welt);
             armTest(ctx, welt);
 
@@ -1336,6 +1348,21 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private void wettenTest(ClientGameTestContext ctx, TestSingleplayerContext welt) {
+        relayStarten(ctx);
+        if (relayProzess == null) {
+            pruefen("Spielhalle: Relay (HANDY_RELAY_JAR fehlt)", false);
+            return;
+        }
+        new de.ja45.handy.erweiterung.wetten.WettClientTest(ctx, welt, this::pruefen, this::ergebnisZeile, "ws://127.0.0.1:" + relayPort).test();
+    }
+
+    /** Messenger-Server für die Fernsteuerung, liefert die Adresse. */
+    private String freundeFuerFern(ClientGameTestContext ctx) {
+        relayStarten(ctx);
+        return relayProzess == null ? null : "ws://127.0.0.1:" + relayPort;
     }
 
     /** Pixelgram: Posts von anderen sehen, liken, kommentieren, selbst posten, Profile. */
@@ -3006,7 +3033,8 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         try {
             // Übrig gebliebene Test-Relays aus früheren Läufen beenden
             ProcessHandle.allProcesses().filter(h -> h.info().commandLine().map(c -> c.contains("handymod-relay") && c.contains("--offline"))
-                    .orElse(false)).forEach(ProcessHandle::destroyForcibly);
+                    .orElse(false) && h.parent().flatMap(e -> e.info().command()).map(c -> !c.endsWith("java")).orElse(true)) // nicht die von gleichzeitig laufenden Tests
+                    .forEach(ProcessHandle::destroyForcibly);
             try (java.net.ServerSocket frei = new java.net.ServerSocket(0)) {
                 relayPort = frei.getLocalPort();
             }

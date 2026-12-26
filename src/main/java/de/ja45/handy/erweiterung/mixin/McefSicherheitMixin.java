@@ -24,5 +24,10 @@ public abstract class McefSicherheitMixin {
         builder.addJcefArgs("--lang=" + de.ja45.handy.erweiterung.browser.Browser.sprache());
         // Wie am Handy keine Desktop-Bildlaufleisten (vorher stand rechts auf jeder langen Seite ein weißer Balken)
         builder.addJcefArgs("--hide-scrollbars");
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("/proc/driver/nvidia/version"))) {
+            // Linux mit NVIDIA-Treiber: Die Grafikkarte kann Chromiums Videobilder nicht übernehmen, jedes Video wäre eine weiße
+            // Fläche. Dann setzt der Prozessor die Seite zusammen, WebGL läuft weiter auf der Karte
+            builder.addJcefArgs("--disable-gpu-compositing");
+        }
     }
 }

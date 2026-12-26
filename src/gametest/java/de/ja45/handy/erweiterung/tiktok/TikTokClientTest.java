@@ -7,6 +7,7 @@ import de.ja45.handy.erweiterung.browser.VideoUmwandler;
 import de.ja45.handy.erweiterung.integration.ErweiterungsApps;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.mixin.HandyAnzeigeZugriff;
+import de.ja45.handy.erweiterung.webapp.WebAppDaten;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.BedienScreen;
 import de.ja45.handy.mod.ui.HandyAnzeige;
@@ -42,6 +43,7 @@ public final class TikTokClientTest {
     private final List<String> gemeldet = new CopyOnWriteArrayList<>();
     private final Map<String, String> freigabe = new ConcurrentHashMap<>();
     private int port;
+    private volatile boolean neuesLayout;
 
     public TikTokClientTest(ClientGameTestContext ctx, BiConsumer<String, Boolean> pruefen, Consumer<String> info) {
         this.ctx = ctx;
@@ -68,12 +70,13 @@ public final class TikTokClientTest {
                 videos[i] = video(i);
             }
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-            server.setExecutor(Executors.newCachedThreadPool());
+            server.setExecutor(Executors.newCachedThreadPool(Thread.ofPlatform().daemon().factory())); // sonst wartet das Spiel beim Beenden darauf
             port = server.getAddress().getPort();
             server.createContext("/", ex -> antworten(ex, videos));
             server.start();
             System.setProperty("handymod.tiktok.adresse", "http://127.0.0.1:" + port);
             ablauf();
+            neuesLayout();
         } catch (Exception e) {
             info.accept("TikTok-Test abgebrochen: " + e);
             pruefen.accept("TikTok: Test läuft durch", false);
@@ -93,7 +96,7 @@ public final class TikTokClientTest {
         ctx.waitTicks(20);
         ctx.takeScreenshot("tiktok_01_feed");
         String css = zeile("aussehen=");
-        pruefen.accept("TikTok: Video füllt den Schirm, Seitenleiste ist weg (" + css + ")", css.contains("b=390") && css.contains("leiste=0"));
+        pruefen.accept("TikTok: Video füllt den Schirm, Seitenleiste ist weg (" + css + ")", css.contains("voll=true") && css.contains("leiste=0"));
         pruefen.accept("TikTok: Freigabe geht genau an diese Seite", freigabe.values().stream().allMatch(o -> o.equals("http://127.0.0.1:" + port)) && !freigabe.isEmpty());
 
         // Wischen nach oben: genau ein Video weiter, und zwar sofort
@@ -154,6 +157,122 @@ public final class TikTokClientTest {
         pruefen.accept("TikTok: Puzzle lässt sich ziehen (" + zeile("puzzle=") + ")", puzzleWeg() > 100);
         pruefen.accept("TikTok: Anmelden über Google/Facebook ist ausgeblendet", hat("tot=none"));
         pruefen.accept("TikTok: Anmeldefeld wird nirgends gespeichert", ctx.computeOnClient(mc -> TikTok.seite().zustand().toString()).indexOf("spieler") < 0);
+    }
+
+    /** TikToks neues Layout ohne sprechende Klassen: keine Seitenleiste, Lautstärke am Handy, und Stille, sobald die App zu ist. */
+    private void neuesLayout() {
+        neuesLayout = true;
+        ctx.runOnClient(mc -> {
+            HandyMod.anzeige().home();
+            TikTok.schliessen();
+            TikTok.laut(0.8f);
+        });
+        ctx.waitTicks(10);
+        gemeldet.clear();
+        oeffnen();
+        pruefen.accept("TikTok neu: Video spielt mit Ton", warten(60, () -> hat("ton= spielt=1 hoerbar=1")));
+        warten(10, () -> hat("neu="));
+        ctx.waitTicks(10);
+        String s = zeile("neu=");
+        pruefen.accept("TikTok neu: Keine Seitenleiste, Video ab dem linken Rand und so breit wie das Handy (" + s + ")", s.contains("x=0 ") && s.contains("voll=true leiste=0"));
+        pruefen.accept("TikTok neu: Das Video ist wirklich zu sehen, nicht nur eine weiße Fläche", bunt());
+        pruefen.accept("TikTok neu: Herz und Kommentare liegen auf dem Bild", s.contains("herz=true"));
+        pruefen.accept("TikTok neu: Lautstärke gilt (halbe Seite mal 80 % = 0.40): " + zeile("ton="), warten(5, () -> zeile("ton=").contains("v=0.40 stumm=false")));
+
+        // Lautsprecher oben links: erster Tipp klappt den Regler auf, dann ziehen
+        klickHandy(13, 23);
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("tiktok_07_lautstaerke");
+        ziehenHandy(100, 44, 48, 44);
+        pruefen.accept("TikTok neu: Regler ziehen macht leiser (" + zeile("ton=") + ")", warten(5, () -> lautstaerke() > 0.02 && lautstaerke() < 0.25));
+        double leise = ctx.computeOnClient(mc -> (double) WebAppDaten.get().lautTikTok);
+        pruefen.accept("TikTok neu: Eingestellte Lautstärke ist gemerkt (" + leise + ")", Math.abs(leise * 0.5 - lautstaerke()) < 0.02);
+        ctx.getInput().pressKey(InputConstants.KEY_M);
+        pruefen.accept("TikTok neu: M schaltet stumm", warten(5, () -> zeile("ton=").contains("hoerbar=0")));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("tiktok_08_stumm");
+        ctx.getInput().pressKey(InputConstants.KEY_M);
+        pruefen.accept("TikTok neu: M macht wieder so laut wie vorher", warten(5, () -> zeile("ton=").contains("hoerbar=1") && Math.abs(leise * 0.5 - lautstaerke()) < 0.02));
+
+        // App verlassen, während die Seite mit aller Kraft weiterspielen will
+        js("window.__drang=1");
+        ctx.runOnClient(mc -> HandyMod.anzeige().home());
+        stille("auf dem Startbildschirm");
+        js("location.reload()");
+        ctx.waitTicks(80);
+        pruefen.accept("TikTok neu: Auch nach dem Neuladen im Hintergrund kein Ton (" + zeile("ton=") + ")", !zeile("ton=").contains("hoerbar=1"));
+        oeffnen();
+        pruefen.accept("TikTok neu: Beim Zurückkommen ist der Ton wieder da", warten(15, () -> zeile("ton=").contains("spielt=1 hoerbar=1")));
+        js("window.__drang=1");
+        ctx.runOnClient(mc -> {
+            mc.gui.setScreen(null);
+            if (HandyMod.anzeige().offen()) {
+                HandyMod.anzeige().umschalten();
+            }
+        });
+        stille("bei eingestecktem Handy");
+        ctx.runOnClient(mc -> TikTok.laut(0.8f));
+    }
+
+    /** Das Testvideo hat viele Farben. Kommt vom Bild der Seite nur eine an, zeigt Chromium das Video nicht. */
+    private boolean bunt() {
+        try (var ein = Files.newInputStream(ctx.takeScreenshot("tiktok_06_neues_layout"))) {
+            var bild = javax.imageio.ImageIO.read(ein);
+            double[] a = punkt(0.1f, 0.3f);
+            double[] b = punkt(0.75f, 0.7f);
+            java.util.Set<Integer> farben = new java.util.HashSet<>();
+            for (int y = (int) a[1]; y < b[1]; y += 6) {
+                for (int x = (int) a[0]; x < b[0]; x += 6) {
+                    farben.add(bild.getRGB(x, y) & 0xE0E0E0);
+                }
+            }
+            info.accept("TikTok neu: " + farben.size() + " Farben im Video");
+            return farben.size() > 8;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private void stille(String wo) {
+        boolean still = warten(4, () -> zeile("ton=").contains("spielt=0 hoerbar=0"));
+        gemeldet.clear();
+        ctx.waitTicks(60);
+        pruefen.accept("TikTok neu: Kein Ton " + wo, still && gemeldet.stream().noneMatch(m -> m.contains("hoerbar=1") || m.contains("spielt=1")));
+        gemeldet.add("ton= spielt=0 hoerbar=0");
+    }
+
+    private void js(String befehl) {
+        ctx.runOnClient(mc -> TikTok.tab().browser.getCefBrowser().executeJavaScript(befehl, "", 0));
+    }
+
+    private double lautstaerke() {
+        String s = zeile("ton=");
+        int i = s.indexOf(" v=");
+        return i < 0 ? -1 : Double.parseDouble(s.substring(i + 3, i + 7));
+    }
+
+    /** Punkt in Einheiten des Handybildschirms (180 breit). */
+    private double[] handy(float x, float y) {
+        return ctx.computeOnClient(mc -> {
+            var b = HandyMod.anzeige().bildschirm();
+            float f = ((HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$faktor();
+            double s = mc.getWindow().getGuiScale();
+            return new double[] {(b.x() + x * f) * s, (b.y() + y * f) * s};
+        });
+    }
+
+    private void klickHandy(float x, float y) {
+        double[] p = handy(x, y);
+        ctx.getInput().setCursorPos(p[0], p[1]);
+        ctx.waitTicks(3);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(2);
+    }
+
+    private void ziehenHandy(float x, float y, float zx, float zy) {
+        double[] a = handy(x, y);
+        double[] b = handy(zx, zy);
+        ziehen(a[0], a[1], b[0] - a[0], b[1] - a[1]);
     }
 
     /** Das echte TikTok: nur anschauen, nichts anklicken. */
@@ -321,7 +440,7 @@ public final class TikTokClientTest {
                 senden(ex, 200, "text/plain", "ok");
                 return;
             }
-            String datei = pfad.startsWith("/login") ? "login.html" : "feed.html";
+            String datei = pfad.startsWith("/login") ? "login.html" : neuesLayout ? "feed-neu.html" : "feed.html";
             try (InputStream ein = TikTokClientTest.class.getResourceAsStream("/tiktok-nachbau/" + datei)) {
                 String html = new String(ein.readAllBytes(), StandardCharsets.UTF_8);
                 StringBuilder liste = new StringBuilder();

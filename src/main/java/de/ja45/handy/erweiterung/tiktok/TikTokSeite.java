@@ -122,7 +122,7 @@ public final class TikTokSeite implements TastenSpiel {
         if (s.da() && !s.dialog() && !s.bereich().equals("hochladen")) {
             ton(z, s);
         }
-        if (s.gast() && (s.dialog() || s.bereich().equals("anmelden"))) {
+        if (s.gast() && !s.cookies() && (s.dialog() || s.bereich().equals("anmelden"))) {
             anmeldeHinweis(z, z.y + bh);
         }
         if (!s.da() && TikTok.offenSeit() > 12_000) {
@@ -139,6 +139,7 @@ public final class TikTokSeite implements TastenSpiel {
         boolean folge = s.bereich().equals("folge");
         int y = z.y + 18;
         int m = z.x + z.b / 2;
+        z.g.fillGradient(z.x, z.y, z.x + z.b, z.y + 44, 0x90000000, 0); // sonst ist auf hellen Videos nichts zu lesen
         z.text("Folge ich", m - 6 - z.font.width("Folge ich"), y, folge ? Farben.WEISS : 0xB0FFFFFF);
         z.text("Für dich", m + 6, y, folge ? 0xB0FFFFFF : Farben.WEISS);
         int sb = z.font.width(folge ? "Folge ich" : "Für dich");
@@ -339,14 +340,21 @@ public final class TikTokSeite implements TastenSpiel {
     }
 
     private static void herz(Zeichner z, float cx, float cy, float r, int farbe) {
-        int n = Math.round(r * 2);
-        for (int zeile = -Math.round(r); zeile <= n; zeile++) {
-            for (int s = -n; s <= n; s++) {
-                double a = s / (r * 1.25);
-                double b = -zeile / (r * 1.25);
+        // Zeile für Zeile, so fein wie der Bildschirm: Für jede Höhe gibt es im Herz ein oder (oben) zwei Stücke
+        float fein = (float) (1 / z.nativ());
+        float e = r * 1.25f;
+        for (float y = -1.6f * r; y <= 1.4f * r; y += fein) {
+            float ab = Float.NaN;
+            for (float x = -1.6f * r; x <= 1.6f * r; x += fein) {
+                double a = x / e;
+                double b = -y / e;
                 double f = a * a + b * b - 1;
-                if (f * f * f - a * a * b * b * b <= 0) {
-                    z.rechteck(Math.round(cx) + s, Math.round(cy) + zeile, 1, 1, farbe);
+                boolean drin = f * f * f - a * a * b * b * b <= 0;
+                if (drin && Float.isNaN(ab)) {
+                    ab = x;
+                } else if (!drin && !Float.isNaN(ab)) {
+                    z.rund(cx + ab, cy + y, x - ab, fein, 0, farbe);
+                    ab = Float.NaN;
                 }
             }
         }

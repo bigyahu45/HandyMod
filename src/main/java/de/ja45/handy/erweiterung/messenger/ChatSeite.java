@@ -456,6 +456,19 @@ public final class ChatSeite implements Seite {
     }
 
     private void spiel(Zeichner z, MessengerDaten.Nachricht n, int x, int y, int b) {
+        var wettArt = de.ja45.handy.erweiterung.wetten.WettArt.von(n.spiel.art);
+        if (wettArt != null) {
+            var w = de.ja45.handy.erweiterung.wetten.Wetten.wette(n.spiel.sid);
+            z.rund(x, y, b, 29, 6f, 0xFFFFF4D6);
+            de.ja45.handy.erweiterung.wetten.WettBild.symbol(z, wettArt, x + 14, y + 14.5f, 9);
+            z.text(z.gekuerzt(wettArt.name, b - 34), x + 28, y + 4, 0xFF16191C);
+            z.text(z.gekuerzt(de.ja45.handy.erweiterung.wetten.Wetten.stand(w), b - 34), x + 28, y + 15,
+                    w != null && w.ichBinDran() ? 0xFFB26A00 : 0xFF6B6F76);
+            if (w != null) {
+                rolle.klickbar(z, x, y, b, 29, () -> HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.wetten.WettSeite(w.sid)));
+            }
+            return;
+        }
         var art = de.ja45.handy.erweiterung.messenger.spiel.BrettSpiel.Art.von(n.spiel.art);
         MessengerDaten.Partie p = Spiele.partie(n.spiel.sid);
         z.rund(x, y, b, 29, 6f, 0xFFEFEAFB);
