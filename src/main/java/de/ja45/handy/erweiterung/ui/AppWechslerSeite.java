@@ -57,7 +57,7 @@ public final class AppWechslerSeite implements Seite {
         int kb = Math.round(z.b * 0.66f);
         int kh = Math.round(kb * z.h / (float) z.b);
         int abstand = kb + 14;
-        int ky = z.y + (z.h - kh) / 2 - 4;
+        int ky = Math.max(z.y + 52, z.y + (z.h - kh) / 2 - 4); // darüber stehen Name und „Alle schließen“
         float anzeigePos = pos - zugX / abstand;
         boolean ruhig = Math.abs(anzeigePos - auswahl) < 0.02f && !gezogen;
         for (int i = 0; i < liste.size(); i++) {

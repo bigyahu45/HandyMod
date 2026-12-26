@@ -28,13 +28,20 @@ public final class FlatterhuhnSeite implements TastenSpiel {
     private static final int STEIN_DUNKEL = 0xFF5E636A;
     private static final int MOOS = 0xFF5E8F3A;
 
-    private final FlatterhuhnSpiel spiel = new FlatterhuhnSpiel(new Random());
-    private long letzterFrame;
+    /** Bleibt beim Verlassen der App erhalten, wie bei Snake. */
+    private static final FlatterhuhnSpiel SPIEL = new FlatterhuhnSpiel(new Random());
+    private final FlatterhuhnSpiel spiel = SPIEL;
+    private static long letzterFrame;
+    /** Das Spiel war kurz nicht zu sehen: Es wartet, bis man wieder tippt. */
+    private static boolean pause;
     private long vorbeiSeit;
     private long flatterUm;
 
     public FlatterhuhnSeite() {
         spiel.rekordSetzen(Math.max(0, Bestwerte.wert(REKORD)));
+        if (spiel.zustand() == FlatterhuhnSpiel.Zustand.VORBEI) {
+            spiel.neuStarten();
+        }
     }
 
     @Override
@@ -42,7 +49,12 @@ public final class FlatterhuhnSeite implements TastenSpiel {
         long jetzt = System.currentTimeMillis();
         float dt = letzterFrame == 0 ? 0 : (jetzt - letzterFrame) / 1000f;
         letzterFrame = jetzt;
-        spiel.tick(dt);
+        if ((dt > 0.5f || anzeige.aktuelle() != this) && spiel.zustand() == FlatterhuhnSpiel.Zustand.LAEUFT) {
+            pause = true; // war nicht zu sehen, oder das ist nur die Vorschau in der App-Übersicht
+        }
+        if (!pause) {
+            spiel.tick(dt);
+        }
         if (spiel.zustand() == FlatterhuhnSpiel.Zustand.VORBEI && vorbeiSeit == 0) {
             vorbeiSeit = jetzt;
             Bestwerte.hoeher(REKORD, spiel.punkte());
@@ -87,10 +99,13 @@ public final class FlatterhuhnSeite implements TastenSpiel {
             mitte(z, "Flatterhuhn", cx + 1, oy + 31, 1.8f, 0x60000000);
             mitte(z, "Flatterhuhn", cx, oy + 30, 1.8f, Farben.WEISS);
             float puls = 0.6f + 0.4f * (float) Math.abs(Math.sin(jetzt / 400.0));
-            mitte(z, "Tippen zum Starten", cx, oy + h / 2 + 34, 1f, Farben.mitAlpha(Farben.WEISS, (int) (255 * puls)));
+            schild(z, "Tippen zum Starten", cx, oy + h / 2 + 34, Farben.mitAlpha(Farben.WEISS, (int) (255 * puls)));
             if (spiel.rekord() > 0) {
-                mitte(z, "Rekord " + spiel.rekord(), cx, oy + h / 2 + 48, 1f, 0xFFFFE27A);
+                schild(z, "Rekord " + spiel.rekord(), cx, oy + h / 2 + 50, 0xFFFFE27A);
             }
+        } else if (pause) {
+            schild(z, "Pause", cx, oy + h / 2 + 34, Farben.WEISS);
+            schild(z, "Tippen zum Weiterfliegen", cx, oy + h / 2 + 50, 0xFFFFE27A);
         } else if (spiel.zustand() == FlatterhuhnSpiel.Zustand.VORBEI) {
             vorbei(z, cx, oy + h / 2 - 50, jetzt);
         }
@@ -102,6 +117,7 @@ public final class FlatterhuhnSeite implements TastenSpiel {
         if (spiel.zustand() == FlatterhuhnSpiel.Zustand.VORBEI && System.currentTimeMillis() - vorbeiSeit < 600) {
             return; // nicht aus Versehen sofort neu starten
         }
+        pause = false;
         spiel.tippen();
         flatterUm = System.currentTimeMillis();
     }
@@ -218,6 +234,13 @@ public final class FlatterhuhnSeite implements TastenSpiel {
         if (t > 0.6f && jetzt - vorbeiSeit > 600) {
             z.knopf(cx - 45, yy + 68, 90, 18, "Nochmal", Farben.BLAU, spiel::neuStarten);
         }
+    }
+
+    /** Text auf dunklem Schild, auf dem hellen Himmel sonst kaum zu lesen. */
+    private static void schild(Zeichner z, String text, int cx, int y, int farbe) {
+        int w = z.font.width(text) + 12;
+        z.rund(cx - w / 2f, y - 3, w, 14, 7f, 0x90101820);
+        z.textMitte(text, cx, y, farbe);
     }
 
     private static void mitte(Zeichner z, String text, int cx, int y, float skala, int farbe) {

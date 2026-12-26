@@ -89,7 +89,7 @@ public final class MobRadar implements Seite {
             }
         }
         z.kreis(cx, cy, 3f, Farben.WEISS);
-        de.ja45.handy.erweiterung.musik.Symbole.dreieck(z, cx, cy - 6, 6, false, Farben.WEISS);
+        de.ja45.handy.erweiterung.musik.Symbole.dreieckHoch(z, cx, cy - 6, 7, Farben.WEISS); // Blickrichtung
         y = Math.round(cy + r + 8);
         int px = x;
         for (int i = 0; i < REICHWEITEN.length; i++) {

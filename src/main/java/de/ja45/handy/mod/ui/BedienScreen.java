@@ -42,7 +42,7 @@ public final class BedienScreen extends Bildschirm {
       if (ev.button() == InputConstants.MOUSE_BUTTON_LEFT) {
          this.handy.klick(ev.x(), ev.y());
       } else if (ev.button() == InputConstants.MOUSE_BUTTON_RIGHT && !this.handy.tippt()) {
-         this.handy.zurueck();
+         this.handy.rechtsklick();
       }
 
       return true;

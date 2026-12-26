@@ -14,11 +14,11 @@ import java.util.List;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * Handy-Haustier: ein kleines Axolotl. Hunger und Laune sinken mit der echten Zeit (auch wenn das Spiel zu ist,
+ * Handy-Haustier: ein kleines Axolotl. Sättigung und Laune sinken mit der echten Zeit (auch wenn das Spiel zu ist,
  * aber nie unter 0 – es kann nicht sterben). Füttern und Streicheln macht es glücklich.
  */
 public final class Haustier implements Seite {
-    /** Pro Minute: Hunger −0,5, Laune −0,4. */
+    /** Pro Minute: Sättigung (in den Daten „hunger“, 100 = satt) −0,5, Laune −0,4. */
     static final double HUNGER_PRO_MIN = 0.5;
     static final double LAUNE_PRO_MIN = 0.4;
     private record Herz(float x, float y, long start) {
@@ -122,14 +122,17 @@ public final class Haustier implements Seite {
             z.textMitte("❤", Math.round(h.x()), Math.round(h.y() - a * 30), farbe);
         }
         y += ah + 8;
-        balken(z, x, y, b, "Hunger", d.hunger, 0xFFFF9F0A);
+        balken(z, x, y, b, "Satt", d.hunger, 0xFFFF9F0A); // 100 = satt
         y += 22;
         balken(z, x, y, b, "Laune", d.laune, 0xFFFF4D8D);
         y += 24;
         String stimmung = d.hunger < 20 ? d.tierName + " hat großen Hunger!" : d.laune < 25 ? d.tierName + " ist traurig. Streichel es!"
                 : d.laune > 75 ? d.tierName + " ist super glücklich!" : d.tierName + " schwimmt zufrieden herum.";
-        z.textMitte(stimmung, z.x + z.b / 2, y, Farben.TEXT_GRAU);
-        y += 14;
+        for (var zeile : z.umbrechen(stimmung, b)) {
+            z.zeile(zeile, z.x + (z.b - z.font.width(zeile)) / 2, y, Farben.TEXT_GRAU);
+            y += 10;
+        }
+        y += 4;
         int w = (b - 6) / 2;
         Bausteine.karte(z, x, y, w, 22, 0xFFFF9F0A);
         z.textMitte("Füttern", x + w / 2, y + 7, Farben.WEISS);

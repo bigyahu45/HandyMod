@@ -17,7 +17,8 @@ public final class WuerfelSeite implements Seite {
     private static int[] werte = {6, 6, 6};
     private static boolean kopf = true;
     private static long start;
-    private static int wuerfe;
+    private static boolean gewuerfelt;
+    private static boolean geworfen;
 
     @Override
     public void zeichnen(Zeichner z, HandyAnzeige anzeige) {
@@ -45,7 +46,7 @@ public final class WuerfelSeite implements Seite {
                 int wx = z.x + (z.b - gesamt) / 2 + i * (g + 10);
                 wuerfel(z, wx, Math.round(mitteY - g / 2f + wackeln), g, wert);
             }
-            if (!rollt && wuerfe > 0 && anzahl > 1) {
+            if (!rollt && gewuerfelt && anzahl > 1) {
                 int summe = 0;
                 for (int i = 0; i < anzahl; i++) {
                     summe += werte[i];
@@ -69,7 +70,7 @@ public final class WuerfelSeite implements Seite {
             if (phase > 0.5f) {
                 Bausteine.textSkaliert(z, zeigeKopf ? "K" : "Z", z.x + z.b / 2 - 9, cy - 12, 3f, 0xFFB8860B);
             }
-            if (!rollt && wuerfe > 0) {
+            if (!rollt && geworfen) {
                 z.textMitte(kopf ? "Kopf!" : "Zahl!", z.x + z.b / 2, cy + r + 10, Farben.TEXT);
             }
         }
@@ -84,11 +85,15 @@ public final class WuerfelSeite implements Seite {
             return;
         }
         start = System.currentTimeMillis();
-        wuerfe++;
-        for (int i = 0; i < 3; i++) {
-            werte[i] = 1 + ZUFALL.nextInt(6);
+        if (muenze) {
+            geworfen = true;
+            kopf = ZUFALL.nextBoolean();
+        } else {
+            gewuerfelt = true;
+            for (int i = 0; i < 3; i++) {
+                werte[i] = 1 + ZUFALL.nextInt(6);
+            }
         }
-        kopf = ZUFALL.nextBoolean();
         Spass.ton(muenze ? SoundEvents.EXPERIENCE_ORB_PICKUP : SoundEvents.NOTE_BLOCK_HAT, muenze ? 1.4f : 0.8f);
     }
 

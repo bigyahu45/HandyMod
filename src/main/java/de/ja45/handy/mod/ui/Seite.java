@@ -22,6 +22,11 @@ public interface Seite {
    default void fokusLoesen() {
    }
 
+   /** Rechtsklick, solange das Handy bedient wird. {@code true} = verbraucht, sonst geht es eine Seite zurück. */
+   default boolean rechtsklick(HandyAnzeige screen) {
+      return false;
+   }
+
    default boolean durchsichtig() {
       return false;
    }

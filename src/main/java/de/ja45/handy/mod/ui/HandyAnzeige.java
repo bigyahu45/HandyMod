@@ -166,6 +166,13 @@ public final class HandyAnzeige {
       }
    }
 
+   /** Rechtsklick geht eine Seite zurück, außer die Seite braucht ihn selbst (Fahne in Minesweeper). */
+   public void rechtsklick() {
+      if (Zentrale.ebene() != Zentrale.Ebene.KEINE || !this.aktuelle().rechtsklick(this)) {
+         this.zurueck();
+      }
+   }
+
    public void rad(double dy) {
       this.aktuelle().rad(dy, this);
    }

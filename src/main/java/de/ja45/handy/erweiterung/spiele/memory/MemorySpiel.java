@@ -114,7 +114,7 @@ public final class MemorySpiel {
         if (start == 0) {
             return 0;
         }
-        return ((ende > 0 ? ende : jetzt) - start) / 1000;
+        return Math.max(0, ((ende > 0 ? ende : jetzt) - start) / 1000);
     }
 
     /** Muss regelmäßig aufgerufen werden, damit nicht passende Karten wieder zugedeckt werden. */

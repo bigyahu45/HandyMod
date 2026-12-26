@@ -21,6 +21,16 @@ public final class Symbole {
         }
     }
 
+    /** Dreieck, Spitze nach oben, Mitte (cx, cy). */
+    public static void dreieckHoch(Zeichner z, float cx, float cy, float groesse, int farbe) {
+        int n = Math.max(4, Math.round(groesse));
+        float hoehe = groesse * 0.87f;
+        for (int i = 0; i < n; i++) {
+            float w = Math.max(0.5f, groesse * (i + 0.5f) / n);
+            z.rund(cx - w / 2, cy - hoehe / 2 + i * hoehe / n, w, hoehe / n + 0.3f, 0f, farbe);
+        }
+    }
+
     public static void abspielen(Zeichner z, float cx, float cy, float g, int farbe) {
         dreieck(z, cx + g * 0.08f, cy, g, true, farbe);
     }

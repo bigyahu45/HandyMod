@@ -1,11 +1,27 @@
 package de.ja45.handy.erweiterung.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.ja45.handy.erweiterung.integration.ErweiterungsApps;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.mitteilungen.Mitteilungen;
 import de.ja45.handy.erweiterung.mitteilungen.Zentrale;
 import de.ja45.handy.erweiterung.mixin.HandyAnzeigeZugriff;
 import de.ja45.handy.erweiterung.musik.Musik;
+import de.ja45.handy.erweiterung.spass.Haustier;
+import de.ja45.handy.erweiterung.spass.MobRadar;
+import de.ja45.handy.erweiterung.spass.OrakelSeite;
+import de.ja45.handy.erweiterung.spass.Spass;
+import de.ja45.handy.erweiterung.spiele.blockblast.BlockBlast;
+import de.ja45.handy.erweiterung.spiele.blockblast.BlockBlastSeite;
+import de.ja45.handy.erweiterung.spiele.blockblast.BlockBlastSpiel;
+import de.ja45.handy.erweiterung.spiele.flatterhuhn.FlatterhuhnSeite;
+import de.ja45.handy.erweiterung.spiele.flatterhuhn.FlatterhuhnSpiel;
+import de.ja45.handy.erweiterung.spiele.memory.MemorySeite;
+import de.ja45.handy.erweiterung.spiele.memory.MemorySpiel;
+import de.ja45.handy.erweiterung.spiele.minesweeper.MinesweeperSeite;
+import de.ja45.handy.erweiterung.spiele.minesweeper.MinesweeperSpiel;
+import de.ja45.handy.erweiterung.spiele.snake.SnakeSeite;
+import de.ja45.handy.erweiterung.spiele.snake.SnakeSpiel;
 import de.ja45.handy.erweiterung.taschenlampe.Taschenlampe;
 import de.ja45.handy.erweiterung.ui.AppWechsel;
 import de.ja45.handy.erweiterung.ui.AppWechslerSeite;
@@ -16,8 +32,10 @@ import de.ja45.handy.erweiterung.werkzeuge.uhr.UhrSeite;
 import de.ja45.handy.erweiterung.werkzeuge.zeit.WetterSeite;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.Kamera;
+import de.ja45.handy.mod.Tastatur;
 import de.ja45.handy.mod.Tasten;
 import de.ja45.handy.mod.ui.AnpassenScreen;
+import de.ja45.handy.mod.ui.BedienScreen;
 import de.ja45.handy.mod.ui.Gehaeuse;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Hintergruende;
@@ -125,7 +143,7 @@ final class FundeTest {
         ctx.waitTicks(12);
         ctx.takeScreenshot("funde_06_doppeltipp");
         pruefen.accept("Klassisch: Doppeltipp auf den Home-Knopf öffnet die App-Übersicht",
-                ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle() instanceof AppWechslerSeite && AppWechsel.liste().size() == 1));
+                ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle() instanceof AppWechslerSeite && AppWechsel.liste().get(0).name.equals("Rechner")));
 
         // Vorschau in „Handy anpassen“
         for (String m : List.of("insel", "gross")) {
@@ -239,6 +257,198 @@ final class FundeTest {
             HandyMod.einstellungen().modell = modell;
         });
         ctx.waitTicks(8);
+    }
+
+    /** Einzelspiele mit echter Maus: Klick, Rechtsklick, Ziehen, Pause in der App-Übersicht, Weiterspielen. */
+    static void spiele(ClientGameTestContext ctx, BiConsumer<String, Boolean> pruefen) {
+        ctx.runOnClient(mc -> {
+            if (!HandyMod.anzeige().offen()) {
+                HandyMod.anzeige().umschalten();
+            }
+            HandyMod.anzeige().home();
+            mc.gui.setScreen(new BedienScreen(HandyMod.anzeige()));
+            AppWechsel.alleSchliessen();
+            HandyIntegration.oeffnen(new BlockBlastSeite());
+        });
+        ctx.waitTicks(14);
+        // Das Brett ist die größte Tippfläche
+        int[] brett = ctx.computeOnClient(mc -> flaeche(true));
+        float zelle = brett[2] / 8f;
+        ctx.runOnClient(mc -> BlockBlast.neuesSpiel());
+        ctx.waitTicks(2);
+        BlockBlastSpiel bb = BlockBlast.spiel();
+        ctx.getInput().pressKey(InputConstants.KEY_2);
+        ctx.waitTicks(3);
+        klick(ctx, brett[0] + 1.5f * zelle, brett[1] + 1.5f * zelle, false);
+        boolean[] oben = ctx.computeOnClient(mc -> new boolean[] {bb.teil(1) == null, belegt(bb, 0, 5, 0, 5) > 0 && belegt(bb, 5, 8, 0, 8) == 0});
+        pruefen.accept("Block Blast: nach einer Taste setzt der Klick dorthin, wo die Maus ist", oben[0] && oben[1]);
+        // Teil aus der Ablage aufs Brett ziehen
+        float ablageY = brett[1] + brett[3] + 40;
+        maus(ctx, brett[0] + brett[2] * 0.12f, ablageY);
+        ctx.runOnClient(mc -> Tastatur.testMaus(InputConstants.MOUSE_BUTTON_LEFT, true));
+        ctx.waitTicks(2);
+        maus(ctx, brett[0] + brett[2] * 0.3f, ablageY - 20);
+        ctx.waitTicks(2);
+        ctx.takeScreenshot("funde_20_ziehen");
+        maus(ctx, brett[0] + 6.5f * zelle, brett[1] + 6.5f * zelle);
+        ctx.waitTicks(2);
+        ctx.runOnClient(mc -> Tastatur.testMaus(InputConstants.MOUSE_BUTTON_LEFT, false));
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("funde_21_gezogen");
+        pruefen.accept("Block Blast: Ziehen legt das Teil ab", ctx.computeOnClient(mc -> bb.teil(0) == null && belegt(bb, 3, 8, 3, 8) > 0));
+
+        // Minesweeper: Rechtsklick setzt eine Fahne, das Spiel bleibt nach Home liegen, die Uhr steht
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new MinesweeperSeite()));
+        ctx.waitTicks(6);
+        int[] eins = ctx.computeOnClient(mc -> flaeche(false));
+        klick(ctx, eins[0] + eins[2] / 2f, eins[1] + eins[3] / 2f, true);
+        MinesweeperSpiel mine = ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle() instanceof MinesweeperSeite m ? m.spiel() : null);
+        pruefen.accept("Minesweeper: Rechtsklick setzt eine Fahne und schließt das Spiel nicht", mine != null && mine.fahnen() == 1);
+        klick(ctx, eins[0] + 4.5f * eins[2], eins[1] + 4.5f * eins[3], false);
+        ctx.runOnClient(mc -> HandyMod.anzeige().home());
+        ctx.waitTicks(4);
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new MinesweeperSeite()));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_22_minesweeper");
+        pruefen.accept("Minesweeper: das Spiel ist nach Home noch da", ctx.computeOnClient(mc -> ((MinesweeperSeite) HandyMod.anzeige().aktuelle()).spiel().fahnen() == 1
+                && ((MinesweeperSeite) HandyMod.anzeige().aktuelle()).spiel().zustand() != MinesweeperSpiel.Zustand.BEREIT));
+        ctx.runOnClient(mc -> {
+            MinesweeperSeite s = (MinesweeperSeite) HandyMod.anzeige().aktuelle();
+            for (int i = 0; i < 64 && !s.spiel().vorbei(); i++) {
+                if (s.spiel().mine(i / 8, i % 8) && !s.spiel().fahne(i / 8, i % 8)) {
+                    s.testTippen(i / 8, i % 8, false);
+                }
+            }
+        });
+        warteEcht(ctx, 700);
+        ctx.takeScreenshot("funde_23_boom");
+
+        // Snake: Tipp aufs Feld startet, Übersicht macht Pause, Leertaste geht weiter
+        ctx.runOnClient(mc -> {
+            SnakeSeite.spiel().neuStarten();
+            HandyIntegration.oeffnen(new SnakeSeite());
+        });
+        ctx.waitTicks(4);
+        int[] feld = ctx.computeOnClient(mc -> flaeche(true));
+        klick(ctx, feld[0] + feld[2] / 2f, feld[1] + feld[3] / 2f, false);
+        pruefen.accept("Snake: Tippen aufs Feld fährt los", SnakeSeite.spiel().zustand() == SnakeSpiel.Zustand.LAEUFT);
+        ctx.runOnClient(mc -> AppWechsel.uebersicht(HandyMod.anzeige()));
+        ctx.waitTicks(3);
+        List<Integer> stand = SnakeSeite.spiel().schlange();
+        warteEcht(ctx, 900);
+        ctx.takeScreenshot("funde_24_uebersicht_snake");
+        pruefen.accept("Snake: in der App-Übersicht steht die Schlange", SnakeSeite.spiel().zustand() == SnakeSpiel.Zustand.PAUSE && stand.equals(SnakeSeite.spiel().schlange()));
+        ctx.runOnClient(mc -> AppWechsel.wiederherstellen(HandyMod.anzeige(), AppWechsel.liste().get(0)));
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("funde_25_snake_pause");
+        ctx.getInput().pressKey(InputConstants.KEY_SPACE);
+        ctx.waitTicks(1);
+        pruefen.accept("Snake: Leertaste beendet die Pause", SnakeSeite.spiel().zustand() == SnakeSpiel.Zustand.LAEUFT);
+        ctx.runOnClient(mc -> SnakeSeite.spiel().neuStarten());
+
+        // Flatterhuhn: bleibt in der Übersicht in der Luft und fliegt danach weiter
+        FlatterhuhnSeite huhn = ctx.computeOnClient(mc -> {
+            FlatterhuhnSeite h = new FlatterhuhnSeite();
+            h.spiel().neuStarten();
+            HandyIntegration.oeffnen(h);
+            return h;
+        });
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_26_huhn_start");
+        ctx.runOnClient(mc -> {
+            huhn.taste(InputConstants.KEY_SPACE, 0, HandyMod.anzeige());
+            AppWechsel.uebersicht(HandyMod.anzeige());
+        });
+        warteEcht(ctx, 1500);
+        pruefen.accept("Flatterhuhn: stürzt in der App-Übersicht nicht ab", huhn.spiel().zustand() == FlatterhuhnSpiel.Zustand.LAEUFT);
+        ctx.runOnClient(mc -> AppWechsel.wiederherstellen(HandyMod.anzeige(), AppWechsel.liste().get(0)));
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("funde_27_huhn_pause");
+        ctx.runOnClient(mc -> huhn.spiel().neuStarten());
+
+        // Memory: angefangenes Spiel bleibt
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new MemorySeite()));
+        ctx.waitTicks(4);
+        MemorySpiel memory = ctx.computeOnClient(mc -> {
+            MemorySpiel m = ((MemorySeite) HandyMod.anzeige().aktuelle()).spiel();
+            m.neuStarten(MemorySpiel.Stufe.MITTEL, System.currentTimeMillis());
+            HandyMod.anzeige().home();
+            return m;
+        });
+        pruefen.accept("Memory: das Spiel ist nach Home noch da", ctx.computeOnClient(mc -> new MemorySeite().spiel() == memory && memory.stufe() == MemorySpiel.Stufe.MITTEL));
+
+        // Spaß-Apps: lange Texte passen aufs Handy
+        ctx.runOnClient(mc -> {
+            Spass.daten().tierName = "Wassermann Maxim";
+            HandyIntegration.oeffnen(new Haustier());
+        });
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_28_haustier");
+        ctx.runOnClient(mc -> {
+            Spass.daten().tierName = "Axel";
+            OrakelSeite.testAntwort("Nur wenn du vorher Diamanten findest.");
+            HandyIntegration.oeffnen(new OrakelSeite());
+        });
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_29_orakel");
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new MobRadar()));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_30_radar");
+        ctx.runOnClient(mc -> {
+            mc.gui.setScreen(null);
+            HandyMod.anzeige().home();
+            AppWechsel.alleSchliessen();
+        });
+        ctx.waitTicks(4);
+    }
+
+    private static int belegt(BlockBlastSpiel s, int zeileVon, int zeileBis, int spalteVon, int spalteBis) {
+        int n = 0;
+        for (int r = zeileVon; r < zeileBis; r++) {
+            for (int c = spalteVon; c < spalteBis; c++) {
+                n += s.feld(r, c) != 0 ? 1 : 0;
+            }
+        }
+        return n;
+    }
+
+    /** Spielfeld (größte Tippfläche unterhalb der Titelzeile) oder das erste kleine quadratische Feld darin: x, y, Breite, Höhe. */
+    private static int[] flaeche(boolean ganzesFeld) {
+        int[] beste = null;
+        for (var z : ((HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$ziele()) {
+            int[] f = {z.x(), z.y(), z.b(), z.h()};
+            if (f[1] < 40 || f[1] + f[3] > 350) {
+                continue;
+            }
+            if (ganzesFeld ? beste == null || f[2] * f[3] > beste[2] * beste[3] : beste == null && f[2] == f[3] && f[2] >= 8 && f[2] <= 24) {
+                beste = f;
+            }
+        }
+        return beste;
+    }
+
+    private static void maus(ClientGameTestContext ctx, float x, float y) {
+        double[] p = ctx.computeOnClient(mc -> {
+            HandyAnzeigeZugriff h = (HandyAnzeigeZugriff) (Object) HandyMod.anzeige();
+            double s = mc.getWindow().getGuiScale();
+            return new double[] {(h.handyErweiterung$ursprungX() + x * h.handyErweiterung$faktor()) * s, (h.handyErweiterung$ursprungY() + y * h.handyErweiterung$faktor()) * s};
+        });
+        ctx.getInput().setCursorPos(p[0], p[1]);
+    }
+
+    private static void klick(ClientGameTestContext ctx, float x, float y, boolean rechts) {
+        maus(ctx, x, y);
+        ctx.waitTicks(3);
+        ctx.getInput().pressMouse(rechts ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(3);
+    }
+
+    /** Wartet echte Zeit ab, im Test laufen die Ticks schneller. */
+    private static void warteEcht(ClientGameTestContext ctx, long ms) {
+        long bis = System.currentTimeMillis() + ms;
+        while (System.currentTimeMillis() < bis) {
+            ctx.waitTick();
+        }
     }
 
     private static List<List<String>> seiten(ClientGameTestContext ctx) {

@@ -1,6 +1,7 @@
 package de.ja45.handy.erweiterung.spiele.minesweeper;
 
 import de.ja45.handy.erweiterung.spiele.Bestwerte;
+import de.ja45.handy.erweiterung.spiele.SpielUhr;
 import de.ja45.handy.erweiterung.ui.Bausteine;
 import de.ja45.handy.erweiterung.ui.TastenSpiel;
 import de.ja45.handy.mod.ui.Farben;
@@ -12,7 +13,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Minesweeper. Feld antippen deckt auf, im Fahnen-Modus wird markiert. Tippen auf eine Zahl, um die
- * herum alle Fahnen stehen, deckt die restlichen Nachbarn auf. Taste F wechselt den Modus.
+ * herum alle Fahnen stehen, deckt die restlichen Nachbarn auf. Rechtsklick setzt immer eine Fahne, Taste F wechselt den Modus.
+ * Das Spiel bleibt beim Verlassen der App erhalten, die Uhr steht so lange.
  */
 public final class MinesweeperSeite implements TastenSpiel {
     private static final int[] ZAHL_FARBE = {0, 0xFF5AA9FF, 0xFF4CD964, 0xFFFF5A5A, 0xFFC17BFF, 0xFFFF9F43, 0xFF2ED1C4,
@@ -21,11 +23,23 @@ public final class MinesweeperSeite implements TastenSpiel {
     private static final int ZU_HELL = 0xFF4C5262;
     private static final int ZU_DUNKEL = 0xFF2A2E37;
     private static final int OFFEN = 0xFF1E2027;
+    /** Heller Grund unter den Minen am Ende, auf dem dunklen waren sie kaum zu sehen. */
+    private static final int MINE_GRUND = 0xFF8D93A3;
 
-    private final MinesweeperSpiel spiel = new MinesweeperSpiel(new Random());
-    private boolean fahnenModus;
+    private static final MinesweeperSpiel SPIEL = new MinesweeperSpiel(new Random());
+    private static final SpielUhr UHR = new SpielUhr();
+    private final MinesweeperSpiel spiel = SPIEL;
+    private static boolean fahnenModus;
+    /** Feld unter der Maus (für den Rechtsklick), −1 = keins. */
+    private int mausFeld = -1;
     private long vorbeiSeit;
     private boolean neuerRekord;
+
+    public MinesweeperSeite() {
+        if (spiel.vorbei()) {
+            neu(spiel.stufe());
+        }
+    }
 
     private static String schluessel(MinesweeperSpiel.Stufe s) {
         return "minesweeper." + s.name().toLowerCase(Locale.ROOT);
@@ -55,7 +69,7 @@ public final class MinesweeperSeite implements TastenSpiel {
 
         // Leiste: Minen übrig, Modus, Zeit
         z.text("✸ " + spiel.restMinen(), x + 2, y + 4, 0xFFFF5A5A);
-        long sek = spiel.sekunden(jetzt);
+        long sek = spiel.sekunden(UHR.bild(anzeige.aktuelle() == this));
         z.textRechts(String.format("%03d", sek), x + b - 2, y + 4, Farben.TEXT);
         int mb = 86;
         int mx = x + (b - mb) / 2;
@@ -74,12 +88,16 @@ public final class MinesweeperSeite implements TastenSpiel {
         int fb = zelle * st.spalten;
         int fx = z.x + (z.b - fb) / 2;
         boolean vorbei = spiel.vorbei();
+        mausFeld = -1;
         for (int r = 0; r < st.zeilen; r++) {
             for (int c = 0; c < st.spalten; c++) {
                 int cx = fx + c * zelle;
                 int cy = y + r * zelle;
                 zelle(z, r, c, cx, cy, zelle);
                 if (!vorbei) {
+                    if (z.ueber(cx, cy, zelle, zelle)) {
+                        mausFeld = r * st.spalten + c;
+                    }
                     final int rr = r;
                     final int cc = c;
                     z.klickbar(cx, cy, zelle, zelle, () -> tippen(rr, cc));
@@ -94,9 +112,11 @@ public final class MinesweeperSeite implements TastenSpiel {
             if (vorbeiSeit == 0) {
                 vorbeiSeit = jetzt;
                 neuerRekord = spiel.zustand() == MinesweeperSpiel.Zustand.GEWONNEN
-                        && Bestwerte.niedriger(schluessel(st), (int) spiel.sekunden(jetzt));
+                        && Bestwerte.niedriger(schluessel(st), (int) spiel.sekunden(UHR.zeit()));
             }
-            ergebnis(z, z.x + z.b / 2, y + zelle * st.zeilen / 2 - 46, jetzt);
+            // Unter das Feld, damit man die Minen sieht; nur auf dem kleinen Handy ist dafür kein Platz
+            int frei = unten + 14;
+            ergebnis(z, z.x + z.b / 2, frei + 92 <= z.y + z.h - 16 ? frei : y + zelle * st.zeilen / 2 - 46, jetzt);
         }
     }
 
@@ -114,7 +134,7 @@ public final class MinesweeperSeite implements TastenSpiel {
             return;
         }
         boolean ausloeser = spiel.ausloeser() == r * spiel.stufe().spalten + c;
-        z.rechteck(x, y, g, g, ausloeser ? 0xFFB03A3A : OFFEN);
+        z.rechteck(x, y, g, g, ausloeser ? 0xFFE0483E : zeigeMine ? MINE_GRUND : OFFEN);
         z.rechteck(x, y, g, 1, 0xFF15171C);
         z.rechteck(x, y, 1, g, 0xFF15171C);
         if (zeigeMine) {
@@ -151,7 +171,7 @@ public final class MinesweeperSeite implements TastenSpiel {
     }
 
     private void tippen(int r, int c) {
-        long jetzt = System.currentTimeMillis();
+        long jetzt = UHR.zeit();
         if (fahnenModus && !spiel.offen(r, c)) {
             spiel.fahneUmschalten(r, c);
         } else {
@@ -166,7 +186,7 @@ public final class MinesweeperSeite implements TastenSpiel {
         z.rund(cx - 65, y, 130, 92, 12f, Farben.mitAlpha(0xFF1C1C1E, (int) (0xF0 * t)));
         String titel = gewonnen ? (neuerRekord ? "Neue Bestzeit!" : "Gewonnen!") : "Boom!";
         mitte(z, titel, cx, y + 10, 1.4f, Farben.mitAlpha(gewonnen ? 0xFFFFC83D : 0xFFFF5A5A, a));
-        mitte(z, gewonnen ? spiel.sekunden(jetzt) + " Sekunden" : "Auf eine Mine getreten", cx, y + 32, 1f,
+        mitte(z, gewonnen ? spiel.sekunden(UHR.zeit()) + " Sekunden" : "Auf eine Mine getreten", cx, y + 32, 1f,
                 Farben.mitAlpha(Farben.WEISS, a));
         if (t > 0.6f) {
             z.knopf(cx - 45, y + 58, 90, 18, "Nochmal", Farben.BLAU, () -> neu(spiel.stufe()));
@@ -192,6 +212,16 @@ public final class MinesweeperSeite implements TastenSpiel {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean rechtsklick(HandyAnzeige anzeige) {
+        if (mausFeld < 0 || spiel.vorbei()) {
+            return false;
+        }
+        int spalten = spiel.stufe().spalten;
+        spiel.fahneUmschalten(mausFeld / spalten, mausFeld % spalten);
+        return true;
     }
 
     /** Für Tests. */

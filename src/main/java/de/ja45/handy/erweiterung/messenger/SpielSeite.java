@@ -13,7 +13,11 @@ import net.minecraft.client.Minecraft;
 /** Brett für Vier gewinnt und Tic-Tac-Toe gegen einen Freund. Züge laufen über den Messenger. */
 public final class SpielSeite implements Seite {
     private final String sid;
+    /** Gleich nach dem Öffnen liegt „Aufgeben“ dort, wo eben noch „Nochmal spielen“ war: Schnelle Klicks zählen nicht. */
+    private static final long KLICK_SPERRE_MS = 800;
+    private final long geoeffnet = System.currentTimeMillis();
     private boolean aufgebenFrage;
+    private long frageSeit;
     private int gesehen = -1;
     private final BrettBild bild = new BrettBild();
 
@@ -65,10 +69,15 @@ public final class SpielSeite implements Seite {
             Bausteine.karte(z, x, y, w, 18);
             z.textMitte(aufgebenFrage ? "Wirklich aufgeben?" : "Aufgeben", x + w / 2, y + 5, Farben.ROT);
             z.klickbar(x, y, w, 18, () -> {
+                long jetzt = System.currentTimeMillis();
+                if (jetzt - geoeffnet < KLICK_SPERRE_MS || aufgebenFrage && jetzt - frageSeit < KLICK_SPERRE_MS / 2) {
+                    return;
+                }
                 if (aufgebenFrage) {
                     Spiele.aufgeben(p);
                 }
                 aufgebenFrage = !aufgebenFrage;
+                frageSeit = jetzt;
             });
         }
         y += 24;

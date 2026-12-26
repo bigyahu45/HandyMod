@@ -85,11 +85,11 @@ public final class Schrittzaehler implements Seite {
         Bausteine.karte(z, x, y, b, 22);
         z.text("Tagesziel: " + d.ziel, x + 8, y + 7, Farben.TEXT);
         Bausteine.pille(z, x + b - 64, y + 3, "−", Farben.FLAECHE_HELL, Farben.TEXT, () -> {
-            d.ziel = Math.max(100, d.ziel - 250);
+            d.ziel = Math.max(250, (d.ziel - 1) / 250 * 250); // immer glatte Schritte, auch von einem krummen Wert aus
             Spass.speichern();
         });
         Bausteine.pille(z, x + b - 32, y + 3, "+", Farben.FLAECHE_HELL, Farben.TEXT, () -> {
-            d.ziel = Math.min(50000, d.ziel + 250);
+            d.ziel = Math.min(50000, d.ziel / 250 * 250 + 250);
             Spass.speichern();
         });
         y += 28;

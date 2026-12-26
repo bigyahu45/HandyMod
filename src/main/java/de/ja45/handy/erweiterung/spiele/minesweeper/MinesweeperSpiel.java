@@ -104,7 +104,7 @@ public final class MinesweeperSpiel {
         if (start == 0) {
             return 0;
         }
-        return Math.min(999, ((ende > 0 ? ende : jetzt) - start) / 1000);
+        return Math.clamp(((ende > 0 ? ende : jetzt) - start) / 1000, 0, 999);
     }
 
     public boolean vorbei() {

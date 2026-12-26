@@ -43,13 +43,17 @@ public final class OrakelSeite implements Seite {
         if (schuettelt || antwort == null) {
             Bausteine.textSkaliert(z, "8", Math.round(cx - 6), Math.round(cy - 10), 2.5f, Farben.WEISS);
         } else {
-            // Dreieck mit Antwort
-            de.ja45.handy.erweiterung.musik.Symbole.dreieck(z, cx, cy + 2, fr * 1.5f, false, 0xFF283593);
+            // Dreieck wie in der echten Kugel, die Antwort steht darunter
+            de.ja45.handy.erweiterung.musik.Symbole.dreieckHoch(z, cx, cy - fr * 0.12f, fr * 1.4f, 0xFF3F51B5);
+            z.textMitte(kurz(antwort), Math.round(cx), Math.round(cy - 1), Farben.WEISS);
         }
         y += 2 * r + 24;
         if (!schuettelt && antwort != null) {
-            Bausteine.karte(z, x, y, b, 30);
-            z.textMitte(z.gekuerzt(antwort, b - 8), z.x + z.b / 2, y + 11, 0xFF64B5F6);
+            var zeilen = z.umbrechen(antwort, b - 12);
+            Bausteine.karte(z, x, y, b, 20 + 10 * zeilen.size());
+            for (int i = 0; i < zeilen.size(); i++) {
+                z.zeile(zeilen.get(i), z.x + (z.b - z.font.width(zeilen.get(i))) / 2, y + 11 + i * 10, 0xFF64B5F6);
+            }
         } else if (schuettelt) {
             z.textMitte("…", z.x + z.b / 2, y + 11, Farben.TEXT_GRAU);
         }
@@ -60,6 +64,12 @@ public final class OrakelSeite implements Seite {
         z.klickbar(Math.round(cx - r), Math.round(cy - r), 2 * r, 2 * r, OrakelSeite::schuetteln);
     }
 
+    /** Kurzfassung für das Dreieck in der Kugel. */
+    static String kurz(String antwort) {
+        int i = java.util.Arrays.asList(ANTWORTEN).indexOf(antwort);
+        return i < 0 || i >= 17 ? "?" : i < 8 ? "Ja" : i < 12 ? "?" : "Nein";
+    }
+
     static void schuetteln() {
         if (System.currentTimeMillis() - start < 900) {
             return;
@@ -67,6 +77,12 @@ public final class OrakelSeite implements Seite {
         start = System.currentTimeMillis();
         antwort = ANTWORTEN[ZUFALL.nextInt(ANTWORTEN.length)];
         Spass.ton(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f);
+    }
+
+    /** Für Tests. */
+    public static void testAntwort(String text) {
+        antwort = text;
+        start = 0;
     }
 
     /** Für Tests. */

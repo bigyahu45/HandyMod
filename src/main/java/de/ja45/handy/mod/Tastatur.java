@@ -11,7 +11,16 @@ public final class Tastatur {
     /** Eigene Kennung für „keine Taste“ (die Nummern des Spiels sind nie negativ). */
     public static final int KEINE = -1;
 
+    /** Maustasten, die ein Test gedrückt hält (die echte Maus kann er nicht bewegen). */
+    private static volatile int testMaus;
+
     private Tastatur() {
+    }
+
+    /** Für Tests. */
+    public static void testMaus(int knopf, boolean unten) {
+        int bit = 1 << knopf - 1;
+        testMaus = unten ? testMaus | bit : testMaus & ~bit;
     }
 
     /** Ist die Taste gerade wirklich gedrückt? */
@@ -21,7 +30,7 @@ public final class Tastatur {
 
     /** Ist die Maustaste gerade wirklich gedrückt? */
     public static boolean mausUnten(int knopf) {
-        return knopf > 0 && (SDLMouse.SDL_GetMouseState(null, null) & 1 << knopf - 1) != 0;
+        return knopf > 0 && ((SDLMouse.SDL_GetMouseState(null, null) | testMaus) & 1 << knopf - 1) != 0;
     }
 
     public static boolean enter(int taste) {

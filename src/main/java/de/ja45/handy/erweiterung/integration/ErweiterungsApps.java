@@ -75,7 +75,7 @@ public final class ErweiterungsApps {
                 MemorySeite::new);
         app(spiel("minesweeper", "Minesweeper", "Minen finden, ohne zu explodieren",
                 "Decke alle Felder ohne Mine auf. Zahlen zeigen, wie viele Minen daneben liegen. Mit dem "
-                        + "Fahnen-Modus markierst du Minen, Tippen auf eine Zahl mit passenden Fahnen deckt den Rest auf. "
+                        + "Fahnen-Modus oder per Rechtsklick markierst du Minen, Tippen auf eine Zahl mit passenden Fahnen deckt den Rest auf. "
                         + "Der erste Tipp ist immer sicher. Drei Stufen mit Bestzeit.", "0,9 MB", 1400),
                 MinesweeperSeite::new);
 
@@ -140,7 +140,7 @@ public final class ErweiterungsApps {
                 "Stell eine Ja/Nein-Frage, schüttle die Kugel und lies die Antwort. Garantiert ohne Gewähr.", "0,3 MB", 600),
                 de.ja45.handy.erweiterung.spass.OrakelSeite::new);
         app(spass("haustier", "Haustier", "Dein Axolotl im Handy",
-                "Ein kleines Axolotl, das gefüttert und gestreichelt werden will. Hunger und Laune sinken mit der Zeit – es meldet sich, "
+                "Ein kleines Axolotl, das gefüttert und gestreichelt werden will. Mit der Zeit bekommt es Hunger und schlechte Laune – es meldet sich, "
                         + "wenn es Hunger hat.", "1,4 MB", 1000),
                 de.ja45.handy.erweiterung.spass.Haustier::new);
         app(spass("keks", "Keks-Klicker", "Klicken, backen, reich werden",

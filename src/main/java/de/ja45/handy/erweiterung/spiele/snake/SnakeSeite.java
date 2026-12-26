@@ -22,8 +22,8 @@ public final class SnakeSeite implements TastenSpiel {
     @Override
     public void zeichnen(Zeichner z, HandyAnzeige anzeige) {
         long jetzt = System.currentTimeMillis();
-        if (jetzt - letztesBild > 500) {
-            SPIEL.pause(); // App war nicht zu sehen
+        if (jetzt - letztesBild > 500 || anzeige.aktuelle() != this) {
+            SPIEL.pause(); // war nicht zu sehen, oder das ist nur die Vorschau in der App-Übersicht
         }
         letztesBild = jetzt;
         SPIEL.tick(jetzt);
@@ -74,6 +74,9 @@ public final class SnakeSeite implements TastenSpiel {
                 augen(z, cx, cy, g);
             }
         }
+        if (!SPIEL.vorbei()) {
+            z.klickbar(fx, y, fb, fh, SnakeSeite::pauseUmschalten);
+        }
         if (SPIEL.zustand() != SnakeSpiel.Zustand.LAEUFT) {
             hinweis(z, fx, y, fb, fh);
         }
@@ -97,11 +100,14 @@ public final class SnakeSeite implements TastenSpiel {
             case GEWONNEN -> "Alles voll – gewonnen!";
             default -> neuerRekord ? "Neuer Rekord!" : "Vorbei";
         };
-        String unter = SPIEL.vorbei() ? SPIEL.punkte() + (SPIEL.punkte() == 1 ? " Apfel" : " Äpfel") : "Pfeiltasten oder tippen";
+        String unter = SPIEL.vorbei() ? SPIEL.punkte() + (SPIEL.punkte() == 1 ? " Apfel" : " Äpfel")
+                : SPIEL.zustand() == SnakeSpiel.Zustand.PAUSE ? "Leertaste oder tippen" : "Pfeiltasten oder tippen";
         int w = Math.min(b - 8, Math.max(SPIEL.vorbei() ? 66 : 0, Math.max(z.font.width(unter), z.font.width(titel))) + 24);
         int kh = SPIEL.vorbei() ? 56 : 36;
         int kx = x + (b - w) / 2;
-        int ky = SPIEL.vorbei() ? y + (h - kh) / 2 : y + h / 4 - kh / 2; // am Anfang liegt die Schlange in der Mitte
+        // Vor dem Start und in der Pause in die Hälfte ohne den Kopf, damit man sieht, wo es weitergeht
+        boolean kopfOben = SPIEL.schlange().get(0) / SnakeSpiel.SPALTEN < SnakeSpiel.ZEILEN / 2;
+        int ky = SPIEL.vorbei() ? y + (h - kh) / 2 : y + (kopfOben ? 3 * h / 4 : h / 4) - kh / 2;
         z.rund(kx, ky, w, kh, 9f, 0xE0101418);
         z.textMitte(titel, x + b / 2, ky + 8, neuerRekord && SPIEL.vorbei() ? 0xFFFFD60A : Farben.WEISS);
         z.textMitte(z.gekuerzt(unter, w - 8), x + b / 2, ky + 20, 0xFFB0B8C4);
@@ -124,6 +130,14 @@ public final class SnakeSeite implements TastenSpiel {
         z.rund(x, y, g, g, 5f, z.ueber(x, y, g, g) ? Farben.FLAECHE_HELL : Farben.FLAECHE);
         z.textMitte(zeichen, x + g / 2, y + g / 2 - 4, Farben.TEXT);
         z.klickbar(x, y, g, g, () -> SPIEL.lenken(r, System.currentTimeMillis()));
+    }
+
+    private static void pauseUmschalten() {
+        if (SPIEL.zustand() == SnakeSpiel.Zustand.LAEUFT) {
+            SPIEL.pause();
+        } else {
+            SPIEL.weiter(System.currentTimeMillis());
+        }
     }
 
     private static void nochmal() {
@@ -149,7 +163,7 @@ public final class SnakeSeite implements TastenSpiel {
             if (SPIEL.vorbei()) {
                 nochmal();
             } else {
-                SPIEL.pause();
+                pauseUmschalten();
             }
             return true;
         }

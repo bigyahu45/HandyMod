@@ -1,6 +1,7 @@
 package de.ja45.handy.erweiterung.spiele.memory;
 
 import de.ja45.handy.erweiterung.spiele.Bestwerte;
+import de.ja45.handy.erweiterung.spiele.SpielUhr;
 import de.ja45.handy.erweiterung.ui.Bausteine;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.HandyAnzeige;
@@ -12,7 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Memory mit Minecraft-Gegenständen als Motiven. Karten antippen, Paare finden. */
+/** Memory mit Minecraft-Gegenständen als Motiven. Karten antippen, Paare finden. Bleibt beim Verlassen erhalten. */
 public final class MemorySeite implements Seite {
     /** Motive: echte Spiel-Gegenstände, gezeichnet mit dem Item-Renderer von Minecraft. */
     private static final Item[] MOTIVE = {Items.DIAMOND, Items.EMERALD, Items.GOLDEN_APPLE, Items.APPLE, Items.REDSTONE,
@@ -23,7 +24,9 @@ public final class MemorySeite implements Seite {
     private static final int KARTE_VORNE = 0xFFF2EFE6;
     private static final int KARTE_GEFUNDEN = 0xFFD9F5DF;
 
-    private final MemorySpiel spiel = new MemorySpiel(new Random(), MOTIVE.length);
+    private static final SpielUhr UHR = new SpielUhr();
+    private static MemorySpiel laufend;
+    private final MemorySpiel spiel;
     private final ItemStack[] stapel = new ItemStack[MOTIVE.length];
     private long fertigSeit;
     private boolean rekordZuege;
@@ -33,7 +36,13 @@ public final class MemorySeite implements Seite {
         for (int i = 0; i < MOTIVE.length; i++) {
             stapel[i] = new ItemStack(MOTIVE[i]);
         }
-        spiel.neuStarten(MemorySpiel.Stufe.LEICHT, System.currentTimeMillis());
+        if (laufend == null) {
+            laufend = new MemorySpiel(new Random(), MOTIVE.length);
+            laufend.neuStarten(MemorySpiel.Stufe.LEICHT, UHR.zeit());
+        } else if (laufend.fertig()) {
+            laufend.neuStarten(laufend.stufe(), UHR.zeit());
+        }
+        spiel = laufend;
     }
 
     private static String schluessel(MemorySpiel.Stufe s, String was) {
@@ -43,7 +52,8 @@ public final class MemorySeite implements Seite {
     @Override
     public void zeichnen(Zeichner z, HandyAnzeige anzeige) {
         long jetzt = System.currentTimeMillis();
-        spiel.tick(jetzt);
+        long uhr = UHR.bild(anzeige.aktuelle() == this);
+        spiel.tick(uhr);
         int y = Bausteine.seite(z, "Memory");
         int x = z.x + Bausteine.RAND;
         int b = z.b - 2 * Bausteine.RAND;
@@ -64,7 +74,7 @@ public final class MemorySeite implements Seite {
         y += 22;
 
         // Zähler
-        long sek = spiel.sekunden(jetzt);
+        long sek = spiel.sekunden(uhr);
         String zeit = String.format("%d:%02d", sek / 60, sek % 60);
         z.text("Züge " + spiel.zuege(), x + 2, y, Farben.TEXT);
         z.textMitte(zeit, x + b / 2, y, Farben.TEXT);
@@ -88,7 +98,7 @@ public final class MemorySeite implements Seite {
             karte(z, i, kx, ky, kb, kh);
             if (!spiel.fertig()) {
                 final int index = i;
-                z.klickbar(kx, ky, kb, kh, () -> spiel.tippen(index, System.currentTimeMillis()));
+                z.klickbar(kx, ky, kb, kh, () -> spiel.tippen(index, UHR.zeit()));
             }
         }
 
@@ -96,7 +106,7 @@ public final class MemorySeite implements Seite {
             if (fertigSeit == 0) {
                 fertigSeit = jetzt;
                 rekordZuege = Bestwerte.niedriger(schluessel(st, "zuege"), spiel.zuege());
-                rekordZeit = Bestwerte.niedriger(schluessel(st, "sekunden"), (int) spiel.sekunden(jetzt));
+                rekordZeit = Bestwerte.niedriger(schluessel(st, "sekunden"), (int) spiel.sekunden(uhr));
             }
             fertig(z, x, y + 20, b, jetzt);
         }
@@ -139,7 +149,7 @@ public final class MemorySeite implements Seite {
         int cx = x + b / 2;
         boolean rekord = rekordZuege || rekordZeit;
         mitte(z, rekord ? "Neuer Rekord!" : "Geschafft!", cx, y + 10, 1.3f, Farben.mitAlpha(rekord ? 0xFFFFC83D : Farben.WEISS, a));
-        long sek = spiel.sekunden(jetzt);
+        long sek = spiel.sekunden(UHR.zeit());
         mitte(z, spiel.zuege() + " Züge", cx, y + 30, 1.6f, Farben.mitAlpha(Farben.WEISS, a));
         mitte(z, String.format("Zeit %d:%02d", sek / 60, sek % 60), cx, y + 52, 1f, Farben.mitAlpha(Farben.TEXT_GRAU, a));
         if (t > 0.6f) {
@@ -148,7 +158,7 @@ public final class MemorySeite implements Seite {
     }
 
     private void neu(MemorySpiel.Stufe s) {
-        spiel.neuStarten(s, System.currentTimeMillis());
+        spiel.neuStarten(s, UHR.zeit());
         fertigSeit = 0;
         rekordZuege = false;
         rekordZeit = false;

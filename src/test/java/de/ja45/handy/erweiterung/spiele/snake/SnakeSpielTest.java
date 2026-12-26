@@ -31,6 +31,22 @@ class SnakeSpielTest {
     }
 
     @Test
+    void weiterOhneLenkenNachDemStartUndNachDerPause() {
+        s.apfelSetzen(0);
+        int kopf = s.schlange().get(0);
+        s.weiter(1000);
+        assertEquals(Zustand.LAEUFT, s.zustand());
+        s.tick(1000 + s.schrittMs());
+        assertEquals(kopf + 1, s.schlange().get(0), "fährt geradeaus los");
+        s.pause();
+        s.tick(9000);
+        assertEquals(kopf + 1, s.schlange().get(0));
+        s.weiter(9000);
+        s.tick(9000 + s.schrittMs());
+        assertEquals(kopf + 2, s.schlange().get(0));
+    }
+
+    @Test
     void apfelMachtLaengerUndSchneller() {
         long vorher = s.schrittMs();
         s.apfelSetzen(s.schlange().get(0) + 1);

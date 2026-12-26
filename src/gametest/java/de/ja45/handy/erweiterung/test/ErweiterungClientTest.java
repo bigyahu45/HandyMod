@@ -156,6 +156,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             }
             if (System.getenv("HANDY_NUR_FUNDE") != null) {
                 FundeTest.test(ctx, welt, this::pruefen);
+                FundeTest.spiele(ctx, this::pruefen);
                 bericht();
                 return;
             }
@@ -266,6 +267,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             }
 
             FundeTest.test(ctx, welt, this::pruefen);
+            FundeTest.spiele(ctx, this::pruefen);
 
             // 3) AppStore öffnen
             ctx.runOnClient(mc -> HandyIntegration.oeffnen(new AppStoreSeite()));

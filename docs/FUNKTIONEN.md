@@ -451,7 +451,7 @@ Lange drücken → Bearbeiten-Modus. Eine App antippen (sie wird hervorgehoben),
 ## Block Blast
 
 - 8×8-Feld, immer drei Teile zur Auswahl (Linien, Quadrate, L, T, S, Ecken … in allen Drehungen). Teile lassen sich nicht drehen.
-- **Bedienung:** Teil unten antippen, dann aufs Feld tippen. Die Vorschau zeigt, wo das Teil landet, und lässt Reihen aufleuchten, die verschwinden würden. Ungültige Stellen werden rot. Tastatur: `1`–`3` wählen, Pfeiltasten bewegen, `Enter`/`Leertaste` setzen.
+- **Bedienung:** Teil unten antippen und dann aufs Feld tippen, oder das Teil gleich aufs Feld ziehen. Die Vorschau zeigt, wo das Teil landet, und lässt Reihen aufleuchten, die verschwinden würden. Ungültige Stellen werden rot. Tastatur: `1`–`3` wählen, Pfeiltasten bewegen, `Enter`/`Leertaste` setzen.
 - Volle Reihen und Spalten verschwinden gleichzeitig, mit Animation.
 - **Punkte:** 1 pro Block. Für L geleerte Linien gibt es 10·L·L, mal Combo. Die Combo steigt mit jedem Zug, der etwas leert, und verfällt nach drei Zügen ohne Leeren. Ein komplett leeres Feld bringt +300.
 - Neue drei Teile kommen, wenn alle gesetzt sind. Es wird so gezogen, dass mindestens eines passt.
@@ -462,20 +462,21 @@ Lange drücken → Bearbeiten-Modus. Eine App antippen (sie wird hervorgehoben),
 
 - Tippen (oder Leertaste/Pfeil hoch) lässt das Huhn flattern. Es fliegt durch Lücken zwischen bemoosten Steinsäulen.
 - Jede geschaffte Säule gibt einen Punkt. Boden oder Säule beenden den Flug, danach „Nochmal“.
+- Wer die App verlässt, macht Pause und fliegt danach mit einem Tipp weiter.
 - Die Physik läuft in festen Schritten (1/120 s), damit sie bei jeder Bildrate gleich ist. Rekord in `spiele.json`.
 
 ## Memory
 
 - 16, 20 oder 24 Karten (Leicht, Mittel, Schwer). Die Motive sind echte Minecraft-Gegenstände wie Diamant, Kuchen, TNT oder Bogen, gezeichnet mit dem Item-Renderer des Spiels.
 - Karten drehen sich animiert um. Falsche Paare bleiben kurz offen, ein dritter Tipp dreht sie sofort zurück.
-- Züge, Zeit und die wenigsten Züge pro Stufe werden gespeichert.
+- Züge, Zeit und die wenigsten Züge pro Stufe werden gespeichert. Das laufende Spiel bleibt beim Verlassen der App liegen, die Uhr steht so lange.
 
 ## Minesweeper
 
 - Leicht 8×8 mit 10 Minen, Mittel 10×12 mit 20, Schwer 10×14 mit 32.
-- „Graben“ und „Fahne“ zum Umschalten (Taste `F`). Der erste Tipp ist immer sicher und öffnet eine Fläche.
+- Linksklick gräbt, Rechtsklick setzt eine Fahne. „Graben“ und „Fahne“ lassen sich auch umschalten (Taste `F`). Der erste Tipp ist immer sicher und öffnet eine Fläche.
 - Tippen auf eine Zahl, um die alle Fahnen stehen, deckt die restlichen Nachbarn auf.
-- Bestzeit pro Stufe.
+- Bestzeit pro Stufe. Das laufende Spiel bleibt beim Verlassen der App liegen, die Uhr steht so lange.
 
 ## Handy in der Hand (3D)
 

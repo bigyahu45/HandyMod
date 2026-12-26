@@ -19,7 +19,8 @@ public final class Seite2048 implements TastenSpiel {
     private static JsonDatei<Spiel2048.Daten> datei;
     private static final Spiel2048 SPIEL = new Spiel2048(new Random());
     private static long zugZeit;
-    private static boolean neuFrage;
+    /** So lange gilt die Rückfrage vor dem Neuanfang, danach steht wieder „Neues Spiel“ da. */
+    private static long neuFrageBis;
     private boolean gedrueckt;
     private boolean zug;
     private int startX;
@@ -78,15 +79,16 @@ public final class Seite2048 implements TastenSpiel {
             z.textMitte("Pfeiltasten oder ziehen", z.x + z.b / 2, y, Farben.TEXT_GRAU);
         }
         y += 13;
+        boolean neuFrage = System.currentTimeMillis() < neuFrageBis;
         Bausteine.karte(z, x, y, b, 18, vorbei ? Farben.BLAU : neuFrage ? Farben.ROT : Farben.FLAECHE);
         z.textMitte(vorbei ? "Nochmal" : neuFrage ? "Wirklich neu anfangen?" : "Neues Spiel", x + b / 2, y + 5, Farben.WEISS);
         z.klickbar(x, y, b, 18, () -> {
-            if (SPIEL.vorbei() || neuFrage) {
+            if (SPIEL.vorbei() || System.currentTimeMillis() < neuFrageBis) {
                 SPIEL.neuStarten();
-                neuFrage = false;
+                neuFrageBis = 0;
                 speichern();
             } else {
-                neuFrage = true;
+                neuFrageBis = System.currentTimeMillis() + 2500;
             }
         });
     }
@@ -146,7 +148,7 @@ public final class Seite2048 implements TastenSpiel {
     }
 
     static void ziehen(Richtung r) {
-        neuFrage = false;
+        neuFrageBis = 0;
         if (SPIEL.ziehen(r)) {
             zugZeit = System.currentTimeMillis();
             speichern();

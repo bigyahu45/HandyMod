@@ -95,13 +95,18 @@ public final class SnakeSpiel {
         if (vorbei()) {
             return;
         }
-        if (zustand != Zustand.LAEUFT) {
-            zustand = Zustand.LAEUFT;
-            naechster = jetzt + schrittMs();
-        }
+        weiter(jetzt);
         Richtung letzte = vorgemerkt.isEmpty() ? richtung : vorgemerkt.peekLast();
         if (r != letzte && !r.gegenteil(letzte) && vorgemerkt.size() < 2) {
             vorgemerkt.add(r);
+        }
+    }
+
+    /** Losfahren oder nach der Pause weiter, ohne zu lenken. */
+    public void weiter(long jetzt) {
+        if (zustand == Zustand.BEREIT || zustand == Zustand.PAUSE) {
+            zustand = Zustand.LAEUFT;
+            naechster = jetzt + schrittMs();
         }
     }
 

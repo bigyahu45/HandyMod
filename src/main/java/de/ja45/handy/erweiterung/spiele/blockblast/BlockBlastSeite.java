@@ -14,8 +14,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 /**
  * Block Blast auf dem Handy.
  *
- * Bedienung: Teil unten antippen (auswählen), dann auf das Feld tippen. Die Vorschau zeigt, wo das Teil
- * landet und welche Linien verschwinden. Tastatur: 1–3 wählen, Pfeiltasten bewegen, Enter/Leertaste setzt.
+ * Bedienung: Teil unten antippen (auswählen), dann auf das Feld tippen, oder das Teil gleich aufs Feld ziehen. Die
+ * Vorschau zeigt, wo das Teil landet und welche Linien verschwinden. Tastatur: 1–3 wählen, Pfeiltasten bewegen, Enter/Leertaste setzt.
  */
 public final class BlockBlastSeite implements TastenSpiel {
     /** Spielfarben 1..7 (Index 0 ungenutzt). */
@@ -43,6 +43,14 @@ public final class BlockBlastSeite implements TastenSpiel {
     private boolean tastaturModus;
     private int cursorZeile = 3;
     private int cursorSpalte = 3;
+    private int letzteMausX;
+    private int letzteMausY;
+    /** Ziehen aus der Ablage: Platz des Teils beim Drücken (−1 = daneben) und ob die Maus sich schon bewegt hat. */
+    private boolean mausWarUnten;
+    private int zugTeil = -1;
+    private boolean gezogen;
+    private int zugX;
+    private int zugY;
 
     public BlockBlastSeite() {
         auswahlNachZug();
@@ -94,6 +102,7 @@ public final class BlockBlastSeite implements TastenSpiel {
 
         // Ablage mit den drei Teilen
         ablageZeichnen(z, spiel, x, y, b, ablage - 4, jetzt);
+        teilZiehen(z, spiel, x, y, b, ablage - 4, bx + 3, by + 3, zelle);
 
         // Schwebende Texte
         effekteZeichnen(z, jetzt);
@@ -125,6 +134,13 @@ public final class BlockBlastSeite implements TastenSpiel {
         vorschauSpalte = -1;
         BlockBlastSpiel.Teil teil = auswahl >= 0 ? spiel.teil(auswahl) : null;
         boolean ueberBrett = z.ueber(ox, oy, zelle * n, zelle * n);
+        if (z.mausX != letzteMausX || z.mausY != letzteMausY) {
+            letzteMausX = z.mausX;
+            letzteMausY = z.mausY;
+            if (ueberBrett) {
+                tastaturModus = false; // wer die Maus bewegt, zielt wieder mit ihr
+            }
+        }
         if (teil != null && !spiel.vorbei()) {
             int mz;
             int ms;
@@ -138,9 +154,7 @@ public final class BlockBlastSeite implements TastenSpiel {
                 ms = cursorSpalte;
             }
             if (ueberBrett || tastaturModus) {
-                Form f = teil.form();
-                vorschauZeile = klemmen(mz - (f.hoehe() - 1) / 2, 0, n - f.hoehe());
-                vorschauSpalte = klemmen(ms - (f.breite() - 1) / 2, 0, n - f.breite());
+                vorschauAn(teil.form(), mz, ms);
             }
         }
         boolean vorschauOk = teil != null && vorschauZeile >= 0 && spiel.passt(teil.form(), vorschauZeile, vorschauSpalte);
@@ -223,9 +237,55 @@ public final class BlockBlastSeite implements TastenSpiel {
         if (!spiel.vorbei()) {
             z.klickbar(ox, oy, zelle * n, zelle * n, () -> {
                 tastaturModus = false;
+                BlockBlastSpiel.Teil t = auswahl >= 0 ? spiel.teil(auswahl) : null;
+                if (t != null && ueberBrett) {
+                    // Die Vorschau kann noch von den Pfeiltasten stammen: gesetzt wird dort, wo geklickt wurde
+                    vorschauAn(t.form(), (z.mausY - oy) / zelle, (z.mausX - ox) / zelle);
+                }
                 setzenAnVorschau();
             });
         }
+    }
+
+    /** Vorschau so legen, dass die Mitte des Teils auf diesem Feld liegt, aber nichts über den Rand ragt. */
+    private void vorschauAn(Form f, int zeile, int spalte) {
+        vorschauZeile = klemmen(zeile - (f.hoehe() - 1) / 2, 0, BlockBlastSpiel.GROESSE - f.hoehe());
+        vorschauSpalte = klemmen(spalte - (f.breite() - 1) / 2, 0, BlockBlastSpiel.GROESSE - f.breite());
+    }
+
+    /** Teil mit gedrückter Maustaste aus der Ablage aufs Brett ziehen; losgelassen wird es dort gesetzt, wo die Vorschau liegt. */
+    private void teilZiehen(Zeichner z, BlockBlastSpiel spiel, int x, int y, int b, int h, int ox, int oy, int zelle) {
+        boolean unten = de.ja45.handy.mod.Tastatur.mausUnten(InputConstants.MOUSE_BUTTON_LEFT);
+        boolean gueltig = z.mausX >= 0 && z.mausY >= 0;
+        if (unten && !mausWarUnten) {
+            int platz = gueltig && z.ueber(x, y, b, h) ? Math.min(2, (z.mausX - x) / (b / 3)) : -1;
+            zugTeil = platz >= 0 && spiel.teil(platz) != null && !spiel.vorbei() ? platz : -1;
+            gezogen = false;
+            zugX = z.mausX;
+            zugY = z.mausY;
+        }
+        if (unten && zugTeil >= 0 && gueltig && !gezogen && Math.abs(z.mausX - zugX) + Math.abs(z.mausY - zugY) > 6) {
+            gezogen = true;
+            auswahl = zugTeil;
+            tastaturModus = false;
+        }
+        BlockBlastSpiel.Teil t = gezogen && zugTeil >= 0 ? spiel.teil(zugTeil) : null;
+        boolean ueberBrett = z.ueber(ox, oy, zelle * BlockBlastSpiel.GROESSE, zelle * BlockBlastSpiel.GROESSE);
+        if (t != null && unten && gueltig && !ueberBrett) {
+            Form f = t.form();
+            for (int[] c : f.zellen()) {
+                block(z, z.mausX - f.breite() * zelle / 2 + c[1] * zelle, z.mausY - f.hoehe() * zelle / 2 + c[0] * zelle, zelle, 1f, FARBE[t.farbe()], 0xC0);
+            }
+        }
+        if (!unten && mausWarUnten) {
+            if (t != null && ueberBrett) {
+                vorschauAn(t.form(), (z.mausY - oy) / zelle, (z.mausX - ox) / zelle);
+                setzenAnVorschau();
+            }
+            zugTeil = -1;
+            gezogen = false;
+        }
+        mausWarUnten = unten;
     }
 
     /** Ein Block mit Glanz oben und Schatten unten. */
