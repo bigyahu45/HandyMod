@@ -14,11 +14,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -110,8 +109,8 @@ public final class HandyErweiterung implements ClientModInitializer {
         StatusAnzeige.registrieren();
 
         KeyMapping.Category kategorie = KeyMapping.Category.register(id("erweiterung"));
-        tasteAppStore = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.handymod_erweiterung.appstore",
-                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, kategorie));
+        tasteAppStore = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.handymod_erweiterung.appstore",
+                InputConstants.Type.KEYBOARD, com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue(), kategorie));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (tasteAppStore.consumeClick()) {
                 if (mc.player != null) {
@@ -162,10 +161,10 @@ public final class HandyErweiterung implements ClientModInitializer {
                 return;
             }
             // Fabric merkt sich entfernte Namen, darum unter eigenem Namen neu einhängen
-            net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(
+            de.ja45.handy.mod.Fassung.hudVor(
                     net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("handymod_erweiterung", "handy"),
-                    (g, t) -> de.ja45.handy.mod.HandyMod.anzeige().zeichnenHud(g, t));
+                    g -> de.ja45.handy.mod.HandyMod.anzeige().zeichnenHud(g));
         });
     }
 }

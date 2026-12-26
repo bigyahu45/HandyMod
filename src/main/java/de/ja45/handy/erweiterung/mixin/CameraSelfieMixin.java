@@ -22,14 +22,20 @@ public abstract class CameraSelfieMixin {
         }
     }
 
-    /** Dritter Aufruf in setup: die Drehung für die Ansicht von vorn. */
-    @ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 2), index = 0)
+    /** Dritter Aufruf in alignWithEntity: die Drehung für die Ansicht von vorn. */
+    @ModifyArg(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 2), index = 0)
     private float handyErweiterung$seite(float yaw) {
         return KameraLive.selfieBild() ? yaw + SelfieWinkel.seite() : yaw;
     }
 
-    @ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 2), index = 1)
+    @ModifyArg(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 2), index = 1)
     private float handyErweiterung$hoehe(float pitch) {
         return KameraLive.selfieBild() ? -SelfieWinkel.neigung(-pitch) : pitch;
+    }
+
+    /** Zoom: dieses eine Bild mit engerem Blickwinkel (die Hand hat ihren eigenen und wird gar nicht gezeichnet). */
+    @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
+    private void handyErweiterung$zoom(float teil, CallbackInfoReturnable<Float> cir) {
+        cir.setReturnValue(KameraLive.blickwinkel(cir.getReturnValueF()));
     }
 }

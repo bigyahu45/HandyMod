@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.hand;
 
+import de.ja45.handy.mod.Fassung;
+import com.mojang.blaze3d.platform.InputConstants;
 import de.ja45.handy.erweiterung.ui.Maus;
 import de.ja45.handy.erweiterung.webapp.KleinesFenster;
 import de.ja45.handy.erweiterung.webapp.QuerHandy;
@@ -37,7 +39,7 @@ public final class InventarHandy {
             if (!(screen instanceof AbstractContainerScreen<?>)) {
                 return;
             }
-            ScreenEvents.afterRender(screen).register((s, g, mx, my, dt) -> {
+            Fassung.nachBildschirm(screen, (s, g, mx, my) -> {
                 HandyAnzeige handy = HandyMod.anzeige();
                 gezeichnet = false;
                 KleinesFenster.zeichnen(g);
@@ -81,7 +83,7 @@ public final class InventarHandy {
                     return false;
                 }
                 if (da && (handy.tippt() || handy.faengtTaste())) {
-                    if (taste.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && !handy.tippt()) {
+                    if (taste.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && !handy.tippt()) {
                         return true;
                     }
                     handy.taste(taste.key(), taste.modifiers(), false);
@@ -97,10 +99,10 @@ public final class InventarHandy {
     /** @return true, wenn der Klick dem Handy oder dem kleinen Video galt */
     private static boolean klick(double mx, double my, int knopf) {
         if (QuerHandy.ueber(mx, my)) {
-            return knopf == 1 ? QuerHandy.rechtsklick(mx, my) : QuerHandy.klick(mx, my);
+            return knopf == InputConstants.MOUSE_BUTTON_RIGHT ? QuerHandy.rechtsklick(mx, my) : QuerHandy.klick(mx, my);
         }
         if (ueber(mx, my)) {
-            if (knopf == 1) {
+            if (knopf == InputConstants.MOUSE_BUTTON_RIGHT) {
                 HandyMod.anzeige().zurueck();
             } else {
                 HandyMod.anzeige().klick(mx, my);
@@ -110,7 +112,7 @@ public final class InventarHandy {
         if ((gezeichnet || QuerHandy.aktiv()) && HandyMod.anzeige().tippt()) {
             HandyMod.anzeige().aktuelle().fokusLoesen(); // daneben geklickt: Tasten gehören wieder dem Inventar
         }
-        return knopf == 0 && KleinesFenster.klick(mx, my);
+        return knopf == InputConstants.MOUSE_BUTTON_LEFT && KleinesFenster.klick(mx, my);
     }
 
     private static boolean mausAufQuer() {
@@ -127,7 +129,7 @@ public final class InventarHandy {
     public static boolean zeichen(String text) {
         Minecraft mc = Minecraft.getInstance();
         HandyAnzeige handy = HandyMod.anzeige();
-        if (!gezeichnet && !QuerHandy.aktiv() || handy == null || !(mc.screen instanceof AbstractContainerScreen<?>) || !handy.tippt()) {
+        if (!gezeichnet && !QuerHandy.aktiv() || handy == null || !(mc.gui.screen() instanceof AbstractContainerScreen<?>) || !handy.tippt()) {
             return false;
         }
         handy.zeichen(text);

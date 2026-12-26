@@ -7,6 +7,10 @@ on:
 jobs:
   bauen:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['26.3', '26.4']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -14,4 +18,4 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon build -Pupdate_repo=${{ github.repository }}
+      - run: ./gradlew --no-daemon build -Pmc=${{ matrix.mc }} -Pupdate_repo=${{ github.repository }}

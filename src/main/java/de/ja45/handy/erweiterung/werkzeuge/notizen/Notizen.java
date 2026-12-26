@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.werkzeuge.notizen;
 
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import de.ja45.handy.erweiterung.storage.JsonDatei;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -125,9 +126,9 @@ public final class Notizen {
         }
         StringBuilder sb = new StringBuilder();
         for (boolean vorne : new boolean[] {true, false}) {
-            var t = vorne ? schild.getFrontText() : schild.getBackText();
+            var t = schild.getText(vorne ? SignTextSlot.FRONT : SignTextSlot.BACK);
             for (int i = 0; i < 4; i++) {
-                String zeile = t.getMessage(i, false).getString().strip();
+                String zeile = t.getMessages(false).get(i).getString().strip();
                 if (!zeile.isEmpty()) {
                     sb.append(sb.length() > 0 ? "\n" : "").append(zeile);
                 }

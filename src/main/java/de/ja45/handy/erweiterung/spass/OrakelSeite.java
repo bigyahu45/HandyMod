@@ -79,7 +79,7 @@ public final class OrakelSeite implements Seite {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (frage.fokus() && (taste == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || taste == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER)) {
+        if (frage.fokus() && (taste == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || taste == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER)) {
             frage.fokus(false);
             schuetteln();
             return true;

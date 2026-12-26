@@ -9,7 +9,7 @@ import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Server-Info: Adresse, Ping, Spieler, TPS (mit Verlauf) und wie lange du online bist. */
 public final class ServerInfoSeite implements Seite {
@@ -144,7 +144,7 @@ public final class ServerInfoSeite implements Seite {
         if (!suche.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE || taste == GLFW.GLFW_KEY_ENTER) {
+        if (taste == InputConstants.KEY_ESCAPE || taste == InputConstants.KEY_RETURN) {
             suche.fokus(false);
             return true;
         }

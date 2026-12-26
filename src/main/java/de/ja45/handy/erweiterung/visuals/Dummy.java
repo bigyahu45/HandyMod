@@ -9,6 +9,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -109,7 +110,7 @@ public final class Dummy {
     /** Lokaler Treffer auf den Dummy (statt Paket an den Server). */
     static void getroffen(boolean krit, Player spieler) {
         if (dummy == null || dummy.isDeadOrDying() || dummy.hurtTime > 0) {
-            spieler.swing(InteractionHand.MAIN_HAND);
+            spieler.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             spieler.resetAttackStrengthTicker();
             return;
         }
@@ -135,7 +136,7 @@ public final class Dummy {
         ClientLevel welt = (ClientLevel) dummy.level();
         welt.playLocalSound(dummy.getX(), dummy.getY(), dummy.getZ(), krit ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_HURT,
                 SoundSource.PLAYERS, 1f, 1f, false);
-        spieler.swing(InteractionHand.MAIN_HAND);
+        spieler.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         spieler.resetAttackStrengthTicker();
     }
 }

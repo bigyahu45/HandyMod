@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.BildTextur;
+import de.ja45.handy.mod.Grafik;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.Zeichner;
@@ -12,8 +14,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
 
@@ -58,7 +58,7 @@ public final class Bitmoji {
                                 return;
                             }
                             Identifier id = HandyMod.id("bitmoji_" + (++nummer));
-                            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Bitmoji", img));
+                            BildTextur.anmelden(id, "Bitmoji", img);
                             TEXTUREN.put(url, id);
                         } catch (Exception ignored) {
                             // Standard-Skin bleibt
@@ -73,8 +73,8 @@ public final class Bitmoji {
             z.rund(x - 2, y - 2, g + 4, g + 4, g * 0.3f, rahmen);
         }
         Identifier t = skin(uuid, skinUrl);
-        z.g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 8f, 8f, g, g, 8, 8, 64, 64);
-        z.g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, 40f, 8f, g, g, 8, 8, 64, 64);
+        z.g.blit(Grafik.TEXTUR, t, x, y, 8f, 8f, g, g, 8, 8, 64, 64);
+        z.g.blit(Grafik.TEXTUR, t, x, y, 40f, 8f, g, g, 8, 8, 64, 64);
     }
 
     /** Ganze Figur von vorn, {@code h} hoch (Breite h/2), wie ein kleines Bitmoji. */
@@ -96,6 +96,6 @@ public final class Bitmoji {
     }
 
     private static void teil(Zeichner z, Identifier t, float x, float y, int u, int v, int w, int h, float e) {
-        z.g.blit(RenderPipelines.GUI_TEXTURED, t, Math.round(x), Math.round(y), u, v, Math.round(w * e), Math.round(h * e), w, h, 64, 64);
+        z.g.blit(Grafik.TEXTUR, t, Math.round(x), Math.round(y), u, v, Math.round(w * e), Math.round(h * e), w, h, 64, 64);
     }
 }

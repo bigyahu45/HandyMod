@@ -1,6 +1,6 @@
 package de.ja45.handy.erweiterung.commands;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 import de.ja45.handy.erweiterung.hand.HandHalter;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;

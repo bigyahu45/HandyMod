@@ -188,7 +188,9 @@ public final class AnrufTon {
                         b[o + 1] = (byte) (v >> 8);
                     }
                 }
-                l.write(b, 0, b.length); // wartet, bis Platz ist – das gibt den Takt vor
+                if (l.write(b, 0, b.length) < b.length) { // wartet, bis Platz ist – das gibt den Takt vor
+                    Thread.sleep(20); // Gerät weg (z. B. Kopfhörer abgezogen): write kehrt sofort zurück, nicht im Kreis drehen
+                }
             }
         } catch (InterruptedException e) {
             // Ende

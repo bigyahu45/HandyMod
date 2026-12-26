@@ -138,8 +138,8 @@ public final class FamilyLinkSeite implements Seite {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 // Gleiche Ausgabe wie /fam: nur der Code.
-                mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(e.code())
-                        .withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD), false);
+                mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(e.code())
+                        .withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD));
             }
         } catch (IllegalStateException ex) {
             melden(ex.getMessage(), Farben.ROT);

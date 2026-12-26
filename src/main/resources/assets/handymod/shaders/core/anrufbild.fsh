@@ -1,13 +1,14 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Kamerabild fuer Videoanrufe: Mitte des Bildschirms im Hochformat 9:16, verkleinert. Vier Proben je Pixel, damit
 // beim Verkleinern nichts flimmert.
 
 uniform sampler2D InSampler;
 
-in vec2 texCoord;
+layout(location = 0) in vec2 texCoord;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     vec2 g = vec2(textureSize(InSampler, 0));

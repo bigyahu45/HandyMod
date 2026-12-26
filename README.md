@@ -1,14 +1,15 @@
 # HandyMod
 
 Ein Handy in Minecraft: Messenger mit Videoanrufen, Kamera, Pixelgram, YouTube, Twitch, TikTok, Browser, Spiele und viele
-Werkzeuge. Eine reine Client-Mod für **Minecraft 1.21.11** mit **Fabric**. Auf dem Minecraft-Server wird nichts installiert.
+Werkzeuge. Eine reine Client-Mod für **Minecraft 26.3 und 26.4** mit **Fabric**. Auf dem Minecraft-Server wird nichts installiert.
 
 **Herunterladen:** [neueste Version](https://github.com/Commander9898/HandyMod/releases/latest)
 
 ## Installieren
 
 1. Fabric Loader ab 0.20.1 und die Fabric API installieren.
-2. `handymod-<version>.jar` aus dem neuesten Release in den `mods`-Ordner legen. Eine ältere `handymod-*.jar` vorher löschen.
+2. Die Datei für deine Minecraft-Version in den `mods`-Ordner legen: `handymod-<version>+mc26.3.jar` oder
+   `handymod-<version>+mc26.4.jar`. Eine ältere `handymod-*.jar` vorher löschen.
 3. Minecraft starten. `H` öffnet das Handy, mit gedrückter linker `Alt`-Taste bedienst du es mit der Maus.
 
 Danach aktualisiert sich die Mod selbst (siehe unten). Tasten und Verhalten lassen sich unter Optionen → Steuerung und in der
@@ -55,11 +56,13 @@ Alle Funktionen mit Einzelheiten: **[docs/FUNKTIONEN.md](docs/FUNKTIONEN.md)**. 
 Die Mod aktualisiert sich selbst über die Releases dieses Repositorys:
 
 1. Beim Start fragt sie im Hintergrund das neueste Release ab (`api.github.com/repos/Commander9898/HandyMod/releases/latest`).
-2. Ist es neuer als die laufende Version, lädt sie `handymod-<version>.jar` und `handymod-<version>.jar.sha256`, vergleicht die Prüfsumme und legt die Datei in `mods/.handymod-update/` bereit. Im Handy erscheint eine Mitteilung.
+2. Ist es neuer als die laufende Version, lädt sie `handymod-<version>+mc<minecraft>.jar` und die passende `.sha256`, vergleicht die Prüfsumme und legt die Datei in `mods/.handymod-update/` bereit. Im Handy erscheint eine Mitteilung. Hat das Release keine Datei für deine Minecraft-Version, passiert nichts.
 3. Beim Beenden von Minecraft wird die alte JAR durch die neue ersetzt. Ab dem nächsten Start läuft die neue Version.
    - **Windows:** Die laufende JAR ist gesperrt. Ein unsichtbares Java-Hilfsprogramm (`javaw`, kein Fenster, keine Eingabeaufforderung) wartet, bis Minecraft zu ist, und tauscht dann. Nur falls kein `javaw` gefunden wird, übernimmt ein kleines Skript.
    - **Linux (z. B. Omarchy/Arch) und macOS:** Die Dateien werden direkt beim Beenden getauscht, das System erlaubt das.
    - Klappt der Tausch einmal nicht (z. B. Absturz), wird er beim nächsten Beenden wiederholt.
+
+Ganz ohne: `./gradlew build -Pmc=26.3 -Pautoupdate=false` baut `handymod-<version>+mc26.3-ohne-update.jar`. Diese Ausgabe sucht nie nach Updates.
 
 Abschalten: im **AppStore** unten bei „Updates“ oder mit `/handyupdate aus`. `/handyupdate jetzt` sucht sofort, `/handyupdate` zeigt den Stand.
 
@@ -129,10 +132,12 @@ Gesperrte Aktionen passieren einfach nicht. Im Spielbild erscheint keine Meldung
 
 ## Selbst bauen
 
-Gradle braucht **JDK 25** (wegen Fabric Loom), heraus kommt Java 21.
+Nötig ist **JDK 25**. Ein Quellcode gilt für beide Minecraft-Versionen, `-Pmc` wählt aus (ohne Angabe 26.3). Die fertigen
+Dateien liegen in `build/libs/`.
 
 ```bash
-./gradlew build                  # Mod bauen, JUnit-Tests
+./gradlew build -Pmc=26.3        # Mod für 26.3 bauen, JUnit-Tests
+./gradlew build -Pmc=26.4        # Mod für 26.4 bauen, JUnit-Tests
 ./gradlew runClientGameTest      # Prüfungen im echten Minecraft-Client
 ./gradlew -p relay build         # Messenger-Server bauen und testen
 ```
@@ -144,7 +149,10 @@ Was getestet ist und was nicht, steht im [TESTBERICHT.md](TESTBERICHT.md).
 | `src/main/java/de/ja45/handy/erweiterung/` | die Mod: `messenger`, `kamera`, `pixelgram`, `spiele`, `werkzeuge`, `spass`, `browser`, `tiktok`, `webapp` (YouTube und Twitch), `visuals`, `familylink`, `appstore`, `addons` (Schnittstelle in `api`), `mitteilungen`, `update` … |
 | `src/test`, `src/gametest` | JUnit-Tests und Tests im echten Client |
 | `relay/` | Messenger-Server mit eigenen Tests |
-| `libs/handymod-0.3.0.jar` | Grundlage (Handy-Oberfläche), auf die alles aufbaut |
+| `src/main/java/de/ja45/handy/mod/` | Grundlage: Handy-Oberfläche, Eingabe, Töne |
+| `src/mc26.3`, `src/mc26.4` | Code, der sich zwischen den Minecraft-Versionen unterscheidet |
+| `versionen/` | Minecraft-, Fabric-API- und MCEF-Version je Spielversion |
+| `libs/` | `kern` und `protokoll` der Grundlage (reines Java) |
 | `docs/` | Funktionen im Detail und Entwürfe |
 
 Zum Nachschlagen: [COMPATIBILITY.md](COMPATIBILITY.md), [INTEGRATION.md](INTEGRATION.md), [KLASSEN.md](KLASSEN.md) und

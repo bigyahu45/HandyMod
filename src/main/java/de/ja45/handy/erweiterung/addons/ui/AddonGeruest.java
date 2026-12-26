@@ -12,7 +12,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.List;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Gerüst aller Addon-Seiten: Titel, Suchfeld, Rollbereich, Sperre, Fehler im Addon, Erklärungen und Tastatur. */
 abstract class AddonGeruest implements Seite {
@@ -136,9 +136,9 @@ abstract class AddonGeruest implements Seite {
         if (suche == null || !suche.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             suche.fokus(false);
-        } else if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        } else if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             sicher(this::suchen);
         } else {
             rolle.nachOben();

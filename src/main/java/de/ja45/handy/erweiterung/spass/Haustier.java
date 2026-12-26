@@ -208,7 +208,7 @@ public final class Haustier implements Seite {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (umbenennen && (taste == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || taste == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER)) {
+        if (umbenennen && (taste == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || taste == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER)) {
             umbenennenFertig();
             return true;
         }

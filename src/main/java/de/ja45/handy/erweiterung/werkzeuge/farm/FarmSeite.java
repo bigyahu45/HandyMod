@@ -69,7 +69,7 @@ public final class FarmSeite implements Seite {
         if (!inTruhe) {
             return Bauliste.imInventar(i);
         }
-        if (!(mc.screen instanceof AbstractContainerScreen<?> s)) {
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s)) {
             return -1;
         }
         int n = 0;

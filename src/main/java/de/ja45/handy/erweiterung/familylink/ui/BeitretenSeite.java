@@ -18,7 +18,7 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Code eingeben. Mit dem Tippen auf "Beitreten" stimmt der Spieler ausdrücklich zu, dass die
@@ -193,13 +193,13 @@ public final class BeitretenSeite implements Seite {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (taste == GLFW.GLFW_KEY_TAB) {
+        if (taste == InputConstants.KEY_TAB) {
             boolean n = name.fokus();
             name.fokus(!n);
             code.fokus(n);
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             if (name.fokus()) {
                 name.fokus(false);
                 code.fokus(true);

@@ -2,6 +2,7 @@ package de.ja45.handy.erweiterung.messenger;
 
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.kamera.KameraLive;
+import de.ja45.handy.erweiterung.ui.Rechtecke;
 import de.ja45.handy.erweiterung.ui.Bausteine;
 import de.ja45.handy.erweiterung.ui.Rollbereich;
 import de.ja45.handy.erweiterung.werkzeuge.karte.Kartenbild;
@@ -17,7 +18,6 @@ import java.util.Locale;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Messenger im Snapchat-Stil: links Chat, in der Mitte Kamera, rechts Karte. Wischen oder unten antippen.
@@ -160,7 +160,7 @@ public final class MessengerSeite implements Seite {
     /** Mit gedrückter Maustaste nach links/rechts ziehen wechselt die Seite. */
     private void wischen(Zeichner z) {
         long fenster = Minecraft.getInstance().getWindow().handle();
-        boolean unten = GLFW.glfwGetMouseButton(fenster, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean unten = de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         mausUnten = unten;
         boolean mausGueltig = z.mausX >= 0 && z.mausY >= 0;
         boolean drin = mausGueltig && z.ueber(z.x, z.y + 30, z.b, z.h - NAV - 30);
@@ -654,7 +654,7 @@ public final class MessengerSeite implements Seite {
                 Bilder.Pixel p = Bilder.sprite(id);
                 int w = 20;
                 int h = Math.max(4, w * p.hoehe() / p.breite());
-                z.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, Bilder.spriteId(id), px + 6, y + 8 - h / 2, 0f, 0f, w, h,
+                z.g.blit(de.ja45.handy.mod.Grafik.TEXTUR, Bilder.spriteId(id), px + 6, y + 8 - h / 2, 0f, 0f, w, h,
                         p.breite(), p.hoehe(), p.breite(), p.hoehe());
             }
             z.text(name, px + 32, y + 4, an ? GELB : Farben.WEISS);
@@ -684,14 +684,24 @@ public final class MessengerSeite implements Seite {
         z.schere(x, y, x + b, y + kh);
         float ox = x + b / 2f - n * zelle / 2f;
         float oy = y + kh / 2f - n * zelle / 2f;
+        // alle Felder als ein Element, sonst bremsen die Tausende einzelnen Flächen das Spiel
+        double px = z.nativ();
+        int kante = (int) Math.round((zelle + 0.35f) * px);
+        z.g.pose().pushMatrix();
+        z.g.pose().scale((float) (1.0 / px), (float) (1.0 / px));
+        Rechtecke felder = new Rechtecke(z.g, n * n);
         for (int r = 0; r < n; r++) {
             for (int c = 0; c < n; c++) {
                 int f = BILD.farbe(r, c);
                 if (f != 0) {
-                    z.rund(ox + c * zelle, oy + r * zelle, zelle + 0.35f, zelle + 0.35f, 0f, f);
+                    int fx = (int) Math.round((ox + c * zelle) * px);
+                    int fy = (int) Math.round((oy + r * zelle) * px);
+                    felder.dazu(fx, fy, fx + kante, fy + kante, f);
                 }
             }
         }
+        felder.zeichnen();
+        z.g.pose().popMatrix();
         double s = BILD.schritt();
         float mx = x + b / 2f + (float) ((p.getX() - BILD.mitteX() - 0.5) / s * zelle);
         float my = y + kh / 2f + (float) ((p.getZ() - BILD.mitteZ() - 0.5) / s * zelle);

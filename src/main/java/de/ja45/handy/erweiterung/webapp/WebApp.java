@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
  * kein Passwort und schickt nichts davon irgendwohin.
  */
 public final class WebApp {
+    /** Streams haben 60 Bilder pro Sekunde. */
+    private static final int BILDRATE = 60;
     /** Breite der Seite in Seiten-Pixeln: Handy- und PC-Ansicht. */
     static final int CSS_HANDY = 360;
     static final int CSS_PC = 1100;
@@ -140,7 +142,7 @@ public final class WebApp {
             if (tab == null) {
                 return null;
             }
-            tab.browser.getCefBrowser().setWindowlessFrameRate(60); // Streams haben 60 Bilder pro Sekunde
+            tab.browser.getCefBrowser().setWindowlessFrameRate(BILDRATE);
             Browser.tabGroesse(tab, css, cssH, skala);
             seit = System.currentTimeMillis();
             aktiv = true;
@@ -347,6 +349,7 @@ public final class WebApp {
         if (!aktiv) {
             aktiv = true;
             tab.browser.getCefBrowser().setWindowVisibility(true);
+            tab.browser.getCefBrowser().setWindowlessFrameRate(BILDRATE);
             seite.weiter();
         }
     }
@@ -357,7 +360,8 @@ public final class WebApp {
             wegSeit = System.currentTimeMillis();
             seite.pause();
             tab.browser.setFocus(false);
-            tab.browser.getCefBrowser().setWindowVisibility(false); // unsichtbar zeichnet Chromium nicht
+            tab.browser.getCefBrowser().setWindowVisibility(false);
+            tab.browser.getCefBrowser().setWindowlessFrameRate(1); // unsichtbar zeichnet Chromium sonst einfach weiter
             WebAppTab.sichern();
         }
     }

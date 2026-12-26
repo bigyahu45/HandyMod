@@ -89,7 +89,7 @@ public final class SelbstArm {
         boolean links = SelfieWinkel.links();
         ModelPart arm = links ? m.leftArm : m.rightArm;
         if (selfie() && modell != null) {
-            var kamera = Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
+            var kamera = Minecraft.getInstance().gameRenderer.mainCamera().rotation();
             // schmales Bild (Anruf, Messenger): Hand weiter zur Mitte, sonst verschwindet der Arm am Rand
             float seite = Math.max(0.09f, Math.min(0.20f, 0.09f + (KameraLive.verhaeltnis() - 0.5f) * 0.6f));
             // Der Spieler schaut in die Kamera: seine linke Hand ist im Bild rechts

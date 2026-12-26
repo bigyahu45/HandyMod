@@ -117,7 +117,7 @@ public final class FuchsZaehlerSeite implements Seite {
         });
         if (aktiv) {
             long f = Minecraft.getInstance().getWindow().handle();
-            if (org.lwjgl.glfw.GLFW.glfwGetMouseButton(f, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
+            if (de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT)) {
                 int neu = wertAus(z.mausX, lx, lb, min, max);
                 if (neu != wert) {
                     setzenOhneSpeichern(name, neu);

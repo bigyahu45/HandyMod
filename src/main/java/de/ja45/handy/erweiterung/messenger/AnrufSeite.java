@@ -319,7 +319,7 @@ public final class AnrufSeite implements Seite {
             bh = h;
             bb = Math.round(h * tb / (float) th);
         }
-        z.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, x + (b - bb) / 2, y + (h - bh) / 2, 0, 0, bb, bh, tb, th, tb, th);
+        z.g.blit(de.ja45.handy.mod.Grafik.TEXTUR, tex, x + (b - bb) / 2, y + (h - bh) / 2, 0, 0, bb, bh, tb, th, tb, th);
     }
 
     /** So viel Platz braucht {@link #grossKnopf} unter dem Bild. */
@@ -348,7 +348,7 @@ public final class AnrufSeite implements Seite {
             vh = tb / zielV;
             v0 = (th - vh) / 2;
         }
-        z.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, x, y, u0, v0, b, h, Math.round(ub), Math.round(vh), tb, th);
+        z.g.blit(de.ja45.handy.mod.Grafik.TEXTUR, tex, x, y, u0, v0, b, h, Math.round(ub), Math.round(vh), tb, th);
     }
 
     /** Eigenes Kamerabild (Selfie gespiegelt, wie man es von Handys kennt). */
@@ -382,10 +382,10 @@ public final class AnrufSeite implements Seite {
         float oben = 1f - ay / bild.height;
         float unten = 1f - (ay + ah) / bild.height;
         z.g.nextStratum();
-        z.g.guiRenderState.submitBlitToCurrentLayer(new net.minecraft.client.gui.render.state.BlitRenderState(
-                Filter.NORMAL.pipeline(),
+        z.g.guiRenderState.addBlitToCurrentLayer(new net.minecraft.client.renderer.state.gui.BlitRenderState(
+                de.ja45.handy.mod.Grafik.filter(0),
                 net.minecraft.client.gui.render.TextureSetup.singleTexture(bild.getColorTextureView(),
-                        com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR)),
+                        com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR)),
                 new org.joml.Matrix3x2f(z.g.pose()), x, y, x + b, y + h, spiegeln ? rechts : links, spiegeln ? links : rechts, oben, unten,
                 0xFFFFFFFF, z.g.scissorStack.peek()));
         z.g.nextStratum();

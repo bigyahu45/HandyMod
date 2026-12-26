@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.visuals;
 
+import de.ja45.handy.mod.Fassung;
+import net.minecraft.world.entity.EntityTypes;
 import de.ja45.handy.erweiterung.visuals.welt.Effekte3D;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -8,7 +10,6 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -146,8 +147,7 @@ public final class Kampf {
         if (m.schalter("chat")) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                mc.player.displayClientMessage(Component.literal("§d[Visuals] §f" + name + " §7hat ein Totem verbraucht (§f" + n + "×§7)"),
-                        false);
+                mc.player.sendSystemMessage(Component.literal("§d[Visuals] §f" + name + " §7hat ein Totem verbraucht (§f" + n + "×§7)"));
             }
         }
     }
@@ -221,9 +221,9 @@ public final class Kampf {
                 }
                 // Freunde-Ziel: Freund schwingt und in seiner Nähe wird gerade jemand getroffen
                 if (Visuals.an("freundziel") && Visuals.istFreund(p.getGameProfile().name())) {
-                    int schwung = p.swingTime;
+                    int schwung = p.isSwinging() ? (int) (p.getSwingAnimation(1f) * 100) : 0;
                     Integer sa = SCHWUNG_ALT.put(e.getId(), schwung);
-                    if (sa != null && p.swinging && schwung <= 1) {
+                    if (sa != null && p.isSwinging() && (sa == 0 || schwung < sa)) {
                         LivingEntity getroffen = wahrscheinlichesZiel(welt, p);
                         if (getroffen != null) {
                             FREUND_ZIELE.put(getroffen.getId(), jetzt);
@@ -325,11 +325,11 @@ public final class Kampf {
         Modul t = Visuals.modul("treffersound");
         if (t.an()) {
             float pitch = t.schalter("zufall") ? 0.8f + ZUFALL.nextFloat() * 0.5f : 1f;
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(ton(t.auswahl("art")), pitch, t.f("laut")));
+            mc.getSoundManager().play(Fassung.klang(ton(t.auswahl("art")), pitch, t.f("laut")));
         }
         Modul k = Visuals.modul("kritsound");
         if (krit && k.an()) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(ton(k.auswahl("art")), 1.4f, k.f("laut")));
+            mc.getSoundManager().play(Fassung.klang(ton(k.auswahl("art")), 1.4f, k.f("laut")));
         }
     }
 
@@ -339,7 +339,7 @@ public final class Kampf {
         Minecraft mc = Minecraft.getInstance();
         switch (m.auswahl("art")) {
             case 0 -> {
-                LightningBolt blitz = EntityType.LIGHTNING_BOLT.create(welt, EntitySpawnReason.TRIGGERED);
+                LightningBolt blitz = EntityTypes.LIGHTNING_BOLT.create(welt, EntitySpawnReason.TRIGGERED);
                 if (blitz != null) {
                     blitz.setId(-100000 - ZUFALL.nextInt(1_000_000));
                     blitz.snapTo(pos.x, pos.y, pos.z);
@@ -358,7 +358,7 @@ public final class Kampf {
                             ZUFALL.nextDouble() * 0.6, (ZUFALL.nextDouble() - 0.5) * 0.6);
                 }
                 if (m.schalter("ton")) {
-                    mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.2f, 0.7f));
+                    mc.getSoundManager().play(Fassung.klang(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.2f, 0.7f));
                 }
             }
             case 2 -> {
@@ -367,14 +367,14 @@ public final class Kampf {
                             pos.y + ZUFALL.nextDouble() * 2, pos.z + (ZUFALL.nextDouble() - 0.5), 0, 0.05 + ZUFALL.nextDouble() * 0.08, 0);
                 }
                 if (m.schalter("ton")) {
-                    mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SOUL_ESCAPE.value(), 1f, 1f));
+                    mc.getSoundManager().play(Fassung.klang(SoundEvents.SOUL_ESCAPE.value(), 1f, 1f));
                 }
             }
             default -> {
                 int a = Visuals.thema(0) & 0xFFFFFF;
                 int b = Visuals.thema(0.5f) & 0xFFFFFF;
                 welt.createFireworks(pos.x, pos.y + 1.5, pos.z, 0, 0, 0,
-                        List.of(new FireworkExplosion(FireworkExplosion.Shape.LARGE_BALL, IntList.of(a, b), IntList.of(0xFFFFFF), true, true)));
+                        List.of(new FireworkExplosion(FireworkExplosion.Shape.LARGE_BALL, IntList.of(a, b), IntList.of(0xFFFFFF), true, true)), true);
             }
         }
     }

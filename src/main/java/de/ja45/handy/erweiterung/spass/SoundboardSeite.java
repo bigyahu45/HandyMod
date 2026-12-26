@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.spass;
 
+import net.minecraft.world.entity.animal.pig.PigSoundVariants;
+import net.minecraft.world.entity.animal.feline.CatSoundVariants;
 import de.ja45.handy.erweiterung.ui.Bausteine;
 import de.ja45.handy.erweiterung.ui.Rollbereich;
 import de.ja45.handy.mod.ui.Farben;
@@ -21,10 +23,10 @@ public final class SoundboardSeite implements Seite {
             new Knopf("Ghast", SoundEvents.GHAST_SCREAM, 0xFFDADADA),
             new Knopf("Rülpser", SoundEvents.PLAYER_BURP, 0xFFFFB74D),
             new Knopf("Amboss", SoundEvents.ANVIL_LAND, 0xFF607D8B),
-            new Knopf("Katze", SoundEvents.CAT_AMBIENT, 0xFFFF9800),
+            new Knopf("Katze", SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound(), 0xFFFF9800),
             new Knopf("Explosion", SoundEvents.GENERIC_EXPLODE, 0xFFF44336),
             new Knopf("Enderman", SoundEvents.ENDERMAN_SCREAM, 0xFF7E57C2),
-            new Knopf("Schwein", SoundEvents.PIG_AMBIENT, 0xFFF48FB1),
+            new Knopf("Schwein", SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound(), 0xFFF48FB1),
             new Knopf("Huhn legt Ei", SoundEvents.CHICKEN_EGG, 0xFFFFF59D),
             new Knopf("Level Up", SoundEvents.PLAYER_LEVELUP, 0xFF8BC34A),
             new Knopf("Totem", SoundEvents.TOTEM_USE, 0xFFFFD54F),

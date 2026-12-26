@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.spotify;
 
+import de.ja45.handy.mod.BildTextur;
 import de.ja45.handy.erweiterung.integration.ErweiterungsApps;
 import de.ja45.handy.mod.HandyMod;
 import java.awt.image.BufferedImage;
@@ -10,7 +11,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -159,10 +159,10 @@ public final class Spotify {
                 }
                 Identifier alt = cover;
                 Identifier id = HandyMod.id("spotify_cover_" + (++coverNummer));
-                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Spotify-Cover", img));
+                BildTextur.anmelden(id, "Spotify-Cover", img);
                 cover = id;
                 if (alt != null) {
-                    Minecraft.getInstance().getTextureManager().release(alt);
+                    BildTextur.freigeben(alt);
                 }
             });
         } catch (Exception ignored) {

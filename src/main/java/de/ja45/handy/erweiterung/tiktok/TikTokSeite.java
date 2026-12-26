@@ -10,7 +10,7 @@ import de.ja45.handy.erweiterung.ui.TastenSpiel;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * TikTok wie auf dem Handy: Video im Vollbild, wischen zum nächsten, Doppeltipp für ein Herz, unten die Leiste mit
@@ -328,18 +328,18 @@ public final class TikTokSeite implements TastenSpiel {
             return false;
         }
         if (tippt()) {
-            if (taste == GLFW.GLFW_KEY_ESCAPE) {
+            if (taste == InputConstants.KEY_ESCAPE) {
                 fokusLoesen();
             } else {
                 TabFlaeche.taste(t, taste, mods);
             }
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_DOWN || taste == GLFW.GLFW_KEY_UP) {
-            sag(s -> s.weiter(taste == GLFW.GLFW_KEY_DOWN ? 1 : -1));
+        if (taste == InputConstants.KEY_DOWN || taste == InputConstants.KEY_UP) {
+            sag(s -> s.weiter(taste == InputConstants.KEY_DOWN ? 1 : -1));
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_SPACE && zustand().video()) {
+        if (taste == InputConstants.KEY_SPACE && zustand().video()) {
             sag(TikTokTab::pausieren);
             return true;
         }

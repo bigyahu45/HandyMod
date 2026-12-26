@@ -16,21 +16,36 @@ import java.util.function.Consumer;
 /** Handy-Einstellungen › Audio & Mikrofon: Geräte, Mikrofon-Lautstärke mit Test, Lautstärke pro Spieler. */
 public final class AudioSeite implements Seite {
     private final Rollbereich rolle = new Rollbereich();
-    private List<String> mikrofone;
-    private List<String> ausgaben;
+    /** Angeschlossene Geräte; {@code null}, solange noch gesucht wird. */
+    private record Geraete(List<String> mikrofone, List<String> ausgaben) {
+    }
+
+    private volatile Geraete geraete;
+    private volatile boolean sucht;
     private long geraeteZeit;
 
+    /** Sucht alle 5 Sekunden im Hintergrund: Unter Windows dauert das spürbar und ließ das Spiel ruckeln. */
     private void geraeteLaden() {
-        if (mikrofone == null || System.currentTimeMillis() - geraeteZeit > 5000) {
-            mikrofone = TonEinstellungen.mikrofone();
-            ausgaben = TonEinstellungen.ausgaben();
-            geraeteZeit = System.currentTimeMillis();
+        if (sucht || geraete != null && System.currentTimeMillis() - geraeteZeit <= 5000) {
+            return;
         }
+        sucht = true;
+        geraeteZeit = System.currentTimeMillis();
+        Thread t = new Thread(() -> {
+            try {
+                geraete = new Geraete(TonEinstellungen.mikrofone(), TonEinstellungen.ausgaben());
+            } finally {
+                sucht = false;
+            }
+        }, "HandyMod-Tongeraete");
+        t.setDaemon(true);
+        t.start();
     }
 
     @Override
     public void zeichnen(Zeichner z, HandyAnzeige anzeige) {
         geraeteLaden();
+        Geraete gefunden = geraete;
         MikrofonTest.gesehen();
         TonEinstellungen.Daten d = TonEinstellungen.daten();
         int y0 = Bausteine.seite(z, "Audio & Mikrofon");
@@ -40,7 +55,7 @@ public final class AudioSeite implements Seite {
 
         // Mikrofon
         y = Bausteine.abschnitt(z, "Mikrofon", y);
-        y = geraeteListe(z, x, y, b, mikrofone, d.mikrofon, n -> {
+        y = geraeteListe(z, x, y, b, gefunden == null ? null : gefunden.mikrofone(), d.mikrofon, n -> {
             d.mikrofon = n;
             TonEinstellungen.speichern();
             if (MikrofonTest.laeuft()) {
@@ -73,7 +88,7 @@ public final class AudioSeite implements Seite {
 
         // Ausgabe
         y = Bausteine.abschnitt(z, "Ausgabe (Lautsprecher)", y);
-        y = geraeteListe(z, x, y, b, ausgaben, d.ausgabe, n -> {
+        y = geraeteListe(z, x, y, b, gefunden == null ? null : gefunden.ausgaben(), d.ausgabe, n -> {
             d.ausgabe = n;
             TonEinstellungen.speichern();
         });
@@ -125,9 +140,11 @@ public final class AudioSeite implements Seite {
     private int geraeteListe(Zeichner z, int x, int y, int b, List<String> geraete, String gewaehlt, Consumer<String> waehlen) {
         List<String> alle = new ArrayList<>();
         alle.add("");
-        alle.addAll(geraete);
-        boolean fehlt = !gewaehlt.isEmpty() && !geraete.contains(gewaehlt);
-        if (fehlt) {
+        if (geraete != null) {
+            alle.addAll(geraete);
+        }
+        boolean fehlt = geraete != null && !gewaehlt.isEmpty() && !geraete.contains(gewaehlt);
+        if (fehlt || geraete == null && !gewaehlt.isEmpty()) {
             alle.add(gewaehlt);
         }
         Zeilen.gruppe(z, x, y, b, alle.size());

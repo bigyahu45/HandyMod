@@ -2,15 +2,18 @@
 
 ## Getestete Kombination
 
-| Komponente | Version |
-|---|---|
-| Minecraft | 1.21.11 |
-| Fabric Loader | 0.20.1 |
-| Fabric API | 0.141.7+1.21.11 |
-| Fabric Loom (Build) | 1.19.7 mit Gradle 9.8.2, JDK 25 zum Bauen |
-| Java (Laufzeit) | 21+ |
-| HandyMod | 0.3.0 als Grundlage → Ergebnis 0.3.3 (Erweiterung eingebaut, mit `kern` und `protokoll` 0.3.0) |
-| Mappings im Quellcode | Mojang (offiziell). Die fertige JAR ist wie die HandyMod auf *intermediary* umgemappt. |
+| Komponente | 26.3 | 26.4 |
+|---|---|---|
+| Fabric Loader | 0.20.1 | 0.20.1 |
+| Fabric API | 0.170.0+26.3 | 0.169.4+26.4 |
+| MCEF Modern (eingebettet) | 0.3.4+mc26.3 | 0.3.4+mc26.4 |
+| Java (Bauen und Laufzeit) | 25 | 25 |
+| Fabric Loom / Gradle | 1.20.2 / 9.9.4 | 1.20.2 / 9.9.4 |
+
+Die JAR für 26.4 läuft auch unter 26.4.1 (getestet mit Fabric API 0.170.1+26.4.1).
+
+Seit Minecraft 26.1 ist das Spiel nicht mehr verschleiert: Es gibt keine Mappings und kein Umbenennen mehr. Eine JAR für 26.x
+läuft deshalb nicht unter 1.21.11 und umgekehrt.
 
 ## Abhängigkeiten der Erweiterung
 

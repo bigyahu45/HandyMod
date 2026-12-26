@@ -126,7 +126,7 @@ public final class MemorySeite implements Seite {
             z.g.pose().pushMatrix();
             z.g.pose().translate(kx + w / 2f, y + h / 2f - 1);
             z.g.pose().scale(skala, skala / Math.max(0.05f, breite));
-            z.g.renderItem(stapel[spiel.motiv(i)], -8, -8);
+            z.g.item(stapel[spiel.motiv(i)], -8, -8);
             z.g.pose().popMatrix();
         }
     }

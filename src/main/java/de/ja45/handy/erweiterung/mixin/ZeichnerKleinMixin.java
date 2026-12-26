@@ -22,7 +22,7 @@ public abstract class ZeichnerKleinMixin {
         z.g.pose().pushMatrix();
         z.g.pose().translate(mitteX - z.font.width(t) * f / 2f, y);
         z.g.pose().scale(f, f);
-        z.g.drawString(z.font, t, 0, 0, farbe, false);
+        z.g.text(z.font, t, 0, 0, farbe, false);
         z.g.pose().popMatrix();
     }
 }

@@ -31,13 +31,13 @@ public final class HandAnsicht {
         float f1 = Mth.sin(Mth.sqrt(p) * (float) Math.PI);
         switch (m.auswahl("stil")) {
             case 1 -> {
-                pose.mulPose(Axis.YP.rotationDegrees(i * (45 + f * -10)));
-                pose.mulPose(Axis.XP.rotationDegrees(f1 * -40));
-                pose.mulPose(Axis.YP.rotationDegrees(i * -45));
+                pose.rotateDegrees(Axis.YP, i * (45 + f * -10));
+                pose.rotateDegrees(Axis.XP, f1 * -40);
+                pose.rotateDegrees(Axis.YP, i * -45);
             }
             case 2 -> {
                 pose.translate(0, 0.05f * f1, -0.35f * f1);
-                pose.mulPose(Axis.XP.rotationDegrees(f1 * -15));
+                pose.rotateDegrees(Axis.XP, f1 * -15);
             }
             default -> {
                 // ohne Ausholen: Item bleibt ruhig

@@ -1,13 +1,14 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Bildschirm teilen: das ganze Bild verkleinert auf 16:9. Ist das Fenster schmaler oder breiter, kommen schwarze Raender
 // dazu, damit nichts fehlt. Vier Proben je Pixel gegen Flimmern.
 
 uniform sampler2D InSampler;
 
-in vec2 texCoord;
+layout(location = 0) in vec2 texCoord;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     vec2 g = vec2(textureSize(InSampler, 0));

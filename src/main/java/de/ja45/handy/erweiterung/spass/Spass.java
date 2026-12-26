@@ -1,12 +1,12 @@
 package de.ja45.handy.erweiterung.spass;
 
+import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.erweiterung.storage.JsonDatei;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 
@@ -88,7 +88,7 @@ public final class Spass {
     /** Spielt einen Ton nur für dich (wie ein UI-Klick). */
     public static void ton(Object ereignis, float tonhoehe) {
         SoundEvent e = ereignis instanceof Holder<?> h ? (SoundEvent) h.value() : (SoundEvent) ereignis;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(e, tonhoehe, 1f));
+        Minecraft.getInstance().getSoundManager().play(Fassung.klang(e, tonhoehe, 1f));
     }
 
     /** Jeden Client-Tick: Haustier, Keks-Produktion, Schrittzähler. */

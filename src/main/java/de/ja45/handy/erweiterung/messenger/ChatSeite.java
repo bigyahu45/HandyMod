@@ -9,7 +9,7 @@ import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.List;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Ein Chat wie bei Snapchat: Namen als farbige Überschriften, Snaps als Bild, Sprachnachrichten, „Zugestellt“/
@@ -353,7 +353,7 @@ public final class ChatSeite implements Seite {
             }
             ry += 32;
         } else if (n.text != null) {
-            List<FormattedCharSequence> zeilen = inhalt.umbrechen(n.text, b - 12);
+            List<FormattedCharSequence> zeilen = umbruch(inhalt, n, b - 12);
             int oben = ry;
             for (FormattedCharSequence zl : zeilen) {
                 if (rolle.sichtbar(ry, 10)) {
@@ -374,6 +374,24 @@ public final class ChatSeite implements Seite {
             ry += 14;
         }
         return ry;
+    }
+
+    private record Umbruch(String text, int breite, List<FormattedCharSequence> zeilen) {
+    }
+
+    /** Umgebrochene Texte: Bei langen Chats kostet das Umbrechen sonst in jedem Bild spürbar Zeit. */
+    private final java.util.Map<MessengerDaten.Nachricht, Umbruch> umbrueche = new java.util.IdentityHashMap<>();
+
+    private List<FormattedCharSequence> umbruch(Zeichner z, MessengerDaten.Nachricht n, int breite) {
+        Umbruch u = umbrueche.get(n);
+        if (u == null || u.breite != breite || !u.text.equals(n.text)) {
+            if (umbrueche.size() > 2000) {
+                umbrueche.clear();
+            }
+            u = new Umbruch(n.text, breite, z.umbrechen(n.text, breite));
+            umbrueche.put(n, u);
+        }
+        return u.zeilen;
     }
 
     /** Reaktionen unter der Nachricht: jedes Bild einmal, dahinter die Anzahl. */
@@ -751,11 +769,11 @@ public final class ChatSeite implements Seite {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             senden();
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             if (menue != null || plus || antwortAuf != null) {
                 menue = null; // erst das Offene schließen, nicht gleich den Chat
                 plus = false;

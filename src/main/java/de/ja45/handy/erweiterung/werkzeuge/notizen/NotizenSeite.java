@@ -160,7 +160,7 @@ public final class NotizenSeite implements Seite {
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
         if (titel.fokus()) {
-            if (taste == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || taste == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
+            if (taste == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || taste == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER) {
                 titel.fokus(false);
                 feld.fokus(true);
                 return true;

@@ -8,7 +8,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Zähler: nummerierte Zellen untereinander, jede mit Namen, Zahl und Minus/Plus.
@@ -117,8 +117,8 @@ public final class ZaehlerSeite implements Seite {
 
     private static int schritt() {
         long f = Minecraft.getInstance().getWindow().handle();
-        boolean shift = GLFW.glfwGetKey(f, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(f, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        boolean shift = de.ja45.handy.mod.Tastatur.unten(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT)
+                || de.ja45.handy.mod.Tastatur.unten(com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT);
         return shift ? 10 : 1;
     }
 
@@ -159,11 +159,11 @@ public final class ZaehlerSeite implements Seite {
         if (!name.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             umbenennenFertig();
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             schliessen();
             return true;
         }

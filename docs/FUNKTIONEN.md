@@ -94,7 +94,8 @@ Technik: `kamera/AnrufKamera` (Aufnahme am Ende jedes Bildes), `messenger/Schirm
 
 ## Bessere Anrufe (0.17.0)
 
-- **Videoanrufe bis 720×1280 mit 60 Bildern pro Sekunde** (vorher 270×480 mit höchstens 15). Statt einzelner JPEGs überträgt ein
+- **Videoanrufe bis 720×1280 mit 60 Bildern pro Sekunde** (vorher 270×480 mit höchstens 15). 60 Bilder von der Selfie-Kamera gibt es ab 240 fps in Minecraft oder wenn die fps-Grenze
+  bzw. VSync (50 bis 100) erreicht wird, sonst 30. Statt einzelner JPEGs überträgt ein
   eigener Video-Codec nur noch, was sich ändert.
 - **Direkte Verbindung:** Anrufe mit Freunden laufen verschlüsselt von PC zu PC (UDP). Klappt das nicht, übernimmt automatisch der
   Messenger-Server, auch mitten im Gespräch. Der Freund kann technisch deine IP-Adresse sehen; abschalten unter Messenger →

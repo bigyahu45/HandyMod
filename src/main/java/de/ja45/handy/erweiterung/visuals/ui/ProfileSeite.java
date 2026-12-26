@@ -9,7 +9,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.ArrayList;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Profile (Config-Manager): aktuelle Einstellungen samt HUD-Plätzen speichern, laden, löschen. */
 public final class ProfileSeite implements Seite {
@@ -85,11 +85,11 @@ public final class ProfileSeite implements Seite {
         if (!name.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             speichern();
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             name.fokus(false);
             return true;
         }

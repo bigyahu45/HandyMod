@@ -9,4 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface GameRendererZugriff {
     @Accessor("fogRenderer")
     FogRenderer handyErweiterung$nebel();
+
+    @Accessor("useUiLightmap")
+    void handyErweiterung$setOberflaechenLicht(boolean an);
 }

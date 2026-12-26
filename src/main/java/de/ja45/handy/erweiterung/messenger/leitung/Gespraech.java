@@ -230,6 +230,8 @@ public final class Gespraech {
     // Kamera
     private final Object kameraSchloss = new Object();
     private byte[] roh;
+    /** Fertig verarbeitetes Feld, das die Kamera wieder füllen darf. */
+    private byte[] frei;
     private int rohB;
     private int rohH;
     private long rohZeit;
@@ -408,9 +410,11 @@ public final class Gespraech {
      */
     public byte[] kamerabild(byte[] rgba, int b, int h, long zeit) {
         synchronized (kameraSchloss) {
-            byte[] alt = rohNeu ? roh : null;
+            byte[] alt = rohNeu ? roh : frei;
             if (rohNeu) {
                 bilderVerworfen++;
+            } else {
+                frei = null;
             }
             roh = rgba;
             rohB = b;
@@ -526,6 +530,10 @@ public final class Gespraech {
                 bilderGesendet++;
             } catch (RuntimeException e) {
                 vollbildNoetig = true;
+            } finally {
+                synchronized (kameraSchloss) {
+                    frei = q;
+                }
             }
         }
     }

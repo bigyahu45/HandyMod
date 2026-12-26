@@ -21,6 +21,8 @@ class AutoUpdateTest {
     private byte[] jar = "NEUE-JAR-INHALT".getBytes(StandardCharsets.UTF_8);
     private String sha;
     private String tag = "v0.3.5";
+    private String zusatz = "+mc26.3";
+    private final java.util.concurrent.atomic.AtomicInteger anfragen = new java.util.concurrent.atomic.AtomicInteger();
 
     @TempDir
     Path ordner;
@@ -31,10 +33,11 @@ class AutoUpdateTest {
         basis = "http://127.0.0.1:" + server.getAddress().getPort();
         sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(jar));
         server.createContext("/repos/test/HandyMod/releases/latest", ex -> {
+            anfragen.incrementAndGet();
             String v = tag.substring(1);
             String json = "{\"tag_name\":\"" + tag + "\",\"assets\":["
-                    + "{\"name\":\"handymod-" + v + ".jar\",\"browser_download_url\":\"" + basis + "/dl/jar\"},"
-                    + "{\"name\":\"handymod-" + v + ".jar.sha256\",\"browser_download_url\":\"" + basis + "/dl/sha\"}]}";
+                    + "{\"name\":\"handymod-" + v + zusatz + ".jar\",\"browser_download_url\":\"" + basis + "/dl/jar\"},"
+                    + "{\"name\":\"handymod-" + v + zusatz + ".jar.sha256\",\"browser_download_url\":\"" + basis + "/dl/sha\"}]}";
             byte[] b = json.getBytes(StandardCharsets.UTF_8);
             ex.sendResponseHeaders(200, b.length);
             ex.getResponseBody().write(b);
@@ -52,7 +55,7 @@ class AutoUpdateTest {
             ex.close();
         });
         server.start();
-        AutoUpdate.testEinstellen(basis, basis + "/", "test/HandyMod", "0.3.4");
+        AutoUpdate.testEinstellen(basis, basis + "/", "test/HandyMod", "0.3.4", "26.3");
     }
 
     @AfterEach
@@ -64,8 +67,9 @@ class AutoUpdateTest {
     void neueVersionWirdGeladenUndGeprueft() throws Exception {
         Path fertig = AutoUpdate.herunterladen(ordner);
         assertNotNull(fertig);
-        assertEquals("handymod-0.3.5.jar.neu", fertig.getFileName().toString());
+        assertEquals("handymod-0.3.5+mc26.3.jar.neu", fertig.getFileName().toString());
         assertArrayEquals(jar, Files.readAllBytes(fertig));
+        assertEquals(1, anfragen.get());
         assertEquals(AutoUpdate.Stand.BEREIT, AutoUpdate.stand());
     }
 
@@ -76,18 +80,55 @@ class AutoUpdateTest {
         assertEquals(AutoUpdate.Stand.AKTUELL, AutoUpdate.stand());
     }
 
+    /** Ein Release nur für eine andere Minecraft-Version darf nie installiert werden. */
+    @Test
+    void andereMinecraftVersionWirdNichtGeladen() throws Exception {
+        for (String anderes : new String[] {"", "+mc26.4", "+mc26.3.1"}) {
+            zusatz = anderes;
+            assertNull(AutoUpdate.herunterladen(ordner), anderes);
+            assertEquals(AutoUpdate.Stand.AKTUELL, AutoUpdate.stand());
+            assertNull(AutoUpdate.neueVersion());
+        }
+        try (var dateien = Files.list(ordner)) {
+            assertEquals(0, dateien.count());
+        }
+    }
+
+    /** Die Ausgabe ohne Auto-Update fragt nie nach, auch nicht von Hand oder wenn es jemand einschalten will. */
+    @Test
+    void ohneAutoUpdateGehtNichtsInsNetz() throws Exception {
+        java.util.Properties p = new java.util.Properties();
+        p.setProperty("repo", "test/HandyMod");
+        p.setProperty("version", "0.3.4");
+        p.setProperty("mc", "26.3");
+        AutoUpdate.einstellen(p, "0");
+        assertTrue(AutoUpdate.eingebaut(), "ohne Angabe gibt es das Auto-Update");
+        p.setProperty("autoupdate", "false");
+        AutoUpdate.einstellen(p, "0");
+        assertFalse(AutoUpdate.eingebaut());
+        AutoUpdate.setzen(true);
+        AutoUpdate.tick();
+        AutoUpdate.pruefen(true);
+        assertFalse(AutoUpdate.an());
+        assertEquals(AutoUpdate.Stand.AUS, AutoUpdate.stand());
+        assertTrue(AutoUpdate.beschreibung().contains("ohne Auto-Update"));
+        assertEquals("0.3.4", AutoUpdate.version());
+        Thread.sleep(200);
+        assertEquals(0, anfragen.get());
+    }
+
     @Test
     void falschePruefsummeWirdVerworfen() {
         sha = "0".repeat(64);
         Exception e = assertThrows(Exception.class, () -> AutoUpdate.herunterladen(ordner));
         assertTrue(e.getMessage().contains("Prüfsumme"));
-        assertFalse(Files.exists(ordner.resolve("handymod-0.3.5.jar.neu")));
-        assertFalse(Files.exists(ordner.resolve("handymod-0.3.5.jar.part")));
+        assertFalse(Files.exists(ordner.resolve("handymod-0.3.5+mc26.3.jar.neu")));
+        assertFalse(Files.exists(ordner.resolve("handymod-0.3.5+mc26.3.jar.part")));
     }
 
     @Test
     void fremdeDownloadAdresseWirdAbgelehnt() {
-        AutoUpdate.testEinstellen(basis, "https://github.com/", "test/HandyMod", "0.3.4");
+        AutoUpdate.testEinstellen(basis, "https://github.com/", "test/HandyMod", "0.3.4", "26.3");
         Exception e = assertThrows(Exception.class, () -> AutoUpdate.herunterladen(ordner));
         assertTrue(e.getMessage().contains("Download-Adresse"));
     }
@@ -100,7 +141,7 @@ class AutoUpdateTest {
         assertEquals(AutoUpdate.Stand.BEREIT, AutoUpdate.stand());
         tag = "v0.3.6";
         Path zweites = AutoUpdate.herunterladen(ordner);
-        assertEquals("handymod-0.3.6.jar.neu", zweites.getFileName().toString());
+        assertEquals("handymod-0.3.6+mc26.3.jar.neu", zweites.getFileName().toString());
         assertFalse(Files.exists(erstes));
         assertEquals("0.3.6", AutoUpdate.neueVersion());
         // Download kaputt: das wartende Update bleibt gültig

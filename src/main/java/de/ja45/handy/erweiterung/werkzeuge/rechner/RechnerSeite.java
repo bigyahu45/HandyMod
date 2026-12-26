@@ -6,7 +6,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.math.BigDecimal;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Taschenrechner im Handy-Stil, mit Minecraft-Umrechnung in Stacks und Shulkerkisten. */
 public final class RechnerSeite implements Seite {
@@ -155,9 +155,9 @@ public final class RechnerSeite implements Seite {
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
         switch (taste) {
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> druecken("=");
-            case GLFW.GLFW_KEY_BACKSPACE -> druecken("C");
-            case GLFW.GLFW_KEY_DELETE -> druecken("AC");
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> druecken("=");
+            case InputConstants.KEY_BACKSPACE -> druecken("C");
+            case InputConstants.KEY_DELETE -> druecken("AC");
             default -> {
                 return false;
             }

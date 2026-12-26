@@ -1,21 +1,21 @@
 package de.ja45.handy.erweiterung.hand;
 
+import com.mojang.blaze3d.platform.Lighting;
+import de.ja45.handy.mod.Grafik;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.ja45.handy.erweiterung.mixin.GameRendererZugriff;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
-import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import org.joml.Matrix3x2f;
 
@@ -41,33 +41,43 @@ public final class Handy3D {
         return zeichnet && r == renderer ? ziel : null;
     }
 
-    /** Ein leeres GuiGraphics, das ins Handy-Bild zeichnet. */
-    public static GuiGraphics leinwand() {
+    /** Ein leeres GuiGraphicsExtractor, das ins Handy-Bild zeichnet. */
+    public static GuiGraphicsExtractor leinwand() {
         Minecraft mc = Minecraft.getInstance();
         if (zustand == null) {
             zustand = new GuiRenderState();
-            renderer = new GuiRenderer(zustand, mc.renderBuffers().bufferSource(), mc.gameRenderer.getSubmitNodeStorage(),
-                    mc.gameRenderer.getFeatureRenderDispatcher(), List.of());
+            renderer = new GuiRenderer(zustand, mc.gameRenderer.featureRenderDispatcher(), List.of());
         }
-        RenderTarget haupt = mc.getMainRenderTarget();
+        // Größe des Fensters, nicht des letzten Bildes: Das Handy wird gezeichnet, bevor Minecraft sein Bild anpasst
+        int b = Math.max(1, mc.getWindow().getWidth());
+        int h = Math.max(1, mc.getWindow().getHeight());
         if (ziel == null) {
-            ziel = new TextureTarget("HandyMod 3D", haupt.width, haupt.height, true);
-        } else if (ziel.width != haupt.width || ziel.height != haupt.height) {
-            ziel.resize(haupt.width, haupt.height);
+            ziel = Grafik.ziel("HandyMod 3D", b, h, true);
+        } else if (ziel.width != b || ziel.height != h) {
+            ziel.resize(b, h);
         }
-        return new GuiGraphics(mc, zustand, -1, -1);
+        // brach das letzte Bild mittendrin ab, liegen noch Teile davon da und würden sich mit jedem Bild weiter ansammeln
+        zustand.reset();
+        return new GuiGraphicsExtractor(mc, zustand, -1, -1);
     }
 
     /** Was auf der Leinwand liegt, jetzt ins Handy-Bild zeichnen. */
     public static void ausfuehren() {
         Minecraft mc = Minecraft.getInstance();
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(ziel.getColorTexture(), 0, ziel.getDepthTexture(), 1.0);
-        FogRenderer nebel = ((GameRendererZugriff) mc.gameRenderer).handyErweiterung$nebel();
+        GameRendererZugriff spiel = (GameRendererZugriff) mc.gameRenderer;
+        // Tiefe läuft seit 26.x andersherum: 0 ist ganz hinten
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(ziel.getColorTexture(), GuiRenderer.CLEAR_COLOR, ziel.getDepthTexture(), 0.0);
+        // Licht und Nebel wie bei der normalen Oberfläche, sonst sind Items im Handy dunkel
+        RenderSystem.setShaderFog(spiel.handyErweiterung$nebel().getBuffer(FogRenderer.FogMode.NONE));
+        mc.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
+        spiel.handyErweiterung$setOberflaechenLicht(true);
         zeichnet = true;
         try {
-            renderer.render(nebel.getBuffer(FogRenderer.FogMode.NONE));
+            renderer.render();
+            renderer.endFrame();
         } finally {
             zeichnet = false;
+            spiel.handyErweiterung$setOberflaechenLicht(false);
         }
     }
 
@@ -75,33 +85,15 @@ public final class Handy3D {
         return ziel != null;
     }
 
-    /** Das Handy-Bild als normale Textur (für das Handy in der Hand der Figur); gehört weiter {@link Handy3D}. */
-    static final class BildTextur extends net.minecraft.client.renderer.texture.AbstractTexture {
-        @Override
-        public com.mojang.blaze3d.textures.GpuTexture getTexture() {
-            return ziel.getColorTexture();
-        }
-
-        @Override
-        public com.mojang.blaze3d.textures.GpuTextureView getTextureView() {
-            return ziel.getColorTextureView();
-        }
-
-        @Override
-        public com.mojang.blaze3d.textures.GpuSampler getSampler() {
-            return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-        }
-
-        @Override
-        public void close() {
-            // das Bild wird hier nur geliehen
-        }
+    /** Das Handy-Bild (für das Handy in der Hand der Figur); gehört weiter {@link Handy3D}. */
+    static com.mojang.blaze3d.pipeline.RenderTarget bild() {
+        return ziel;
     }
 
     // ------------------------------------------------------------------ auf den Bildschirm bringen
 
     /** Vierecke mit Textur (Bildschirm) oder Farbe (Gehäuse), in der angegebenen Reihenfolge. */
-    public static final class Flaeche implements GuiElementRenderState {
+    public static final class Flaeche extends Grafik.Element {
         private final boolean textur;
         private final TextureSetup eigeneTextur;
         private final List<float[]> ecken = new ArrayList<>(); // je 4 Ecken: x, y, u, v, farbe
@@ -155,11 +147,11 @@ public final class Handy3D {
         }
 
         @Override
-        public com.mojang.blaze3d.pipeline.RenderPipeline pipeline() {
+        protected Art art() {
             if (eigeneTextur != null) {
-                return RenderPipelines.GUI_TEXTURED;
+                return Art.TEXTUR;
             }
-            return textur ? RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA : RenderPipelines.GUI;
+            return textur ? Art.TEXTUR_FERTIG : Art.FARBE;
         }
 
         @Override

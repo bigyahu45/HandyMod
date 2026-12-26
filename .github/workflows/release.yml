@@ -64,7 +64,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Bauen und testen
-        run: ./gradlew --no-daemon build -Phandymod_neue_version=${{ steps.v.outputs.version }} -Pupdate_repo=${{ github.repository }}
+        run: |
+          for MC in 26.3 26.4; do
+            ./gradlew --no-daemon build -Pmc=$MC -Phandymod_neue_version=${{ steps.v.outputs.version }} -Pupdate_repo=${{ github.repository }}
+          done
 
       - name: Relay-Server bauen und testen
         run: ./gradlew --no-daemon -p relay build
@@ -73,8 +76,8 @@ jobs:
         with:
           name: handymod-${{ steps.v.outputs.version }}
           path: |
-            build/libs/handymod-${{ steps.v.outputs.version }}.jar
-            build/libs/handymod-${{ steps.v.outputs.version }}.jar.sha256
+            build/libs/handymod-${{ steps.v.outputs.version }}+mc*.jar
+            build/libs/handymod-${{ steps.v.outputs.version }}+mc*.jar.sha256
             relay/build/relay/handymod-relay-*.jar
 
       - name: Release veröffentlichen
@@ -84,12 +87,17 @@ jobs:
         run: |
           V=${{ steps.v.outputs.version }}
           TAG=${{ steps.v.outputs.tag }}
-          JAR=build/libs/handymod-$V.jar
+          DATEIEN=()
+          for MC in 26.3 26.4; do
+            JAR="build/libs/handymod-$V+mc$MC.jar" # genau diesen Namen sucht der Auto-Updater
+            test -f "$JAR" && test -f "$JAR.sha256"
+            DATEIEN+=("$JAR" "$JAR.sha256")
+          done
           RELAY=$(ls relay/build/relay/handymod-relay-*.jar | head -1)
-          test -f "$JAR" && test -f "$JAR.sha256" && test -f "$RELAY"
+          test -f "$RELAY"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR" "$JAR.sha256" "$RELAY" --clobber
+            gh release upload "$TAG" "${DATEIEN[@]}" "$RELAY" --clobber
           else
-            gh release create "$TAG" "$JAR" "$JAR.sha256" "$RELAY" --target "${{ github.sha }}" \
+            gh release create "$TAG" "${DATEIEN[@]}" "$RELAY" --target "${{ github.sha }}" \
               --title "HandyMod $V" --generate-notes
           fi

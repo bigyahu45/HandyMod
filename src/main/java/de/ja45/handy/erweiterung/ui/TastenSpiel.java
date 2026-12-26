@@ -8,7 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Seite, die sich mit der Tastatur spielen lässt. Die HandyMod gibt Tasten sonst nur an Seiten mit Textfeld weiter –
@@ -31,7 +31,7 @@ public interface TastenSpiel extends Seite {
     /** Taste ans Spiel geben. Liefert true, wenn es sie gebraucht hat. */
     static boolean verbraucht(int taste, int mods) {
         HandyAnzeige handy = HandyMod.anzeige();
-        if (handy == null || !handy.offen() || taste == GLFW.GLFW_KEY_ESCAPE || !(handy.aktuelle() instanceof TastenSpiel spiel)) {
+        if (handy == null || !handy.offen() || taste == InputConstants.KEY_ESCAPE || !(handy.aktuelle() instanceof TastenSpiel spiel)) {
             return false;
         }
         if (spiel.textAktiv()) {

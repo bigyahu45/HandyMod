@@ -8,7 +8,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.Locale;
 import java.util.Random;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Minesweeper. Feld antippen deckt auf, im Fahnen-Modus wird markiert. Tippen auf eine Zahl, um die
@@ -187,7 +187,7 @@ public final class MinesweeperSeite implements TastenSpiel {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (taste == GLFW.GLFW_KEY_F) {
+        if (taste == InputConstants.KEY_F) {
             fahnenModus = !fahnenModus;
             return true;
         }

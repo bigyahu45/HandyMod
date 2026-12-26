@@ -1,60 +1,28 @@
 plugins {
-    id 'fabric-loom' version "${loom_version}"
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'java'
 }
 
-version = project.mod_version
-
 import groovy.json.JsonOutput
-import groovy.json.JsonSlurper
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
-import java.util.zip.ZipOutputStream
 
-/** Version der HandyMod aus ihrem Dateinamen, z. B. 0.3.0. */
-def handyVersion() {
-    def m = (file(project.handymod_jar).name =~ /handymod-(.+)\.jar/)
-    return m.find() ? m.group(1) : 'unbekannt'
+// Seit Minecraft 26.1 ist das Spiel nicht mehr verschleiert: keine Mappings, kein remapJar. Die Grundlage
+// (de.ja45.handy.mod, früher nur als libs/handymod-0.3.0.jar) liegt deshalb als Quellcode in diesem Projekt.
+//
+// Ein Quellcode für mehrere Spielversionen: ./gradlew build -Pmc=26.3 oder -Pmc=26.4 (ohne Angabe gilt mc aus gradle.properties).
+// Versionsnummern stehen in versionen/<mc>.properties, der versionsabhängige Code in src/mc<mc>/java.
+def mc = project.property('mc').toString()
+def versionsDatei = file("versionen/${mc}.properties")
+if (!versionsDatei.exists()) {
+    throw new GradleException("Unbekannte Minecraft-Version '${mc}': versionen/${mc}.properties fehlt")
 }
+def fuer = new Properties()
+versionsDatei.withInputStream { fuer.load(it) }
 
-/**
- * Baut beim Konfigurieren libs/basis/handymod-<v>-basis.jar: die HandyMod ohne die eingebaute Erweiterung
- * (Klassen, Mixin-Konfiguration, Einstiegspunkt). Wird nur neu gebaut, wenn die HandyMod-JAR neuer ist.
- */
-def handyBasis() {
-    def quelle = file(project.handymod_jar)
-    def ziel = file("libs/basis/handymod-${handyVersion()}-basis.jar")
-    if (ziel.exists() && ziel.lastModified() >= quelle.lastModified()) {
-        return ziel
-    }
-    ziel.parentFile.mkdirs()
-    def zip = new ZipFile(quelle)
-    ziel.withOutputStream { os ->
-        def out = new ZipOutputStream(os)
-        zip.entries().each { ZipEntry e ->
-            if (e.name.startsWith('de/ja45/handy/erweiterung/') || e.name == 'handymod_erweiterung.mixins.json') {
-                return
-            }
-            out.putNextEntry(new ZipEntry(e.name))
-            if (!e.directory) {
-                def bytes = zip.getInputStream(e).bytes
-                if (e.name == 'fabric.mod.json') {
-                    def json = new JsonSlurper().parseText(new String(bytes, 'UTF-8'))
-                    json.entrypoints.client = json.entrypoints.client.findAll { !it.startsWith('de.ja45.handy.erweiterung.') }
-                    if (json.mixins) {
-                        json.mixins = json.mixins.findAll { !(it instanceof Map && it.config == 'handymod_erweiterung.mixins.json') }
-                    }
-                    bytes = JsonOutput.toJson(json).getBytes('UTF-8')
-                }
-                out.write(bytes)
-            }
-            out.closeEntry()
-        }
-        out.close()
-    }
-    zip.close()
-    return ziel
-}
+// ./gradlew build -Pautoupdate=false: Ausgabe, die nie nach Updates sucht und sich nicht selbst austauscht
+def autoupdate = project.property('autoupdate').toString() != 'false'
+
+layout.buildDirectory = file("build/${mc}")
+version = "${project.handymod_neue_version}+mc${mc}"
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 
@@ -75,30 +43,25 @@ configurations {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    minecraft "com.mojang:minecraft:${fuer.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fuer.fabric_api_version}"
+    compileOnly "com.terraformersmc:modmenu:${fuer.modmenu_version}"
 
-    // Die HandyMod selbst. Seit 0.3.0 steckt die Erweiterung schon in der HandyMod-JAR. Zum Kompilieren
-    // und Testen wird deshalb eine "Basis"-Kopie ohne die Erweiterung benutzt (siehe handyBasis unten),
-    // damit die Klassen aus diesem Projekt nicht doppelt geladen werden.
-    modCompileOnly files(handyBasis())
-    compileOnly files("libs/kern-${handyVersion()}.jar", "libs/protokoll-${handyVersion()}.jar")
-    // Nur für runClient/Tests: HandyMod-Basis plus ihre eingebetteten Bibliotheken.
-    modLocalRuntime files(handyBasis(), "libs/kern-${handyVersion()}.jar", "libs/protokoll-${handyVersion()}.jar")
+    // Kern und Protokoll sind reines Java ohne Minecraft und gehen unverändert mit in die JAR
+    implementation files('libs/kern-0.3.0.jar', 'libs/protokoll-0.3.0.jar')
 
     // Browser: MCEF Modern wird in die fertige HandyMod-JAR eingebettet (siehe handyModJar)
-    modCompileOnly "net.dimaskama:mcef-modern:${project.mcef_version}"
+    compileOnly "net.dimaskama:mcef-modern:${fuer.mcef_version}"
     if (System.getenv('HANDY_MIT_MCEF') != null) {
-        modLocalRuntime "net.dimaskama:mcef-modern:${project.mcef_version}"
+        localRuntime "net.dimaskama:mcef-modern:${fuer.mcef_version}"
     }
     // Nur zum Testen mit Shadern: Ordner mit Iris, Sodium, Shaderpacks (.zip) und in libs/ den eingebetteten Bibliotheken
     if (System.getenv('HANDY_MIT_IRIS') != null) {
-        modLocalRuntime fileTree(dir: System.getenv('HANDY_MIT_IRIS'), include: '*.jar')
+        localRuntime fileTree(dir: System.getenv('HANDY_MIT_IRIS'), include: '*.jar')
         localRuntime fileTree(dir: System.getenv('HANDY_MIT_IRIS') + '/libs', include: '*.jar') // die darin eingebetteten Bibliotheken
     }
-    mcefJar "net.dimaskama:mcef-modern:${project.mcef_version}"
+    mcefJar "net.dimaskama:mcef-modern:${fuer.mcef_version}"
     compileOnly "me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179"
     compileOnly "me.friwi:jcefmaven:146.0.10"
 
@@ -112,23 +75,32 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+sourceSets {
+    main { java.srcDir "src/mc${mc}/java" }
+}
+
 processResources {
     inputs.property 'version', project.version
     inputs.property 'handyVersion', project.handymod_neue_version
-    inputs.property 'updateRepo', project.update_repo
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
-    filesMatching('handymod_update.properties') { expand 'repo': project.update_repo, 'version': project.handymod_neue_version }
+    inputs.property 'mc', mc
+    inputs.property 'mcBereich', fuer.minecraft_bereich
+    def updateRepo = autoupdate ? project.update_repo : ''
+    inputs.property 'updateRepo', updateRepo
+    inputs.property 'autoupdate', autoupdate
+    filesMatching('fabric.mod.json') { expand 'version': project.version, 'mcBereich': fuer.minecraft_bereich }
+    filesMatching('handymod_update.properties') { expand 'repo': updateRepo, 'version': project.handymod_neue_version, 'mc': mc, 'autoupdate': autoupdate }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 21
+    it.options.compilerArgs += ['-Xmaxerrs', '2000', '-Xlint:-options']
+    it.options.release = 25
     it.options.encoding = 'UTF-8'
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 test {
@@ -136,7 +108,6 @@ test {
     testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
 }
 
-jar { from('LICENSE') { rename { "${it}_${project.archives_base_name}" } } }
 
 // In-Game-Tests (Fabric Client GameTest): startet einen echten Minecraft-Client ohne Fenster,
 // erstellt eine Testwelt und prüft AppStore, Family Link, Durchsetzung und Speicherung.
@@ -144,7 +115,7 @@ jar { from('LICENSE') { rename { "${it}_${project.archives_base_name}" } } }
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = 'handymod_erweiterung_test'
+        modId = 'handymod_test'
         enableGameTests = false
         enableClientGameTests = true
         eula = true
@@ -167,48 +138,26 @@ tasks.register('opusModJar', Zip) {
     from(info)
 }
 
-// Fertige HandyMod-JAR mit eingebauter Erweiterung (so wie handymod-0.3.0.jar aufgebaut ist):
-// ./gradlew handyModJar  ->  build/libs/handymod-<handymod_neue_version>.jar
-tasks.register('handyModJar', Zip) {
-    group = 'build'
-    description = 'Baut die HandyMod-JAR mit aktueller Erweiterung (AppStore, Family Link, Block Blast).'
-    dependsOn tasks.remapJar
-    archiveFileName = "handymod-${project.handymod_neue_version}.jar"
-    destinationDirectory = layout.buildDirectory.dir('libs')
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    inputs.property 'handyVersion', project.handymod_neue_version
-    // 1) Erweiterung aus diesem Projekt (hat Vorrang)
-    from(zipTree(tasks.remapJar.archiveFile)) {
-        include 'de/ja45/handy/erweiterung/**', 'assets/**', 'handymod_erweiterung.mixins.json', 'handymod_update.properties'
+// Eine einzige Datei für den Spieler: Browser, Opus, Kern und Protokoll stecken als JAR in der JAR
+jar {
+    destinationDirectory = file('build/libs') // beide Versionen nebeneinander
+    if (!autoupdate) {
+        archiveClassifier = 'ohne-update'
     }
-    // 1b) MCEF Modern als eingebettete Mod (Jar-in-Jar) – eine einzige Datei für den Spieler
     from(configurations.mcefJar) {
         into 'META-INF/jars'
         rename { 'mcef-modern.jar' }
     }
-    from(tasks.named('opusModJar')) {
-        into 'META-INF/jars'
-    }
+    from(tasks.named('opusModJar')) { into 'META-INF/jars' }
+    from(files('libs/kern-0.3.0.jar', 'libs/protokoll-0.3.0.jar')) { into 'META-INF/jars' }
     from('LIZENZEN-DRITTE.md')
-    // 2) Rest der HandyMod, ohne die alte Erweiterung
-    from(zipTree(file(project.handymod_jar))) {
-        exclude 'de/ja45/handy/erweiterung/**'
-        filesMatching('fabric.mod.json') {
-            filter { String zeile ->
-                zeile.replace('"version":"' + handyVersion() + '"', '"version":"' + project.handymod_neue_version + '"')
-                     .replace('"jars":[', '"jars":[{"file":"META-INF/jars/mcef-modern.jar"},{"file":"META-INF/jars/concentus.jar"},')
-                     .replace('AppStore und Family Link.', 'AppStore, Family Link und Spiele (Block Blast, Flatterhuhn, Memory, Minesweeper) sowie Karte, Rezepte, Wetter und Rechner.')
-            }
-        }
-    }
 }
-build.dependsOn tasks.handyModJar
 
 // Prüfsumme neben die fertige JAR legen (für den Auto-Updater): build/libs/handymod-<v>.jar.sha256
 tasks.register('pruefsumme') {
     group = 'build'
-    dependsOn tasks.handyModJar
-    def jar = tasks.handyModJar.archiveFile
+    dependsOn tasks.jar
+    def jar = tasks.jar.archiveFile
     outputs.file(jar.map { it.asFile.path + '.sha256' })
     doLast {
         def f = jar.get().asFile

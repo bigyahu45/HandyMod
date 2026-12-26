@@ -1,18 +1,19 @@
 package de.ja45.handy.erweiterung.browser;
 
+import de.ja45.handy.mod.Fassung;
+import de.ja45.handy.mod.Grafik;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.Zeichner;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix3x2f;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Zeichnet einen Chromium-Tab auf den Handy-Bildschirm und gibt Maus und Tastatur an ihn weiter. */
 public final class TabFlaeche {
@@ -35,7 +36,7 @@ public final class TabFlaeche {
         if (view == null) {
             return false;
         }
-        z.g.guiRenderState.submitBlitToCurrentLayer(new BlitRenderState(RenderPipelines.GUI_TEXTURED,
+        z.g.guiRenderState.addBlitToCurrentLayer(new BlitRenderState(Grafik.TEXTUR,
                 TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)),
                 new Matrix3x2f(z.g.pose()), x, y, x + b, y + h, 0f, 1f, 0f, 1f, 0xFFFFFFFF, z.g.scissorStack.peek()));
         return true;
@@ -83,7 +84,7 @@ public final class TabFlaeche {
      *
      * @param einheit Größe eines Bildpunkts in der aktuellen Lage; {@code px … ph, r} zählen in Bildpunkten
      */
-    public static void bild(net.minecraft.client.gui.GuiGraphics g, com.mojang.blaze3d.textures.GpuTextureView view, double einheit, int px, int py,
+    public static void bild(net.minecraft.client.gui.GuiGraphicsExtractor g, com.mojang.renderpearl.api.textures.GpuTextureView view, double einheit, int px, int py,
             int pb, int ph, float u0, float v0, float u1, float v1, int r) {
         if (pb <= 0 || ph <= 0) {
             return;
@@ -102,13 +103,13 @@ public final class TabFlaeche {
         g.pose().popMatrix();
     }
 
-    private static void streifen(net.minecraft.client.gui.GuiGraphics g, TextureSetup textur, int px, int py, int pb, int ph, int von, int bis, int e,
+    private static void streifen(net.minecraft.client.gui.GuiGraphicsExtractor g, TextureSetup textur, int px, int py, int pb, int ph, int von, int bis, int e,
             float u0, float v0, float u1, float v1) {
         if (bis <= von || pb <= 2 * e) {
             return;
         }
         float eu = (u1 - u0) * e / pb;
-        g.guiRenderState.submitBlitToCurrentLayer(new BlitRenderState(RenderPipelines.GUI_TEXTURED, textur, new Matrix3x2f(g.pose()),
+        g.guiRenderState.addBlitToCurrentLayer(new BlitRenderState(Grafik.TEXTUR, textur, new Matrix3x2f(g.pose()),
                 px + e, py + von, px + pb - e, py + bis, u0 + eu, u1 - eu, v0 + (v1 - v0) * von / ph, v0 + (v1 - v0) * bis / ph, 0xFFFFFFFF,
                 g.scissorStack.peek()));
     }
@@ -146,7 +147,7 @@ public final class TabFlaeche {
     }
 
     private static MouseButtonEvent links(int px, int py) {
-        return new MouseButtonEvent(px, py, new MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0));
+        return new MouseButtonEvent(px, py, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
     }
 
     public static void druecken(Browser.Tab t, int px, int py) {
@@ -183,17 +184,17 @@ public final class TabFlaeche {
     // ------------------------------------------------------------------ Tastatur
 
     public static void taste(Browser.Tab t, int taste, int mods) {
-        KeyEvent e = new KeyEvent(taste, GLFW.glfwGetKeyScancode(taste), mods);
+        KeyEvent e = Fassung.tastendruck(taste, mods);
         t.browser.onKeyPressed(e);
-        if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
-            // Chromium schickt Formulare erst mit dem Zeichen-Ereignis ab; GLFW liefert für Enter keins
-            t.browser.onCharTyped(new CharacterEvent('\r', mods));
+        if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
+            // Chromium schickt Formulare erst mit dem Zeichen-Ereignis ab; das Spiel liefert für Enter keins
+            t.browser.onCharTyped(new CharacterEvent('\r'));
         }
         t.browser.onKeyReleased(e);
     }
 
     public static void zeichen(Browser.Tab t, String zeichen) {
-        zeichen.codePoints().forEach(c -> t.browser.onCharTyped(new CharacterEvent(c, 0)));
+        zeichen.codePoints().forEach(c -> t.browser.onCharTyped(new CharacterEvent(c)));
     }
 
     // ------------------------------------------------------------------ Hinweis zu Videos

@@ -18,9 +18,16 @@ public final class Taschenlampe {
     public static final double REICHWEITE = 20;
     private static final double KEGEL = Math.cos(Math.toRadians(26));
     private static final double KEGEL_RAND = Math.cos(Math.toRadians(34));
+    private static final double KEGEL_BREITE = Math.tan(Math.toRadians(34));
+    /** So weit leuchtet sie auch nach hinten und zur Seite. */
+    private static final double STREULICHT = 2.2;
+    /** Schrittweite entlang des Strahls. */
+    private static final double SCHRITT = 1;
+    /** Zuschlag in Blöcken: Ein Block färbt auch seine Nachbarn, und zwischen zwei Schritten darf keine Lücke bleiben. */
+    private static final double RAND = 2.5;
 
     /** Unveränderlicher Zustand für die Render-Threads. */
-    private record Kegel(double x, double y, double z, double dx, double dy, double dz) {
+    record Kegel(double x, double y, double z, double dx, double dy, double dz) {
     }
 
     private static volatile Kegel kegel;
@@ -100,7 +107,7 @@ public final class Taschenlampe {
         return licht(k, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
-    private static int licht(Kegel k, double px, double py, double pz) {
+    static int licht(Kegel k, double px, double py, double pz) {
         double vx = px - k.x;
         double vy = py - k.y;
         double vz = pz - k.z;
@@ -109,7 +116,7 @@ public final class Taschenlampe {
             return 0;
         }
         double d = Math.sqrt(d2);
-        if (d < 2.2) {
+        if (d < STREULICHT) {
             return 10; // Streulicht direkt um dich herum
         }
         double cos = (vx * k.dx + vy * k.dy + vz * k.dz) / d;
@@ -155,30 +162,33 @@ public final class Taschenlampe {
                         if (!erledigt.add(SectionPos.asLong(x, y, z)) || !betroffen(k, x, y, z)) {
                             continue;
                         }
-                        mc.levelRenderer.setSectionDirty(x, y, z);
+                        mc.levelExtractor.setSectionDirty(x, y, z);
                     }
                 }
             }
         }
     }
 
-    /** Liegt ein Teil des Abschnitts im Kegel? (Mitte und Ecken prüfen, großzügig.) */
-    private static boolean betroffen(Kegel k, int sx, int sy, int sz) {
-        double bx = sx * 16;
-        double by = sy * 16;
-        double bz = sz * 16;
-        for (int i = 0; i < 9; i++) {
-            double px = i == 8 ? bx + 8 : bx + ((i & 1) == 0 ? 0 : 16);
-            double py = i == 8 ? by + 8 : by + ((i & 2) == 0 ? 0 : 16);
-            double pz = i == 8 ? bz + 8 : bz + ((i & 4) == 0 ? 0 : 16);
-            double vx = px - k.x;
-            double vy = py - k.y;
-            double vz = pz - k.z;
-            double d = Math.sqrt(vx * vx + vy * vy + vz * vz);
-            if (d < 18 || (d < REICHWEITE + 14 && (vx * k.dx + vy * k.dy + vz * k.dz) / d > Math.cos(Math.toRadians(60)))) {
+    /**
+     * Ändert die Lampe in diesem Abschnitt etwas? Der Kegel wird dafür mit Kugeln entlang des Strahls ausgefüllt; jeder
+     * Abschnitt zu viel kostet beim Umsehen Leistung, weil er mehrmals pro Sekunde neu gebaut wird.
+     */
+    static boolean betroffen(Kegel k, int sx, int sy, int sz) {
+        if (beruehrt(k.x, k.y, k.z, STREULICHT + RAND, sx, sy, sz)) {
+            return true;
+        }
+        for (double t = SCHRITT; t < REICHWEITE + SCHRITT; t += SCHRITT) {
+            if (beruehrt(k.x + k.dx * t, k.y + k.dy * t, k.z + k.dz * t, t * KEGEL_BREITE + RAND, sx, sy, sz)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean beruehrt(double x, double y, double z, double radius, int sx, int sy, int sz) {
+        double vx = x - Math.max(sx * 16, Math.min(sx * 16 + 16, x));
+        double vy = y - Math.max(sy * 16, Math.min(sy * 16 + 16, y));
+        double vz = z - Math.max(sz * 16, Math.min(sz * 16 + 16, z));
+        return vx * vx + vy * vy + vz * vz <= radius * radius;
     }
 }

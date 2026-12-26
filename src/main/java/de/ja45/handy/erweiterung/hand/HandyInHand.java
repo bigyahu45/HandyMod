@@ -1,12 +1,13 @@
 package de.ja45.handy.erweiterung.hand;
 
+import de.ja45.handy.mod.BildTextur;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.ja45.handy.erweiterung.kamera.SelbstArm;
 import de.ja45.handy.erweiterung.kamera.SelfieWinkel;
 import de.ja45.handy.mod.HandyMod;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -15,7 +16,6 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
@@ -39,7 +39,7 @@ public final class HandyInHand extends RenderLayer<AvatarRenderState, PlayerMode
     }
 
     public static void registrieren() {
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((art, renderer, helfer, kontext) -> {
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((art, renderer, helfer, kontext) -> {
             if (renderer instanceof AvatarRenderer<?> a) {
                 helfer.register(new HandyInHand(a));
             }
@@ -55,9 +55,8 @@ public final class HandyInHand extends RenderLayer<AvatarRenderState, PlayerMode
             registriert = true;
             NativeImage punkt = new NativeImage(1, 1, false);
             punkt.setPixel(0, 0, 0xFFFFFFFF);
-            var tm = Minecraft.getInstance().getTextureManager();
-            tm.register(WEISS, new DynamicTexture(() -> "HandyMod weiss", punkt));
-            tm.register(SCHIRM, new Handy3D.BildTextur());
+            BildTextur.anmelden(WEISS, "HandyMod weiss", punkt);
+            BildTextur.leihen(SCHIRM, Handy3D::bild);
         }
         boolean links = SelfieWinkel.links();
         pose.pushPose();
@@ -67,12 +66,12 @@ public final class HandyInHand extends RenderLayer<AvatarRenderState, PlayerMode
         float b = BREIT / 2;
         float h = HOCH / 2;
         int rahmen = 0xFF000000 | mischen(HandyMod.einstellungen().farbe & 0xFFFFFF);
-        sammler.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(WEISS), (p, v) -> quader(p, v, b, h, DICK, rahmen, licht));
+        sammler.submitCustomGeometry(pose, RenderTypes.entityCutout(WEISS), (p, v) -> quader(p, v, b, h, DICK, rahmen, licht));
         if (HandHalter.bildB > 0 && Handy3D.bereit()) {
             float[] lo = Handy3D.uv(Handy3D.RAND, Handy3D.RAND);
             float[] ru = Handy3D.uv(Handy3D.RAND + HandHalter.bildB, Handy3D.RAND + HandHalter.bildH);
             float y = -0.002f;
-            sammler.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(SCHIRM), (p, v) -> {
+            sammler.submitCustomGeometry(pose, RenderTypes.entityCutout(SCHIRM), (p, v) -> {
                 // Bildschirm zeigt zum Gesicht (-y); von dort aus gesehen liegt +x links
                 punkt(p, v, b, y, -h, lo[0], lo[1], -1, HELL, 0, -1, 0);
                 punkt(p, v, b, y, h, lo[0], ru[1], -1, HELL, 0, -1, 0);

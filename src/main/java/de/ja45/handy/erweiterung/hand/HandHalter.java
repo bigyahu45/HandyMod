@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 /**
@@ -41,6 +41,9 @@ public final class HandHalter {
     /** Größe des Handys auf der Leinwand (für das kleine Handy in der F5-Ansicht). */
     static float bildB;
     static float bildH;
+    /** Das zuletzt berechnete Gitter des flachen Handys und wozu es passt. */
+    private static GeradeLage geradeLage;
+    private static Handy3D.Flaeche geradeFlaeche;
 
     /** Hält gerade eine Hand das Handy (im Spiel sichtbar)? {@code links}: welche Hand gefragt ist. */
     public static boolean haeltHandy(boolean links) {
@@ -75,10 +78,10 @@ public final class HandHalter {
     }
 
     /** Ersetzt das Zeichnen des Handys im HUD. */
-    public static void zeichnen(HandyAnzeige handy, GuiGraphics g, ModEinstellungen e, int x, int y, int b, int mausX, int mausY) {
+    public static void zeichnen(HandyAnzeige handy, GuiGraphicsExtractor g, ModEinstellungen e, int x, int y, int b, int mausX, int mausY) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
-        if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) {
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) {
             return; // im Inventar zeichnet InventarHandy das Handy flach neben das Inventar
         }
         klickLage = null;
@@ -116,7 +119,7 @@ public final class HandHalter {
         ortX = x;
         ortY = y;
         try {
-            GuiGraphics leinwand = Handy3D.leinwand();
+            GuiGraphicsExtractor leinwand = Handy3D.leinwand();
             handy.zeichnen(leinwand, e, Handy3D.RAND, Handy3D.RAND, b, -1, -1);
             Handy3D.ausfuehren();
         } catch (RuntimeException ex) {
@@ -137,7 +140,7 @@ public final class HandHalter {
         klickB = b;
         klickH = h;
         gehaeuse(g, e, pr, b, h);
-        bildschirm(g, pr, b, h, radius(e, b), 0);
+        g.guiRenderState.addGuiElement(gitter(pr, b, h, radius(e, b), 0));
     }
 
     private static float radius(ModEinstellungen e, float b) {
@@ -148,11 +151,11 @@ public final class HandHalter {
      * Das Handy gerade von vorn, Bildpunkt für Bildpunkt wie gezeichnet. Auch hier geht es über die Leinwand, denn nur so
      * lässt es sich rund ausschneiden: Die Ecken des (eckigen) Bildschirms standen sonst schwarz über das Gehäuse hinaus.
      */
-    static void gerade(HandyAnzeige handy, GuiGraphics g, ModEinstellungen e, int x, int y, int b, int mausX, int mausY) {
+    static void gerade(HandyAnzeige handy, GuiGraphicsExtractor g, ModEinstellungen e, int x, int y, int b, int mausX, int mausY) {
         ortX = x;
         ortY = y;
         try {
-            GuiGraphics leinwand = Handy3D.leinwand();
+            GuiGraphicsExtractor leinwand = Handy3D.leinwand();
             handy.zeichnen(leinwand, e, Handy3D.RAND, Handy3D.RAND, b, mausX < 0 ? -1 : mausX - x + Handy3D.RAND, mausY < 0 ? -1 : mausY - y + Handy3D.RAND);
             Handy3D.ausfuehren();
         } catch (RuntimeException ex) {
@@ -168,7 +171,20 @@ public final class HandHalter {
         float mx = x + b / 2f;
         float my = y + h / 2;
         g.nextStratum();
-        bildschirm(g, (lx, ly, lz) -> new float[] {mx + lx, my + ly, 0}, b, h, radius(e, b), b / 360f);
+        // liegt das Handy still, bleibt das Gitter von Bild zu Bild gleich
+        GeradeLage lage = new GeradeLage(x, y, b, h, radius(e, b), Handy3D.uv(1, 1));
+        if (!lage.equals(geradeLage)) {
+            geradeFlaeche = gitter((lx, ly, lz) -> new float[] {mx + lx, my + ly, 0}, b, h, radius(e, b), b / 360f);
+            geradeLage = lage;
+        }
+        g.guiRenderState.addGuiElement(geradeFlaeche);
+    }
+
+    /** Alles, wovon das Gitter des flachen Handys abhängt; {@code u} und {@code v} stehen für Fenstergröße und GUI-Skalierung. */
+    private record GeradeLage(int x, int y, int b, float h, float r, float u, float v) {
+        GeradeLage(int x, int y, int b, float h, float r, float[] uv) {
+            this(x, y, b, h, r, uv[0], uv[1]);
+        }
     }
 
     public static float ortX() {
@@ -256,7 +272,7 @@ public final class HandHalter {
         return l;
     }
 
-    private static void gehaeuse(GuiGraphics g, ModEinstellungen e, HandyLage.Projektion pr, float b, float h) {
+    private static void gehaeuse(GuiGraphicsExtractor g, ModEinstellungen e, HandyLage.Projektion pr, float b, float h) {
         float r = b * ("klassisch".equals(e.modell) ? 0.12f : 0.15f);
         float tiefe = b * 0.17f;
         int farbe = mischen(0xFF000000 | (e.farbe & 0xFFFFFF), 0xFFA8AEB6, 0.6f); // Metallrahmen
@@ -294,7 +310,7 @@ public final class HandHalter {
         for (Seite sei : seiten) {
             f.viereck(farbig(sei.a(), sei.farbe()), farbig(sei.d(), sei.farbe()), farbig(sei.c(), sei.farbe()), farbig(sei.b(), sei.farbe()));
         }
-        g.guiRenderState.submitGuiElement(f);
+        g.guiRenderState.addGuiElement(f);
     }
 
     private static float[] farbig(float[] p, int farbe) {
@@ -308,7 +324,7 @@ public final class HandHalter {
      *
      * @param rand so weit reicht das Bild über den Umriss hinaus (die helle Kante des Gehäuses)
      */
-    private static void bildschirm(GuiGraphics g, HandyLage.Projektion pr, float ib, float ih, float ir, float rand) {
+    private static Handy3D.Flaeche gitter(HandyLage.Projektion pr, float ib, float ih, float ir, float rand) {
         Handy3D.Flaeche f = new Handy3D.Flaeche(true);
         float b = ib + 2 * rand;
         float h = ih + 2 * rand;
@@ -329,7 +345,7 @@ public final class HandHalter {
                 f.viereck(punkte[j][i], punkte[j + 1][i], punkte[j + 1][i + 1], punkte[j][i + 1]);
             }
         }
-        g.guiRenderState.submitGuiElement(f);
+        return f;
     }
 
     /** Gleichmäßige Teilung von 0..laenge, an beiden Rändern im Eckbereich feiner (für die Rundung). */

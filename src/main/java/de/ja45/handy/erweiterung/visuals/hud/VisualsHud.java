@@ -10,11 +10,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.CameraType;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -26,7 +25,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
 
 /** Alle HUD-Elemente der Visuals: frei verschiebbar und skalierbar (siehe {@link HudEditor}). */
 public final class VisualsHud {
@@ -45,9 +43,9 @@ public final class VisualsHud {
 
     // ------------------------------------------------------------------ Einstieg
 
-    public static void zeichnen(GuiGraphics g, DeltaTracker dt) {
+    public static void zeichnen(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || mc.screen instanceof HudEditor) {
+        if (mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof HudEditor) {
             return;
         }
         klicksZaehlen(mc);
@@ -64,7 +62,7 @@ public final class VisualsHud {
     }
 
     /** Ein Element an seinem Platz zeichnen. Liefert {x, y, b, h} in Bildschirm-Pixeln (für den Editor). */
-    public static int[] element(GuiGraphics g, String id, boolean vorschau) {
+    public static int[] element(GuiGraphicsExtractor g, String id, boolean vorschau) {
         Minecraft mc = Minecraft.getInstance();
         int w = g.guiWidth();
         int h = g.guiHeight();
@@ -145,14 +143,14 @@ public final class VisualsHud {
 
     // ------------------------------------------------------------------ Inhalt
 
-    private static void inhalt(GuiGraphics g, String id, Minecraft mc, int b, int h, boolean vorschau) {
+    private static void inhalt(GuiGraphicsExtractor g, String id, Minecraft mc, int b, int h, boolean vorschau) {
         Font f = mc.font;
         switch (id) {
             case "watermark" -> {
                 rund(g, 0, 0, b, h, 0xB0101014);
                 g.fill(0, h - 1, b, h, Visuals.thema(0));
                 verlaufText(g, f, "Visuals", 5, 4);
-                g.drawString(f, watermarkText(mc), 5 + f.width("Visuals") + 4, 4, 0xFFD0D0D8, false);
+                g.text(f, watermarkText(mc), 5 + f.width("Visuals") + 4, 4, 0xFFD0D0D8, false);
             }
             case "modulliste" -> {
                 List<String> l = aktiveModule();
@@ -166,7 +164,7 @@ public final class VisualsHud {
                     }
                     int c = Visuals.thema(i / (float) Math.max(1, l.size()));
                     g.fill(b - 2, y, b, y + 10, c);
-                    g.drawString(f, s, b - sb + 1, y + 1, c, true);
+                    g.text(f, s, b - sb + 1, y + 1, c, true);
                     y += 10;
                     i++;
                 }
@@ -179,9 +177,9 @@ public final class VisualsHud {
                 for (MobEffectInstance e : effekte(mc.player, vorschau)) {
                     int farbe = e.getEffect().value().getColor() | 0xFF000000;
                     g.fill(3, y + 2, 7, y + 8, farbe);
-                    g.drawString(f, effektName(e), 11, y + 1, 0xFFFFFFFF, false);
+                    g.text(f, effektName(e), 11, y + 1, 0xFFFFFFFF, false);
                     String zeit = e.isInfiniteDuration() ? "∞" : zeit(e.getDuration());
-                    g.drawString(f, zeit, b - 3 - f.width(zeit), y + 1, e.endsWithin(200) ? 0xFFFF453A : 0xFFAAAAAA, false);
+                    g.text(f, zeit, b - 3 - f.width(zeit), y + 1, e.endsWithin(200) ? 0xFFFF453A : 0xFFAAAAAA, false);
                     y += 12;
                 }
             }
@@ -190,7 +188,7 @@ public final class VisualsHud {
                 int y = 2;
                 float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 for (ItemStack s : cooldowns(mc.player, vorschau)) {
-                    g.renderItem(s, 2, y);
+                    g.item(s, 2, y);
                     float p = vorschau ? 0.6f : mc.player.getCooldowns().getCooldownPercent(s, pt);
                     rund(g, 22, y + 6, b - 26, 4, 0xFF303036);
                     rund(g, 22, y + 6, Math.max(2, Math.round((b - 26) * p)), 4, Visuals.thema(p));
@@ -203,8 +201,8 @@ public final class VisualsHud {
                 int y = 3;
                 for (String s : info(mc)) {
                     int t = s.indexOf(' ');
-                    g.drawString(f, s.substring(0, t), 4, y, Visuals.thema(y / 60f), false);
-                    g.drawString(f, s.substring(t), 4 + f.width(s.substring(0, t)), y, 0xFFE0E0E6, false);
+                    g.text(f, s.substring(0, t), 4, y, Visuals.thema(y / 60f), false);
+                    g.text(f, s.substring(t), 4 + f.width(s.substring(0, t)), y, 0xFFE0E0E6, false);
                     y += 10;
                 }
             }
@@ -216,8 +214,8 @@ public final class VisualsHud {
                     g.fill(x, y, x + 17, y + 17, 0x40FFFFFF);
                     ItemStack s = mc.player.getInventory().getItem(9 + i);
                     if (!s.isEmpty()) {
-                        g.renderItem(s, x, y);
-                        g.renderItemDecorations(f, s, x, y);
+                        g.item(s, x, y);
+                        g.itemDecorations(f, s, x, y);
                     }
                 }
             }
@@ -228,20 +226,20 @@ public final class VisualsHud {
                 g.pose().translate(b / 2f, h / 2f);
                 g.pose().scale(puls * 1.6f, puls * 1.6f);
                 String zahl = String.valueOf(c);
-                g.drawString(f, zahl, -f.width(zahl) - 1, -4, Visuals.thema(0), true);
+                g.text(f, zahl, -f.width(zahl) - 1, -4, Visuals.thema(0), true);
                 g.pose().popMatrix();
-                g.drawString(f, "COMBO", b / 2 + 4, h / 2 - 3, 0xFFFFFFFF, true);
+                g.text(f, "COMBO", b / 2 + 4, h / 2 - 3, 0xFFFFFFFF, true);
             }
             default -> {
             }
         }
     }
 
-    private static void verlaufText(GuiGraphics g, Font f, String text, int x, int y) {
+    private static void verlaufText(GuiGraphicsExtractor g, Font f, String text, int x, int y) {
         int dx = 0;
         for (int i = 0; i < text.length(); i++) {
             String c = String.valueOf(text.charAt(i));
-            g.drawString(f, c, x + dx, y, Visuals.thema(i / (float) text.length()), false);
+            g.text(f, c, x + dx, y, Visuals.thema(i / (float) text.length()), false);
             dx += f.width(c);
         }
     }
@@ -283,7 +281,7 @@ public final class VisualsHud {
         return vorschau ? Minecraft.getInstance().player : null;
     }
 
-    private static void targetHud(GuiGraphics g, Minecraft mc, int b, int h, boolean vorschau) {
+    private static void targetHud(GuiGraphicsExtractor g, Minecraft mc, int b, int h, boolean vorschau) {
         LivingEntity z = ziel(vorschau);
         if (z == null) {
             return;
@@ -293,16 +291,16 @@ public final class VisualsHud {
         rund(g, 0, 0, b, h, 0xC0101014);
         // Kopf
         if (z instanceof AbstractClientPlayer p) {
-            PlayerFaceRenderer.draw(g, p.getSkin(), 4, 4, 24);
+            PlayerFaceExtractor.extractRenderState(g, p.getSkin(), 4, 4, 24);
         } else {
             g.fill(4, 4, 28, 28, Visuals.thema(0));
-            g.drawString(f, z.getName().getString().substring(0, 1), 13, 12, 0xFFFFFFFF, true);
+            g.text(f, z.getName().getString().substring(0, 1), 13, 12, 0xFFFFFFFF, true);
         }
         if (z.hurtTime > 0) {
             g.fill(4, 4, 28, 28, (z.hurtTime * 12) << 24 | 0xFF0000);
         }
         String name = z.getName().getString();
-        g.drawString(f, f.plainSubstrByWidth(name, b - 36), 32, 4, 0xFFFFFFFF, false);
+        g.text(f, f.plainSubstrByWidth(name, b - 36), 32, 4, 0xFFFFFFFF, false);
         // Leben (weich animiert)
         float hp = z.getHealth() + z.getAbsorptionAmount();
         float max = z.getMaxHealth() + z.getAbsorptionAmount();
@@ -318,9 +316,9 @@ public final class VisualsHud {
             g.fill(32 + i, 15, 33 + i, 20, Visuals.thema(i / (float) (b - 36)));
         }
         String hpText = String.format(Locale.GERMAN, "%.1f❤", hp / 2f);
-        g.drawString(f, hpText, 32, 23, 0xFFFF6B6B, false);
+        g.text(f, hpText, 32, 23, 0xFFFF6B6B, false);
         String abstand = String.format(Locale.GERMAN, "%.1fm", mc.player.distanceTo(z));
-        g.drawString(f, abstand, b - 4 - f.width(abstand), 23, 0xFFAAAAAA, false);
+        g.text(f, abstand, b - 4 - f.width(abstand), 23, 0xFFAAAAAA, false);
         int x = 32;
         if (m.schalter("ruestung")) {
             for (EquipmentSlot s : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
@@ -330,7 +328,7 @@ public final class VisualsHud {
                     g.pose().pushMatrix();
                     g.pose().translate(x, 32);
                     g.pose().scale(0.55f, 0.55f);
-                    g.renderItem(st, 0, 0);
+                    g.item(st, 0, 0);
                     g.pose().popMatrix();
                     x += 10;
                 }
@@ -339,7 +337,7 @@ public final class VisualsHud {
         if (z instanceof Player p) {
             int pops = Kampf.totems(p.getGameProfile().name());
             if (pops > 0) {
-                g.drawString(f, "Totems: " + pops, 4, 32, 0xFFFFD60A, false);
+                g.text(f, "Totems: " + pops, 4, 32, 0xFFFFD60A, false);
             }
         }
         if (m.schalter("chance") && z != mc.player) {
@@ -347,11 +345,11 @@ public final class VisualsHud {
             float seins = hp + z.getArmorValue() * 0.5f;
             int chance = Math.round(100 * meins / Math.max(1, meins + seins));
             String c = chance + "%";
-            g.drawString(f, c, b - 4 - f.width(c), 32, chance >= 50 ? 0xFF30D158 : 0xFFFF453A, false);
+            g.text(f, c, b - 4 - f.width(c), 32, chance >= 50 ? 0xFF30D158 : 0xFFFF453A, false);
         }
     }
 
-    private static void ruestung(GuiGraphics g, Minecraft mc, boolean vorschau) {
+    private static void ruestung(GuiGraphicsExtractor g, Minecraft mc, boolean vorschau) {
         Modul m = Visuals.modul("ruestung");
         boolean waagerecht = m.schalter("waagerecht");
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -369,7 +367,7 @@ public final class VisualsHud {
                 g.fill(x + 1, y + 1, x + 16, y + 16, 0x30FFFFFF);
                 continue;
             }
-            g.renderItem(s, x, y);
+            g.item(s, x, y);
             if (s.isDamageableItem() && m.auswahl("haltbarkeit") != 2) {
                 int rest = s.getMaxDamage() - s.getDamageValue();
                 float anteil = rest / (float) s.getMaxDamage();
@@ -379,16 +377,16 @@ public final class VisualsHud {
                     g.pose().pushMatrix();
                     g.pose().translate(x + 9, y + 18);
                     g.pose().scale(0.75f, 0.75f);
-                    g.drawString(f, t, -f.width(t) / 2, 0, c, true);
+                    g.text(f, t, -f.width(t) / 2, 0, c, true);
                     g.pose().popMatrix();
                 } else {
-                    g.drawString(f, t, x + 19, y + 4, c, true);
+                    g.text(f, t, x + 19, y + 4, c, true);
                 }
             }
         }
     }
 
-    private static void keystrokes(GuiGraphics g, Minecraft mc, Font f) {
+    private static void keystrokes(GuiGraphicsExtractor g, Minecraft mc, Font f) {
         Modul m = Visuals.modul("keystrokes");
         var o = mc.options;
         taste(g, f, 21, 0, 20, 20, "W", o.keyUp.isDown());
@@ -405,24 +403,24 @@ public final class VisualsHud {
         }
     }
 
-    private static void taste(GuiGraphics g, Font f, int x, int y, int b, int h, String text, boolean an) {
+    private static void taste(GuiGraphicsExtractor g, Font f, int x, int y, int b, int h, String text, boolean an) {
         rund(g, x, y, b, h, an ? Visuals.alpha(Visuals.thema(0), 0.85f) : 0x90101014);
         int tb = f.width(text);
         if (tb > b - 2) {
             g.pose().pushMatrix();
             g.pose().translate(x + b / 2f, y + h / 2f - 3);
             g.pose().scale(0.7f, 0.7f);
-            g.drawString(f, text, -tb / 2, 0, an ? 0xFF000000 : 0xFFFFFFFF, false);
+            g.text(f, text, -tb / 2, 0, an ? 0xFF000000 : 0xFFFFFFFF, false);
             g.pose().popMatrix();
         } else {
-            g.drawString(f, text, x + (b - tb) / 2, y + (h - 8) / 2, an ? 0xFF000000 : 0xFFFFFFFF, false);
+            g.text(f, text, x + (b - tb) / 2, y + (h - 8) / 2, an ? 0xFF000000 : 0xFFFFFFFF, false);
         }
     }
 
     private static void klicksZaehlen(Minecraft mc) {
         long fenster = mc.getWindow().handle();
-        boolean l = GLFW.glfwGetMouseButton(fenster, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS && mc.screen == null;
-        boolean r = GLFW.glfwGetMouseButton(fenster, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS && mc.screen == null;
+        boolean l = de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) && mc.gui.screen() == null;
+        boolean r = de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) && mc.gui.screen() == null;
         long jetzt = System.currentTimeMillis();
         if (l && !linksAlt) {
             LINKS.addLast(jetzt);
@@ -518,7 +516,7 @@ public final class VisualsHud {
 
     // ------------------------------------------------------------------ Overlays (fest)
 
-    private static void overlays(GuiGraphics g, Minecraft mc) {
+    private static void overlays(GuiGraphicsExtractor g, Minecraft mc) {
         int w = g.guiWidth();
         int h = g.guiHeight();
         // Low-HP-Warnung
@@ -558,10 +556,10 @@ public final class VisualsHud {
     }
 
     /** Eigenes Fadenkreuz. Liefert false, wenn das normale gezeichnet werden soll. */
-    public static boolean fadenkreuz(GuiGraphics g) {
+    public static boolean fadenkreuz(GuiGraphicsExtractor g) {
         Modul m = Visuals.modul("fadenkreuz");
         Minecraft mc = Minecraft.getInstance();
-        if (!m.an() || mc.options.hideGui) {
+        if (!m.an() || mc.gui.hud.isHidden()) {
             return false;
         }
         if (mc.options.getCameraType() != CameraType.FIRST_PERSON || mc.getDebugOverlay().showDebugScreen()) {
@@ -613,7 +611,7 @@ public final class VisualsHud {
     }
 
     /** Moderne Hotbar. Liefert false, wenn die normale gezeichnet werden soll. */
-    public static boolean hotbar(GuiGraphics g) {
+    public static boolean hotbar(GuiGraphicsExtractor g) {
         Modul m = Visuals.modul("hotbar");
         Minecraft mc = Minecraft.getInstance();
         if (!m.an() || mc.player == null || mc.player.isSpectator()) {
@@ -634,14 +632,14 @@ public final class VisualsHud {
             ItemStack s = mc.player.getInventory().getItem(i);
             int x = x0 + 3 + i * 20;
             if (!s.isEmpty()) {
-                g.renderItem(mc.player, s, x, y0 + 3, i + 1);
-                g.renderItemDecorations(f, s, x, y0 + 3);
+                g.item(mc.player, s, x, y0 + 3, i + 1);
+                g.itemDecorations(f, s, x, y0 + 3);
             }
             if (m.schalter("zahlen")) {
                 g.pose().pushMatrix();
                 g.pose().translate(x - 1, y0 + 1);
                 g.pose().scale(0.5f, 0.5f);
-                g.drawString(f, String.valueOf(i + 1), 0, 0, 0xB0FFFFFF, false);
+                g.text(f, String.valueOf(i + 1), 0, 0, 0xB0FFFFFF, false);
                 g.pose().popMatrix();
             }
         }
@@ -649,14 +647,14 @@ public final class VisualsHud {
         if (!neben.isEmpty()) {
             int x = x0 - 26;
             rund(g, x, y0, 22, 22, klar ? 0x40000000 : 0xC0101014);
-            g.renderItem(mc.player, neben, x + 3, y0 + 3, 10);
-            g.renderItemDecorations(f, neben, x + 3, y0 + 3);
+            g.item(mc.player, neben, x + 3, y0 + 3, 10);
+            g.itemDecorations(f, neben, x + 3, y0 + 3);
         }
         return true;
     }
 
     /** Abgerundetes Rechteck (Ecken 2 px). */
-    public static void rund(GuiGraphics g, int x, int y, int b, int h, int farbe) {
+    public static void rund(GuiGraphicsExtractor g, int x, int y, int b, int h, int farbe) {
         if (b <= 0 || h <= 0) {
             return;
         }

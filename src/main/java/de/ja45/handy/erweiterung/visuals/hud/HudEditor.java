@@ -1,22 +1,22 @@
 package de.ja45.handy.erweiterung.visuals.hud;
 
+import de.ja45.handy.mod.ui.Bildschirm;
 import de.ja45.handy.erweiterung.visuals.Modul;
 import de.ja45.handy.erweiterung.visuals.Visuals;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * HUD bearbeiten: Elemente mit der Maus ziehen, mit dem Mausrad vergrößern/verkleinern,
  * Rechtsklick schaltet ein/aus. Ränder und Bildschirmmitte rasten ein.
  */
-public final class HudEditor extends Screen {
+public final class HudEditor extends Bildschirm {
     private static final int RASTER = 4;
     private final Map<String, int[]> flaechen = new LinkedHashMap<>();
     private String zieht;
@@ -40,7 +40,7 @@ public final class HudEditor extends Screen {
             } catch (RuntimeException ignored) {
                 // Handy nicht da
             }
-            mc.setScreen(new HudEditor());
+            mc.gui.setScreen(new HudEditor());
         });
     }
 
@@ -55,12 +55,12 @@ public final class HudEditor extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+    protected void hintergrund(GuiGraphicsExtractor g) {
         // kein Weichzeichner: man soll das Spiel-HUD sehen
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
+    protected void inhalt(GuiGraphicsExtractor g, int mx, int my) {
         int w = g.guiWidth();
         int h = g.guiHeight();
         g.fill(0, 0, w, h, 0x60000000);
@@ -90,13 +90,13 @@ public final class HudEditor extends Screen {
                 Modul m = Visuals.modul(id);
                 String t = m.name + (an ? "" : " (aus)") + "  " + Math.round(Visuals.hud(id).skala * 100) + "%";
                 int ty = r[1] > 12 ? r[1] - 11 : r[1] + r[3] + 3;
-                g.drawString(font, t, r[0], ty, an ? 0xFFFFFFFF : 0xFFFF8080, true);
+                g.text(font, t, r[0], ty, an ? 0xFFFFFFFF : 0xFFFF8080, true);
             }
         }
         // Hinweise + Knöpfe
         String hilfe = "Ziehen = verschieben · Mausrad = Größe · Rechtsklick = an/aus";
         VisualsHud.rund(g, w / 2 - font.width(hilfe) / 2 - 6, h - 44, font.width(hilfe) + 12, 14, 0xC0101014);
-        g.drawString(font, hilfe, w / 2 - font.width(hilfe) / 2, h - 41, 0xFFE0E0E6, false);
+        g.text(font, hilfe, w / 2 - font.width(hilfe) / 2, h - 41, 0xFFE0E0E6, false);
         knopf(g, w / 2 - 92, h - 26, 88, "Fertig", 0xFF0A84FF, mx, my);
         knopf(g, w / 2 + 4, h - 26, 88, fragtReset ? "Wirklich?" : "Zurücksetzen", fragtReset ? 0xFFFF453A : 0xFF3A3A3C, mx, my);
     }
@@ -105,13 +105,13 @@ public final class HudEditor extends Screen {
         return zieht != null;
     }
 
-    private void knopf(GuiGraphics g, int x, int y, int b, String text, int farbe, int mx, int my) {
+    private void knopf(GuiGraphicsExtractor g, int x, int y, int b, String text, int farbe, int mx, int my) {
         boolean ueber = mx >= x && mx < x + b && my >= y && my < y + 18;
         VisualsHud.rund(g, x, y, b, 18, ueber ? Visuals.mischen(farbe, 0xFFFFFFFF, 0.15f) : farbe);
-        g.drawString(font, text, x + (b - font.width(text)) / 2, y + 5, 0xFFFFFFFF, false);
+        g.text(font, text, x + (b - font.width(text)) / 2, y + 5, 0xFFFFFFFF, false);
     }
 
-    private static void rahmen(GuiGraphics g, int x, int y, int b, int h, int c) {
+    private static void rahmen(GuiGraphicsExtractor g, int x, int y, int b, int h, int c) {
         g.fill(x, y, x + b, y + 1, c);
         g.fill(x, y + h - 1, x + b, y + h, c);
         g.fill(x, y, x + 1, y + h, c);
@@ -176,7 +176,7 @@ public final class HudEditor extends Screen {
         if (id == null) {
             return false;
         }
-        if (ev.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (ev.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             Visuals.setzenAn(id, !Visuals.an(id));
             return true;
         }
@@ -267,7 +267,7 @@ public final class HudEditor extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent ev) {
-        if (ev.key() == GLFW.GLFW_KEY_R) {
+        if (ev.key() == InputConstants.KEY_R) {
             Visuals.hudZuruecksetzen();
             return true;
         }

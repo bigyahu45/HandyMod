@@ -22,7 +22,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Addon-Apps mit echter Maus und Tastatur: jede Art von Zeile, Suche, Sperre und ein kaputtes Addon. */
 @SuppressWarnings("UnstableApiUsage")
@@ -60,8 +60,8 @@ final class AddonClientTest {
             }
             a.home();
             HandyIntegration.oeffnen(s.get());
-            if (!(mc.screen instanceof BedienScreen)) {
-                mc.setScreen(new BedienScreen(a));
+            if (!(mc.gui.screen() instanceof BedienScreen)) {
+                mc.gui.setScreen(new BedienScreen(a));
             }
         });
         ctx.waitTicks(12);
@@ -97,7 +97,7 @@ final class AddonClientTest {
             return;
         }
         maus(l.get(nr), 0.5);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 
@@ -108,7 +108,7 @@ final class AddonClientTest {
 
     private void feldLeeren() {
         for (int i = 0; i < 12; i++) {
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE);
+            ctx.getInput().pressKey(InputConstants.KEY_BACKSPACE);
         }
         ctx.waitTick();
     }
@@ -142,7 +142,7 @@ final class AddonClientTest {
         sucheUndSperre(app);
         appStore();
 
-        ctx.runOnClient(mc -> mc.setScreen(null));
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
         ctx.waitTicks(40);
         pruefen("Änderungen werden gespeichert", app.gespeichert > 0);
         info.accept("Gespeichert: " + app.gespeichert + "-mal");
@@ -171,7 +171,7 @@ final class AddonClientTest {
         pruefen("Die Zeile bleibt stehen, solange die Seite offen ist", TestAddon.modul("viel2").an);
         klick(8);
         pruefen("Name öffnet das Modul", seite().equals("AddonModulSeite"));
-        taste(GLFW.GLFW_KEY_ESCAPE);
+        taste(InputConstants.KEY_ESCAPE);
         app.module.forEach(m -> m.an = m.id().startsWith("viel"));
         zeige(() -> new AddonStartSeite(app));
         ctx.takeScreenshot("addon_03b_viele_an");
@@ -199,30 +199,30 @@ final class AddonClientTest {
         pruefen("Favorit ausschalten", !TestAddon.modul("eins").favorit);
         klick(2);
         ctx.takeScreenshot("addon_06_taste_wartet");
-        taste(GLFW.GLFW_KEY_K);
-        pruefen("Taste belegen", TestAddon.modul("eins").taste.code() == GLFW.GLFW_KEY_K && !TestAddon.modul("eins").taste.maus());
+        taste(InputConstants.KEY_K);
+        pruefen("Taste belegen", TestAddon.modul("eins").taste.code() == InputConstants.KEY_K && !TestAddon.modul("eins").taste.maus());
         klick(2);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_5);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_5);
         ctx.waitTicks(3);
-        pruefen("Maus-Seitentaste belegen", TestAddon.modul("eins").taste.maus() && TestAddon.modul("eins").taste.code() == GLFW.GLFW_MOUSE_BUTTON_5);
+        pruefen("Maus-Seitentaste belegen", TestAddon.modul("eins").taste.maus() && TestAddon.modul("eins").taste.code() == InputConstants.MOUSE_BUTTON_5);
         klick(2);
-        taste(GLFW.GLFW_KEY_ESCAPE);
+        taste(InputConstants.KEY_ESCAPE);
         pruefen("Esc bricht ab", TestAddon.modul("eins").taste.maus() && seite().equals("AddonModulSeite"));
         klick(2);
-        taste(GLFW.GLFW_KEY_DELETE);
+        taste(InputConstants.KEY_DELETE);
         pruefen("Entf löscht die Taste", TestAddon.modul("eins").taste.keine());
         klick(4);
         pruefen("Schalter", TestAddon.schalter);
 
         maus(flaechen().get(5), 0.95);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
         pruefen("Regler nach rechts (" + TestAddon.zahl + ")", TestAddon.zahl >= 9);
         maus(flaechen().get(7), 0.9);
-        ctx.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
         double beimZiehen = TestAddon.komma;
-        ctx.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
         pruefen("Regler übernimmt erst beim Loslassen (" + beimZiehen + " → " + TestAddon.komma + ")", beimZiehen == 0.5 && TestAddon.komma > 0.8);
 
@@ -231,7 +231,7 @@ final class AddonClientTest {
         ctx.getInput().typeChars("250");
         ctx.waitTicks(3);
         ctx.takeScreenshot("addon_07_zahl_eintippen");
-        taste(GLFW.GLFW_KEY_ENTER);
+        taste(InputConstants.KEY_RETURN);
         pruefen("Zahl eintippen, auch über den Regler hinaus", TestAddon.zahl == 250);
         klick(10);
         pruefen("Auswahl blättern", TestAddon.kurz.equals("Zwei"));
@@ -257,28 +257,29 @@ final class AddonClientTest {
         ctx.waitTicks(2);
         ctx.getInput().releaseShift();
         ctx.waitTicks(3);
-        pruefen("Zusatztaste allein belegen (" + TestAddon.taste.code() + ")", TestAddon.taste.code() == GLFW.GLFW_KEY_LEFT_SHIFT);
+        pruefen("Zusatztaste allein belegen (" + TestAddon.taste.code() + ")", TestAddon.taste.code() == InputConstants.KEY_LSHIFT);
         klick(3);
-        ctx.runOnClient(mc -> HandyMod.anzeige().taste(GLFW.GLFW_KEY_M, GLFW.GLFW_MOD_CONTROL, false)); // die Testeingabe kennt keine Zusatztasten
-        pruefen("Kombination belegen (" + TestAddon.taste + ")", TestAddon.taste.code() == GLFW.GLFW_KEY_M
-                && TestAddon.taste.zusatz() == GLFW.GLFW_MOD_CONTROL);
+        ctx.runOnClient(mc -> HandyMod.anzeige().taste(InputConstants.KEY_M, InputConstants.MOD_CONTROL, false)); // die Testeingabe kennt keine Zusatztasten
+        pruefen("Kombination belegen (" + TestAddon.taste + ")", TestAddon.taste.code() == InputConstants.KEY_M
+                && TestAddon.taste.zusatz() == 2); // eigene Zählung der Addon-API, siehe AddonTaste
 
-        ctx.getInput().holdAlt(); // wie beim Bedienen mit gedrückter Alt-Taste
+        // wie beim Bedienen mit gedrückter Alt-Taste; die rechte, denn die linke ist die Bedien-Taste und würde das Handy hier loslassen
+        ctx.getInput().holdKey(InputConstants.KEY_RALT);
         klick(3);
-        ctx.runOnClient(mc -> HandyMod.anzeige().taste(GLFW.GLFW_KEY_J, GLFW.GLFW_MOD_ALT, false));
-        ctx.getInput().releaseAlt();
-        pruefen("Die Bedien-Taste gehört nicht zur Kombination (" + TestAddon.taste + ")", TestAddon.taste.code() == GLFW.GLFW_KEY_J
+        ctx.runOnClient(mc -> HandyMod.anzeige().taste(InputConstants.KEY_J, InputConstants.MOD_ALT, false));
+        ctx.getInput().releaseKey(InputConstants.KEY_RALT);
+        pruefen("Die Bedien-Taste gehört nicht zur Kombination (" + TestAddon.taste + ")", TestAddon.taste.code() == InputConstants.KEY_J
                 && TestAddon.taste.zusatz() == 0);
 
         klick(4);
         feldLeeren();
         ctx.getInput().typeChars("xyz");
-        taste(GLFW.GLFW_KEY_ENTER);
+        taste(InputConstants.KEY_RETURN);
         ctx.takeScreenshot("addon_11_text_falsch");
         pruefen("Falscher Text wird abgelehnt", TestAddon.text.equals("Hallo"));
         feldLeeren();
         ctx.getInput().typeChars("Moin");
-        taste(GLFW.GLFW_KEY_ENTER);
+        taste(InputConstants.KEY_RETURN);
         pruefen("Text eingeben", TestAddon.text.equals("Moin"));
 
         klick(2);
@@ -335,7 +336,7 @@ final class AddonClientTest {
         ctx.getInput().typeChars("modul 1");
         ctx.waitTicks(4);
         ctx.takeScreenshot("addon_18_suche");
-        taste(GLFW.GLFW_KEY_ENTER);
+        taste(InputConstants.KEY_RETURN);
         pruefen("Eingabetaste öffnet den ersten Treffer", seite().equals("AddonModulSeite"));
 
         SuchSeite[] s = new SuchSeite[1];

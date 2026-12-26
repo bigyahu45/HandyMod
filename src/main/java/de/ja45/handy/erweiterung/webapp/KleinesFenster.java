@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.webapp;
 
+import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.erweiterung.HandyErweiterung;
 import de.ja45.handy.erweiterung.browser.Browser;
 import de.ja45.handy.erweiterung.browser.TabFlaeche;
@@ -17,12 +18,11 @@ import de.ja45.handy.mod.ui.Zeichner;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
 /**
@@ -61,9 +61,9 @@ public final class KleinesFenster {
 
     static void registrieren() {
         // Erst nach dem Start: dann liegt die Ebene unter dem Handy und unter dem Chat
-        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
-                HandyErweiterung.id("kleines_fenster"), (g, t) -> {
-                    if (!(mc.screen instanceof AbstractContainerScreen<?>)) { // im Inventar zeichnet InventarHandy es darüber
+        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Fassung.hudVor(VanillaHudElements.CHAT,
+                HandyErweiterung.id("kleines_fenster"), g -> {
+                    if (!(mc.gui.screen() instanceof AbstractContainerScreen<?>)) { // im Inventar zeichnet InventarHandy es darüber
                         zeichnen(g);
                     }
                 }));
@@ -126,7 +126,7 @@ public final class KleinesFenster {
 
     // ------------------------------------------------------------------ Zeichnen
 
-    public static void zeichnen(GuiGraphics g) {
+    public static void zeichnen(GuiGraphicsExtractor g) {
         if (app == null) {
             return;
         }
@@ -206,7 +206,7 @@ public final class KleinesFenster {
         return Math.max(0, Math.min(1, v / ganz));
     }
 
-    private static void lageBerechnen(GuiGraphics g, WebAppTab.Video v) {
+    private static void lageBerechnen(GuiGraphicsExtractor g, WebAppTab.Video v) {
         WebAppDaten d = WebAppDaten.get();
         float gw = g.guiWidth();
         float gh = g.guiHeight();
@@ -293,7 +293,7 @@ public final class KleinesFenster {
     /** In den ersten Malen steht darunter, wie man an die Maus kommt. */
     private static void hinweis(Zeichner z) {
         float s = (System.currentTimeMillis() - seit) / 1000f;
-        if (!hinweis || s > 7 || Minecraft.getInstance().screen != null) {
+        if (!hinweis || s > 7 || Minecraft.getInstance().gui.screen() != null) {
             return;
         }
         String taste = HandyMod.tasteKlicken().getTranslatedKeyMessage().getString();
@@ -333,7 +333,7 @@ public final class KleinesFenster {
         return true;
     }
 
-    private static void ziehen(GuiGraphics g, double[] m) {
+    private static void ziehen(GuiGraphicsExtractor g, double[] m) {
         if (!zieht) {
             return;
         }

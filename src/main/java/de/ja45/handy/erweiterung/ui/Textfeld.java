@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Mehrzeiliges Textfeld mit Zeilenumbruch, Cursor, Pfeiltasten und Einfügen (Strg+V). */
 public final class Textfeld {
@@ -21,6 +21,9 @@ public final class Textfeld {
     private int gezeichneteLaenge = -1;
     private int breite = 100;
     private List<int[]> zeilen = new ArrayList<>();
+    /** Text und Breite, zu denen {@link #zeilen} gehört. */
+    private String umbruchText;
+    private int umbruchBreite;
 
     public Textfeld(int max, String hinweis) {
         this.max = max;
@@ -96,7 +99,11 @@ public final class Textfeld {
         z.rund(x, y, b, h, 6f, Farben.FLAECHE);
         breite = b - 12;
         String t = text.toString();
-        zeilen = umbrechen(z.font, t, breite);
+        if (breite != umbruchBreite || !t.equals(umbruchText)) {
+            zeilen = umbrechen(z.font, t, breite);
+            umbruchBreite = breite;
+            umbruchText = t;
+        }
         int zh = 10;
         int sichtbar = Math.max(1, (h - 8) / zh);
         int cz = cursorZeile();
@@ -176,41 +183,41 @@ public final class Textfeld {
         if (!fokus) {
             return false;
         }
-        boolean strg = (mods & GLFW.GLFW_MOD_CONTROL) != 0 || (mods & GLFW.GLFW_MOD_SUPER) != 0;
+        boolean strg = (mods & InputConstants.MOD_CONTROL) != 0 || (mods & InputConstants.MOD_SUPER) != 0;
         switch (taste) {
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> einfuegen("\n");
-            case GLFW.GLFW_KEY_BACKSPACE -> {
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> einfuegen("\n");
+            case InputConstants.KEY_BACKSPACE -> {
                 if (cursor > 0) {
                     text.deleteCharAt(cursor - 1);
                     cursor--;
                 }
             }
-            case GLFW.GLFW_KEY_DELETE -> {
+            case InputConstants.KEY_DELETE -> {
                 if (cursor < text.length()) {
                     text.deleteCharAt(cursor);
                 }
             }
-            case GLFW.GLFW_KEY_LEFT -> cursor = Math.max(0, cursor - 1);
-            case GLFW.GLFW_KEY_RIGHT -> cursor = Math.min(text.length(), cursor + 1);
-            case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN -> zeileWechseln(taste == GLFW.GLFW_KEY_UP ? -1 : 1);
-            case GLFW.GLFW_KEY_HOME -> {
+            case InputConstants.KEY_LEFT -> cursor = Math.max(0, cursor - 1);
+            case InputConstants.KEY_RIGHT -> cursor = Math.min(text.length(), cursor + 1);
+            case InputConstants.KEY_UP, InputConstants.KEY_DOWN -> zeileWechseln(taste == InputConstants.KEY_UP ? -1 : 1);
+            case InputConstants.KEY_HOME -> {
                 if (!zeilen.isEmpty()) {
                     cursor = zeilen.get(cursorZeile())[0];
                 }
             }
-            case GLFW.GLFW_KEY_END -> {
+            case InputConstants.KEY_END -> {
                 if (!zeilen.isEmpty()) {
                     int[] s = zeilen.get(cursorZeile());
                     cursor = s[1] > s[0] && s[1] <= text.length() && s[1] > 0 && text.charAt(s[1] - 1) == ' ' ? s[1] - 1 : s[1];
                 }
             }
-            case GLFW.GLFW_KEY_V -> {
+            case InputConstants.KEY_V -> {
                 if (!strg) {
                     return false;
                 }
                 einfuegen(Minecraft.getInstance().keyboardHandler.getClipboard());
             }
-            case GLFW.GLFW_KEY_ESCAPE -> {
+            case InputConstants.KEY_ESCAPE -> {
                 return false;
             }
             default -> {

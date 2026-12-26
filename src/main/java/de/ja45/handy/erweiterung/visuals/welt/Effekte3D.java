@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.visuals.welt;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.ja45.handy.erweiterung.visuals.Dummy;
@@ -13,18 +15,15 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.BlockOutlineRenderState;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +36,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 
 /**
@@ -116,53 +115,65 @@ public final class Effekte3D {
 
     // ------------------------------------------------------------------ Zeichnen
 
-    public static void zeichnen(WorldRenderContext ctx) {
+    /**
+     * Sammelt die Effekte für dieses Bild ein. Das Spiel zeichnet sie später zusammen mit den Figuren, deshalb wird hier nur
+     * festgehalten, was wohin gehört.
+     */
+    public static void zeichnen(PoseStack ps, SubmitNodeCollector sammler) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             return;
         }
+        Camera kamera = mc.gameRenderer.mainCamera();
+        Vec3 cam = kamera.position();
+        float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        sammler.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, v) -> sicher(() -> {
+            Matrix4fc m = pose.pose();
+            kreise(v, m, cam);
+            spuren(v, m, cam, pt, mc);
+            ziel(v, m, cam, pt, kamera);
+            freundZiele(v, m, cam, pt, mc);
+        }));
+        sammler.submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, v) -> sicher(() -> hueteZeichnen(v, pose.pose(), cam, pt, mc)));
+        sicher(() -> {
+            hitboxen(sammler, ps, cam, pt, mc);
+            flugbahn(sammler, ps, cam, mc);
+            zahlen(ps, sammler, cam, kamera, mc.font);
+        });
+    }
+
+    /** Ein Fehler in einem Effekt darf nie das Spiel stören. */
+    private static void sicher(Runnable effekt) {
         try {
-            PoseStack ps = ctx.matrices();
-            MultiBufferSource quellen = ctx.consumers();
-            Camera kamera = mc.gameRenderer.getMainCamera();
-            Vec3 cam = kamera.position();
-            float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-            ps.pushPose();
-            Matrix4f m = ps.last().pose();
-            VertexConsumer glanz = quellen.getBuffer(RenderTypes.lightning());
-            kreise(glanz, m, cam);
-            spuren(glanz, m, cam, pt, mc);
-            ziel(glanz, m, cam, pt, kamera);
-            freundZiele(glanz, m, cam, pt, mc);
-            beenden(quellen, RenderTypes.lightning());
-            VertexConsumer flaeche = quellen.getBuffer(RenderTypes.debugQuads());
-            hueteZeichnen(flaeche, m, cam, pt, mc);
-            beenden(quellen, RenderTypes.debugQuads());
-            VertexConsumer linien = quellen.getBuffer(RenderTypes.lines());
-            hitboxen(linien, ps, cam, pt, mc);
-            flugbahn(linien, ps, cam, mc);
-            beenden(quellen, RenderTypes.lines());
-            zahlen(ps, quellen, cam, kamera, mc.font);
-            ps.popPose();
+            effekt.run();
         } catch (RuntimeException fehler) {
-            // Ein Fehler in einem Effekt darf nie das Spiel stören.
             KREISE.clear();
             ZAHLEN.clear();
         }
     }
 
-    private static void beenden(MultiBufferSource q, RenderType typ) {
-        if (q instanceof MultiBufferSource.BufferSource bs) {
-            bs.endBatch(typ);
+    /** Linien: deckende Farben normal, durchsichtige so wie der Blockrahmen des Spiels. */
+    private static RenderType linienArt(int farbe) {
+        if (farbe >>> 24 == 255) {
+            return RenderTypes.lines();
         }
+        return Minecraft.getInstance().gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
     }
 
-    private static void punkt(VertexConsumer v, Matrix4f m, double x, double y, double z, int farbe) {
+    /** Umriss einer Form, verschoben um (x, y, z) relativ zur Kamera. */
+    private static void umriss(SubmitNodeCollector sammler, PoseStack ps, VoxelShape form, double x, double y, double z, int farbe, float breite) {
+        ps.pushPose();
+        ps.translate(x, y, z);
+        sammler.submitShapeOutline(ps, form, linienArt(farbe), farbe, breite, false);
+        ps.popPose();
+    }
+
+    private static void punkt(VertexConsumer v, Matrix4fc m, double x, double y, double z, int farbe) {
         v.addVertex(m, (float) x, (float) y, (float) z).setColor(farbe);
     }
 
     /** Viereck in beide Richtungen (die Glanz-Pipeline blendet Rückseiten aus). */
-    private static void viereck(VertexConsumer v, Matrix4f m, double[] a, double[] b, double[] c, double[] d, int fa, int fb, int fc,
+    private static void viereck(VertexConsumer v, Matrix4fc m, double[] a, double[] b, double[] c, double[] d, int fa, int fb, int fc,
             int fd) {
         punkt(v, m, a[0], a[1], a[2], fa);
         punkt(v, m, b[0], b[1], b[2], fb);
@@ -175,7 +186,7 @@ public final class Effekte3D {
     }
 
     /** Waagerechter Ring (innen..außen) um (x,y,z) relativ zur Kamera. */
-    private static void ring(VertexConsumer v, Matrix4f m, double x, double y, double z, double innen, double aussen, int fi, int fa,
+    private static void ring(VertexConsumer v, Matrix4fc m, double x, double y, double z, double innen, double aussen, int fi, int fa,
             int segmente) {
         for (int i = 0; i < segmente; i++) {
             double w1 = i * Math.PI * 2 / segmente;
@@ -189,7 +200,7 @@ public final class Effekte3D {
         }
     }
 
-    private static void kreise(VertexConsumer v, Matrix4f m, Vec3 cam) {
+    private static void kreise(VertexConsumer v, Matrix4fc m, Vec3 cam) {
         Modul jc = Visuals.modul("jumpcircles");
         if (!jc.an()) {
             KREISE.clear();
@@ -233,7 +244,7 @@ public final class Effekte3D {
         }
     }
 
-    private static void spuren(VertexConsumer v, Matrix4f m, Vec3 cam, float pt, Minecraft mc) {
+    private static void spuren(VertexConsumer v, Matrix4fc m, Vec3 cam, float pt, Minecraft mc) {
         Modul t = Visuals.modul("trails");
         if (!t.an() || t.auswahl("stil") == 2) {
             return;
@@ -273,7 +284,7 @@ public final class Effekte3D {
         }
     }
 
-    private static void ziel(VertexConsumer v, Matrix4f m, Vec3 cam, float pt, Camera kamera) {
+    private static void ziel(VertexConsumer v, Matrix4fc m, Vec3 cam, float pt, Camera kamera) {
         Modul tr = Visuals.modul("targetrender");
         Entity z = Kampf.ziel();
         if (!tr.an() || z == null || (z instanceof LivingEntity le && le.isDeadOrDying() && !Dummy.ist(z))) {
@@ -327,7 +338,7 @@ public final class Effekte3D {
         }
     }
 
-    private static void kristall(VertexConsumer v, Matrix4f m, double x, double y, double z, double g, int farbe, double dreh) {
+    private static void kristall(VertexConsumer v, Matrix4fc m, double x, double y, double z, double g, int farbe, double dreh) {
         double[][] ring = new double[4][];
         for (int i = 0; i < 4; i++) {
             double w = dreh + i * Math.PI / 2;
@@ -344,7 +355,7 @@ public final class Effekte3D {
         }
     }
 
-    private static void billboard(VertexConsumer v, Matrix4f m, double x, double y, double z, double g, Vector3fc l, Vector3fc o, int farbe) {
+    private static void billboard(VertexConsumer v, Matrix4fc m, double x, double y, double z, double g, Vector3fc l, Vector3fc o, int farbe) {
         double lx = l.x() * g;
         double ly = l.y() * g;
         double lz = l.z() * g;
@@ -356,7 +367,7 @@ public final class Effekte3D {
                 farbe, farbe);
     }
 
-    private static void freundZiele(VertexConsumer v, Matrix4f m, Vec3 cam, float pt, Minecraft mc) {
+    private static void freundZiele(VertexConsumer v, Matrix4fc m, Vec3 cam, float pt, Minecraft mc) {
         Modul fz = Visuals.modul("freundziel");
         if (!fz.an()) {
             return;
@@ -377,7 +388,7 @@ public final class Effekte3D {
         }
     }
 
-    private static void hueteZeichnen(VertexConsumer v, Matrix4f m, Vec3 cam, float pt, Minecraft mc) {
+    private static void hueteZeichnen(VertexConsumer v, Matrix4fc m, Vec3 cam, float pt, Minecraft mc) {
         Modul h = Visuals.modul("chinahat");
         if (!h.an()) {
             return;
@@ -416,7 +427,7 @@ public final class Effekte3D {
         }
     }
 
-    private static void hitboxen(VertexConsumer v, PoseStack ps, Vec3 cam, float pt, Minecraft mc) {
+    private static void hitboxen(SubmitNodeCollector sammler, PoseStack ps, Vec3 cam, float pt, Minecraft mc) {
         Modul h = Visuals.modul("hitboxen");
         if (!h.an()) {
             return;
@@ -434,20 +445,19 @@ public final class Effekte3D {
                 continue;
             }
             Vec3 p = e.getPosition(pt);
-            AABB box = e.getBoundingBox().move(p.subtract(e.position())).move(-cam.x, -cam.y, -cam.z);
+            AABB box = e.getBoundingBox().move(p.subtract(e.position())).move(-p.x, -p.y, -p.z);
             int c = Kampf.ziel() == e ? Visuals.thema(0) : Visuals.istFreundEntity(e) ? 0xFF30D158 : farbe;
-            ShapeRenderer.renderShape(ps, v, Shapes.create(box), 0, 0, 0, c, 2f);
+            umriss(sammler, ps, Shapes.create(box), p.x - cam.x, p.y - cam.y, p.z - cam.z, c, 2f);
             if (h.schalter("blick")) {
                 Vec3 auge = e.getEyePosition(pt).subtract(cam);
                 Vec3 ende = auge.add(e.getViewVector(pt).scale(2));
-                linie(v, ps, auge, ende, 0xFF0A84FF, 2f);
+                sammler.submitCustomGeometry(ps, RenderTypes.lines(), (pose, v) -> linie(v, pose, auge, ende, 0xFF0A84FF, 2f));
             }
         }
     }
 
-    private static void linie(VertexConsumer v, PoseStack ps, Vec3 a, Vec3 b, int farbe, float breite) {
+    private static void linie(VertexConsumer v, PoseStack.Pose pose, Vec3 a, Vec3 b, int farbe, float breite) {
         Vec3 n = b.subtract(a).normalize();
-        PoseStack.Pose pose = ps.last();
         v.addVertex(pose, (float) a.x, (float) a.y, (float) a.z).setColor(farbe).setNormal(pose, (float) n.x, (float) n.y, (float) n.z)
                 .setLineWidth(breite);
         v.addVertex(pose, (float) b.x, (float) b.y, (float) b.z).setColor(farbe).setNormal(pose, (float) n.x, (float) n.y, (float) n.z)
@@ -455,7 +465,7 @@ public final class Effekte3D {
     }
 
     /** Flugbahn-Vorschau beim Halten einer Enderperle (nur wenn ausdrücklich eingeschaltet). */
-    private static void flugbahn(VertexConsumer v, PoseStack ps, Vec3 cam, Minecraft mc) {
+    private static void flugbahn(SubmitNodeCollector sammler, PoseStack ps, Vec3 cam, Minecraft mc) {
         Modul pm = Visuals.modul("perlen");
         LocalPlayer ich = mc.player;
         if (!pm.an() || !pm.schalter("flugbahn")
@@ -464,17 +474,21 @@ public final class Effekte3D {
         }
         List<Vec3> bahn = Flugbahn.berechnen(ich, mc.level);
         int farbe = pm.farbe("farbe");
-        for (int i = 0; i < bahn.size() - 1; i++) {
-            linie(v, ps, bahn.get(i).subtract(cam), bahn.get(i + 1).subtract(cam), Visuals.alpha(farbe, 0.5f + 0.5f * i / bahn.size()), 2.5f);
+        if (bahn.size() > 1) {
+            sammler.submitCustomGeometry(ps, linienArt(0), (pose, v) -> {
+                for (int i = 0; i < bahn.size() - 1; i++) {
+                    linie(v, pose, bahn.get(i).subtract(cam), bahn.get(i + 1).subtract(cam), Visuals.alpha(farbe, 0.5f + 0.5f * i / bahn.size()),
+                            2.5f);
+                }
+            });
         }
         if (!bahn.isEmpty()) {
             Vec3 e = bahn.get(bahn.size() - 1).subtract(cam);
-            ShapeRenderer.renderShape(ps, v, Shapes.create(new AABB(e.x - 0.25, e.y, e.z - 0.25, e.x + 0.25, e.y + 0.05, e.z + 0.25)), 0, 0,
-                    0, farbe, 2.5f);
+            umriss(sammler, ps, Shapes.create(new AABB(-0.25, 0, -0.25, 0.25, 0.05, 0.25)), e.x, e.y, e.z, farbe, 2.5f);
         }
     }
 
-    private static void zahlen(PoseStack ps, MultiBufferSource q, Vec3 cam, Camera kamera, Font font) {
+    private static void zahlen(PoseStack ps, SubmitNodeCollector sammler, Vec3 cam, Camera kamera, Font font) {
         Modul m = Visuals.modul("schaden");
         if (!m.an()) {
             ZAHLEN.clear();
@@ -494,57 +508,49 @@ public final class Effekte3D {
             double steigen = 0.6 * (1 - Math.pow(1 - t, 2));
             ps.pushPose();
             ps.translate(z.pos.x - cam.x + z.dx * t, z.pos.y - cam.y + steigen, z.pos.z - cam.z + z.dz * t);
-            ps.mulPose(kamera.rotation());
+            ps.rotate(kamera.rotation());
             float s = g * (t < 0.15 ? (float) (0.6 + t / 0.15 * 0.6) : (float) (1.2 - Math.min(0.2, (t - 0.15))));
             ps.scale(s, -s, s);
             int alpha = (int) (255 * Math.min(1, (1 - t) * 3));
             int farbe = (Math.max(8, alpha) << 24) | (z.farbe & 0xFFFFFF);
             float x = -font.width(z.text) / 2f;
-            font.drawInBatch(z.text, x, 0, farbe, true, ps.last().pose(), q, Font.DisplayMode.NORMAL, 0, 0xF000F0);
+            sammler.submitText(ps, x, 0, Component.literal(z.text).getVisualOrderText(), true, Font.DisplayMode.NORMAL, 0xF000F0, farbe, 0, 0);
             ps.popPose();
-        }
-        if (q instanceof MultiBufferSource.BufferSource bs) {
-            bs.endBatch();
         }
     }
 
     // ------------------------------------------------------------------ Blockrahmen
 
     /** Liefert false, wenn wir den Rahmen selbst gezeichnet haben (Vanilla-Rahmen aus). */
-    public static boolean blockrahmen(WorldRenderContext ctx, BlockOutlineRenderState zustand) {
+    public static boolean blockrahmen(PoseStack ps, SubmitNodeCollector sammler, BlockOutlineRenderState zustand) {
         Modul m = Visuals.modul("blockrahmen");
         if (!m.an()) {
             return true;
         }
         try {
-            Minecraft mc = Minecraft.getInstance();
-            Vec3 cam = mc.gameRenderer.getMainCamera().position();
-            PoseStack ps = ctx.matrices();
-            MultiBufferSource q = ctx.consumers();
+            Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
             VoxelShape form = zustand.shape();
             double x = zustand.pos().getX() - cam.x;
             double y = zustand.pos().getY() - cam.y;
             double z = zustand.pos().getZ() - cam.z;
             int farbe = m.farbe("farbe");
             if (m.schalter("fuellung")) {
-                VertexConsumer v = q.getBuffer(RenderTypes.debugQuads());
-                Matrix4f mat = ps.last().pose();
                 int c = Visuals.alpha(farbe, m.f("fuellalpha"));
-                for (AABB b : form.toAabbs()) {
-                    box(v, mat, b.move(x, y, z).inflate(0.002), c);
-                }
-                beenden(q, RenderTypes.debugQuads());
+                List<AABB> kisten = form.toAabbs();
+                sammler.submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, v) -> {
+                    for (AABB b : kisten) {
+                        box(v, pose.pose(), b.move(x, y, z).inflate(0.002), c);
+                    }
+                });
             }
-            VertexConsumer l = q.getBuffer(RenderTypes.lines());
-            ShapeRenderer.renderShape(ps, l, form, x, y, z, farbe, m.f("dicke"));
-            beenden(q, RenderTypes.lines());
+            umriss(sammler, ps, form, x, y, z, farbe, m.f("dicke"));
             return false;
         } catch (RuntimeException e) {
             return true;
         }
     }
 
-    private static void box(VertexConsumer v, Matrix4f m, AABB b, int c) {
+    private static void box(VertexConsumer v, Matrix4fc m, AABB b, int c) {
         float x0 = (float) b.minX;
         float y0 = (float) b.minY;
         float z0 = (float) b.minZ;

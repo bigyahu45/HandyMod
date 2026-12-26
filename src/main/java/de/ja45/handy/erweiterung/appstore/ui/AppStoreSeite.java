@@ -114,11 +114,13 @@ public final class AppStoreSeite implements Seite {
 
         y += 4;
         y = Bausteine.abschnitt(z, "Updates", y);
-        Bausteine.karte(z, x, y, b, 24);
-        z.text(Bausteine.passend(z, b - 44, "Automatisch aktualisieren", "Automatische Updates", "Automatisch"), x + 8, y + 8, Farben.TEXT);
-        Bausteine.schalter(z, "update.an", x + b - 30, y + 5, de.ja45.handy.erweiterung.update.AutoUpdate.an(), true, null);
-        rolle.klickbar(z, x, y, b, 24, () -> de.ja45.handy.erweiterung.update.AutoUpdate.setzen(!de.ja45.handy.erweiterung.update.AutoUpdate.an()));
-        y += 28;
+        if (AutoUpdate.eingebaut()) {
+            Bausteine.karte(z, x, y, b, 24);
+            z.text(Bausteine.passend(z, b - 44, "Automatisch aktualisieren", "Automatische Updates", "Automatisch"), x + 8, y + 8, Farben.TEXT);
+            Bausteine.schalter(z, "update.an", x + b - 30, y + 5, AutoUpdate.an(), true, null);
+            rolle.klickbar(z, x, y, b, 24, () -> AutoUpdate.setzen(!AutoUpdate.an()));
+            y += 28;
+        }
         y = Bausteine.absatz(z, de.ja45.handy.erweiterung.update.AutoUpdate.beschreibung(), x + 4, y, b - 8, Farben.TEXT_GRAU) + 2;
         if (de.ja45.handy.erweiterung.update.AutoUpdate.an()) {
             int pb = Bausteine.pille(z, x + 4, y, "Jetzt suchen", Farben.FLAECHE, Farben.BLAU, null);

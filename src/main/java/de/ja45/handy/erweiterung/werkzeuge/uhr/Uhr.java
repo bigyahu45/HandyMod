@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.werkzeuge.uhr;
 
+import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.mitteilungen.Mitteilungen;
 import de.ja45.handy.erweiterung.storage.JsonDatei;
@@ -8,7 +9,6 @@ import java.time.LocalTime;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
@@ -62,7 +62,7 @@ public final class Uhr {
         }
         // Spielzeit-Wecker
         if (mc.level != null) {
-            long t = mc.level.getDayTime();
+            long t = mc.level.getOverworldClockTime();
             if (letzterTick >= 0) {
                 for (Wecker w : daten.wecker) {
                     if (w.an && w.spielzeit && Wecker.ueberschritten(letzterTick, t, w.tick())) {
@@ -90,7 +90,7 @@ public final class Uhr {
         // Klingelton: 6 Glocken im Abstand von 10 Ticks
         if (klingelnRest > 0) {
             if (klingelnRest % 10 == 0) {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), 1.4f, 1f));
+                mc.getSoundManager().play(Fassung.klang(SoundEvents.NOTE_BLOCK_BELL.value(), 1.4f, 1f));
             }
             klingelnRest--;
         }
@@ -99,7 +99,7 @@ public final class Uhr {
     public static void klingeln(String titel, String text) {
         Minecraft mc = Minecraft.getInstance();
         klingelnRest = Mitteilungen.nichtStoeren() ? 0 : 60;
-        SystemToast.add(mc.getToastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal(titel),
+        SystemToast.add(mc.gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal(titel),
                 Component.literal(text));
         Mitteilungen.hinzufuegen("Uhr", "app_uhr", titel, text, () -> HandyIntegration.oeffnen(new UhrSeite()));
     }

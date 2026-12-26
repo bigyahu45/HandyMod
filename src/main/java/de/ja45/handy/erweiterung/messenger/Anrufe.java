@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.Fassung;
 import com.google.gson.JsonObject;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.kamera.AnrufKamera;
@@ -14,7 +15,6 @@ import de.ja45.handy.mod.HandyMod;
 import java.util.Base64;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
 /** Sprach- und Videoanrufe („FaceTime“) 1:1 über den Relay: Klingeln, Annehmen, Stumm, Kamera, Auflegen. */
@@ -452,6 +452,7 @@ public final class Anrufe {
         g.serverStufe(Relay.datenStufe());
         AnrufProtokoll.beginnen(g, false);
         g.dazu(mit, true); // anrufen kann man nur Freunde
+        g.gezeigt(mit, 1); // bis sein Bild wirklich zu sehen ist, reicht das kleinste
         final String name = mit;
         ton = new AnrufTon(block -> {
             if (gespraech != g) {
@@ -579,7 +580,7 @@ public final class Anrufe {
         if (zustand == Zustand.KLINGELT || zustand == Zustand.WAEHLT) {
             if (klingelTakt++ % 40 == 0 && !Mitteilungen.nichtStoeren()) {
                 var ton = zustand == Zustand.KLINGELT ? SoundEvents.NOTE_BLOCK_CHIME.value() : SoundEvents.NOTE_BLOCK_BIT.value();
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ton, zustand == Zustand.KLINGELT ? 1.2f : 0.7f, 0.8f));
+                Minecraft.getInstance().getSoundManager().play(Fassung.klang(ton, zustand == Zustand.KLINGELT ? 1.2f : 0.7f, 0.8f));
             }
         }
     }

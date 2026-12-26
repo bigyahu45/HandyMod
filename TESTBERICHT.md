@@ -9,6 +9,47 @@ Drei Testebenen, alle grün (Stand 0.21.0):
 
 Dazu kommen **59 Prüfungen mit einem Test-Addon** (`HANDY_NUR_ADDONS=1`, eigener Durchlauf).
 
+## Handy bremst das Spiel nicht mehr (26.3 und 26.4)
+
+Runde Flächen waren je Pixelzeile ein eigenes Element. Minecraft vergleicht jedes neue Element mit allen vorhandenen, deshalb wurde es mit der Auflösung und der Zahl der Knöpfe immer langsamer. Jetzt ist jede runde Fläche ein einziges Element (`ui/Rechtecke`), ebenso die Karte und die Ecken des Bildschirms. Das Gitter des flachen Handys wird nur neu berechnet, wenn es sich bewegt.
+
+Zeit für das Handy pro Bild (Beschreiben und Ausgeben, Mitte aus 25 Bildern, 2560×1440, 26.3):
+
+| Seite | Elemente vorher | jetzt | Zeit vorher | jetzt |
+|---|---|---|---|---|
+| Family Link, Person | 1206 | 30 | 1,09 ms | 0,12 ms |
+| Startbildschirm | 1084 | 63 | 0,94 ms | 0,16 ms |
+| Soundboard | 2752 | 63 | 7,40 ms | 0,12 ms |
+| Rechner | 2765 | 39 | 8,49 ms | 0,11 ms |
+| Karte | 3435 | 39 | 10,70 ms | 0,16 ms |
+
+Die Bilder von 37 Seiten wurden vorher und nachher verglichen. Unterschiede gab es nur bei bewegten Inhalten und an einer feinen Linie im AppStore, die vorher falsch gezeichnet wurde.
+
+Im Videoanruf mit eigener Kamera zeichnet das Spiel für jedes Kamerabild die Welt ein zweites Mal. Das passiert jetzt seltener: höchstens 30-mal pro Sekunde, solange Minecraft unter 240 fps läuft (bisher bis zu 60), und 15-mal, wenn beim anderen niemand hinsieht. Außerdem schiebt das Kamerabild das Chunkgitter an Chunkgrenzen nicht mehr hin und her.
+
+Gemessen auf 26.4 mit einem langsamen Radeon-Chip (2560×1440, Sichtweite 12):
+
+| Kamerabilder pro Sekunde | Minecraft |
+|---|---|
+| aus | 205 fps |
+| 15 | 197 fps |
+| 30 | 189 fps |
+| 60 | 172 fps |
+
+Weiter geändert:
+
+| Stelle | vorher | jetzt |
+|---|---|---|
+| Fotos-App mit 15 Fotos öffnen | Spiel steht 585 ms | 2 ms, die Fotos erscheinen nacheinander |
+| Karte im Messenger | bis zu 2304 einzelne Flächen | eine |
+| Lesebestätigungen im Messenger | Speichern für jede Nachricht | einmal für alle |
+| Chat, Notizen, Eingabefelder | Zeilenumbruch in jedem Bild neu | nur bei Änderungen |
+| YouTube, Twitch, TikTok und Browser im Hintergrund | zeichnen mit voller Bildrate weiter | 1 Bild pro Sekunde |
+| Taschenlampe | rund 47 Abschnitte neu bauen (geschätzt) | im Schnitt 21 |
+| Audio-Einstellungen | Gerätesuche hält das Spiel an | läuft nebenbei |
+
+Nicht geprüft: der PC, auf dem das Ruckeln gemeldet wurde, und ein Anruf zwischen zwei echten PCs.
+
 ## YouTube und Twitch (0.21.0)
 
 Bedient wird im Test an nachgebauten Seiten mit echten Videos (`src/gametest/resources/webapp-nachbau`), Eingaben gehen durch das echte

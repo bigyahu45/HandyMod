@@ -32,7 +32,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * YouTube- und Twitch-App im echten Spiel mit echtem Chromium: Handy-Ansicht, Berührungen, Livestream aus H.264/AAC, das
@@ -81,7 +80,7 @@ public final class WebAppsClientTest {
                     ctx.runOnClient(mc -> {
                         HandyMod.einstellungen().farbe = f;
                         HandyMod.einstellungen().modell = m;
-                        mc.setScreen(null);
+                        mc.gui.setScreen(null);
                     });
                     ctx.waitTicks(12);
                     ctx.takeScreenshot("farbe_" + Integer.toHexString(f) + "_" + m + "_schraeg");
@@ -93,7 +92,7 @@ public final class WebAppsClientTest {
             ctx.runOnClient(mc -> {
                 HandyMod.einstellungen().farbe = farbe;
                 HandyMod.einstellungen().modell = "insel";
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
             });
         }
         String echt = System.getenv("HANDY_WEBAPPS_ECHT");
@@ -192,11 +191,11 @@ public final class WebAppsClientTest {
         tippen(150, 72);
         warten(5, () -> ctx.computeOnClient(mc -> HandyMod.anzeige().tippt()));
         ctx.getInput().typeChars("creeper @ home");
-        ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+        ctx.getInput().pressKey(InputConstants.KEY_RETURN);
         ok("Text eintippen und abschicken (" + zeile("suche=") + ")", warten(6, () -> hat("suche=creeper @ home")));
         // Einfügen aus der Zwischenablage (Passwort-Manager!)
         ctx.runOnClient(mc -> mc.keyboardHandler.setClipboard("-eingefügt"));
-        ctx.runOnClient(mc -> HandyMod.anzeige().taste(GLFW.GLFW_KEY_V, GLFW.GLFW_MOD_CONTROL, false)); // simulierte Tasten kennen kein Strg
+        ctx.runOnClient(mc -> HandyMod.anzeige().taste(InputConstants.KEY_V, InputConstants.MOD_CONTROL, false)); // simulierte Tasten kennen kein Strg
         ok("Einfügen mit Strg+V (" + zeile("text=") + ")", warten(6, () -> hat("text=creeper @ home-eingefügt")));
         ctx.runOnClient(mc -> HandyMod.anzeige().aktuelle().fokusLoesen());
 
@@ -213,9 +212,9 @@ public final class WebAppsClientTest {
         tippen(60, 24);
         ctx.waitTicks(8);
         gemeldet.clear();
-        ctx.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+        ctx.getInput().pressKey(InputConstants.KEY_SPACE);
         ok("Leertaste hält an", warten(5, () -> hat("pause")));
-        ctx.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+        ctx.getInput().pressKey(InputConstants.KEY_SPACE);
         ok("Leertaste lässt weiterlaufen", warten(5, () -> hat("spielt")));
     }
 
@@ -294,7 +293,7 @@ public final class WebAppsClientTest {
         warten(5, () -> hat("spielt"));
 
         // Ohne Bedienung (man spielt weiter) bleibt es an seinem Platz
-        ctx.runOnClient(mc -> mc.setScreen(null));
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
         ctx.waitTicks(10);
         ok("Bleibt beim Spielen an seinem Platz", lage() != null && Math.abs(lage()[0] - fest[0]) < 1);
         ctx.takeScreenshot("videos_09_beim_spielen");
@@ -302,7 +301,7 @@ public final class WebAppsClientTest {
 
         // Rechtsklick: zurück ins Hochformat
         gemeldet.clear();
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         ok("Rechtsklick beendet das Vollbild", warten(5, () -> hat("vollbild=false")));
         ok("Handy steht wieder hochkant", warten(5, () -> !ctx.computeOnClient(mc -> QuerHandy.aktiv())));
         ctx.waitTicks(12);
@@ -319,7 +318,7 @@ public final class WebAppsClientTest {
         ctx.waitTicks(20);
         ok("Ein Video im Hochformat füllt das Handy hochkant", !ctx.computeOnClient(mc -> QuerHandy.aktiv()) && ctx.computeOnClient(mc -> WebApps.YOUTUBE.vollbild()));
         ctx.takeScreenshot("videos_11_hochkant_vollbild");
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         warten(5, () -> hat("vollbild=false"));
         gehe("/watch?v=1");
         tippen(180, 200);
@@ -342,14 +341,14 @@ public final class WebAppsClientTest {
         ok("… und spielt wirklich (" + t1 + " → " + zeit() + " s)", zeit() > t1 + 0.4 && !hat("pause"));
         ok("Minecraft bleibt leiser", Leiser.wert() < 0.35f);
 
-        // Die Bedien-Taste gibt die Maus auch ohne Handy frei (Taste über einen Scancode, sonst fragt die Mod die echte Tastatur)
-        var alt = ctx.computeOnClient(mc -> net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(HandyMod.tasteKlicken()));
+        // Die Bedien-Taste gibt die Maus auch ohne Handy frei (ohne Belegung, sonst fragt die Mod die echte Tastatur)
+        var alt = ctx.computeOnClient(mc -> net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(HandyMod.tasteKlicken()));
         ctx.runOnClient(mc -> {
-            HandyMod.tasteKlicken().setKey(InputConstants.Type.SCANCODE.getOrCreate(777));
+            HandyMod.tasteKlicken().setKey(InputConstants.UNKNOWN);
             HandyMod.tasteKlicken().setDown(true);
         });
         ctx.waitTicks(3);
-        ok("Bedien-Taste gibt die Maus fürs kleine Fenster frei", ctx.computeOnClient(mc -> mc.screen instanceof BedienScreen && !HandyMod.anzeige().offen()));
+        ok("Bedien-Taste gibt die Maus fürs kleine Fenster frei", ctx.computeOnClient(mc -> mc.gui.screen() instanceof BedienScreen && !HandyMod.anzeige().offen()));
         ctx.runOnClient(mc -> {
             HandyMod.tasteKlicken().setDown(false);
             HandyMod.tasteKlicken().setKey(alt);
@@ -410,7 +409,7 @@ public final class WebAppsClientTest {
         warten(5, () -> hat("spielt"));
         ctx.runOnClient(mc -> HandyMod.anzeige().schliessen());
         warten(3, () -> mini() != null);
-        ctx.runOnClient(mc -> mc.setScreen(new InventoryScreen(mc.player)));
+        ctx.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
         ctx.waitTicks(10);
         ctx.takeScreenshot("videos_16_inventar");
         float[] m = mini();
@@ -431,7 +430,7 @@ public final class WebAppsClientTest {
         ok("Klick aufs Handy wirft im Inventar nichts weg", ctx.computeOnClient(mc -> mc.player.containerMenu.getCarried().is(Items.DIAMOND)));
         ctx.runOnClient(mc -> {
             mc.player.containerMenu.setCarried(ItemStack.EMPTY);
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
         });
         ctx.waitTicks(4);
         bedienen();
@@ -509,7 +508,7 @@ public final class WebAppsClientTest {
         ctx.getInput().scroll(-1);
         ok("Mausrad wischt zum nächsten Short", warten(6, () -> hat("short=1")));
         ctx.waitTicks(12);
-        ctx.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
+        ctx.getInput().pressKey(InputConstants.KEY_DOWN);
         ok("Pfeiltaste auch", warten(6, () -> hat("short=2")));
         ctx.waitTicks(12);
         ziehen(css(180, 150), 0, 500 * p[2]);
@@ -594,7 +593,7 @@ public final class WebAppsClientTest {
             ctx.getInput().resizeWindow(1920, 1080);
             ctx.runOnClient(mc -> {
                 mc.options.guiScale().set(3);
-                mc.resizeDisplay();
+                mc.resizeGui();
                 de.ja45.handy.erweiterung.visuals.Visuals.setzenAn("watermark", false);
                 HandyMod.einstellungen().position = "links";
                 HandyMod.einstellungen().bedienen = "umschalten";
@@ -632,7 +631,7 @@ public final class WebAppsClientTest {
             server.start();
             System.setProperty("handymod.twitch.adresse", "http://127.0.0.1:" + port + "/testkanal");
             ctx.runOnClient(mc -> {
-                mc.gui.getChat().clearMessages(true);
+                mc.gui.hud.getChat().clearMessages(true);
                 WebAppDaten.get().hinweisQuer = WebAppDaten.get().hinweisKlein = 9;
                 WebAppDaten.get().miniX = -1;
                 WebAppDaten.get().querBreite = 0.52f;
@@ -642,13 +641,13 @@ public final class WebAppsClientTest {
             oeffnen(WebApps.TWITCH);
             ok("Werbung: Stream spielt", warten(300, () -> hat("spielt b=")));
             ctx.waitTicks(30);
-            ctx.runOnClient(mc -> mc.setScreen(null));
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
             ctx.waitTicks(20);
             ctx.takeScreenshot("video_1_hand");
             bedienen();
             tippenUnten(322, 0, true);
             warten(8, () -> lage() != null);
-            ctx.runOnClient(mc -> mc.setScreen(null));
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
             ctx.waitTicks(40);
             ctx.takeScreenshot("video_2_quer");
             ctx.runOnClient(mc -> HandyMod.anzeige().schliessen());
@@ -736,8 +735,8 @@ public final class WebAppsClientTest {
 
     private void bedienen() {
         ctx.runOnClient(mc -> {
-            if (!(mc.screen instanceof BedienScreen)) {
-                mc.setScreen(new BedienScreen(HandyMod.anzeige()));
+            if (!(mc.gui.screen() instanceof BedienScreen)) {
+                mc.gui.setScreen(new BedienScreen(HandyMod.anzeige()));
             }
         });
         ctx.waitTicks(8);
@@ -811,7 +810,7 @@ public final class WebAppsClientTest {
     private void klick(double[] p) {
         ctx.getInput().setCursorPos(p[0], p[1]);
         ctx.waitTicks(3);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 
@@ -819,21 +818,21 @@ public final class WebAppsClientTest {
         double[] p = css(180, 500);
         ctx.getInput().setCursorPos(p[0], p[1]);
         ctx.waitTicks(2);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         ctx.waitTicks(3);
     }
 
     private void ziehen(double[] p, double dx, double dy) {
         ctx.getInput().setCursorPos(p[0], p[1]);
         ctx.waitTicks(3);
-        ctx.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTick();
         for (int i = 1; i <= 8; i++) {
             ctx.getInput().setCursorPos(p[0] + dx * i / 8, p[1] + dy * i / 8);
             ctx.waitTick();
         }
         ctx.waitTicks(2);
-        ctx.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 

@@ -3,7 +3,7 @@ package de.ja45.handy.erweiterung.mixin;
 import de.ja45.handy.erweiterung.hand.HandHalter;
 import de.ja45.handy.mod.ModEinstellungen;
 import de.ja45.handy.mod.ui.HandyAnzeige;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = HandyAnzeige.class, remap = false)
 public abstract class HandyAnzeigeMixin {
     @Redirect(method = "zeichnenHud", at = @At(value = "INVOKE", target = "Lde/ja45/handy/mod/ui/HandyAnzeige;zeichnen"))
-    private void handyErweiterung$zeichnen(HandyAnzeige self, GuiGraphics g, ModEinstellungen e, int x, int y, int breite, int mausX,
+    private void handyErweiterung$zeichnen(HandyAnzeige self, GuiGraphicsExtractor g, ModEinstellungen e, int x, int y, int breite, int mausX,
             int mausY) {
         HandHalter.zeichnen(self, g, e, x, y, breite, mausX, mausY);
     }
@@ -25,7 +25,7 @@ public abstract class HandyAnzeigeMixin {
     /** Runde Ecken, die den farbigen Rahmen heil lassen. */
     @Redirect(method = "zeichnen", at = @At(value = "INVOKE",
             target = "Lde/ja45/handy/mod/ui/Gehaeuse;oben(Lde/ja45/handy/mod/ui/Zeichner;Ljava/lang/String;Lde/ja45/handy/mod/ui/Gehaeuse$Bereich;)V"))
-    private void handyErweiterung$ecken(de.ja45.handy.mod.ui.Zeichner z, String modell, de.ja45.handy.mod.ui.Gehaeuse.Bereich s, GuiGraphics g,
+    private void handyErweiterung$ecken(de.ja45.handy.mod.ui.Zeichner z, String modell, de.ja45.handy.mod.ui.Gehaeuse.Bereich s, GuiGraphicsExtractor g,
             ModEinstellungen e, int x, int y, int breite, int mausX, int mausY) {
         if (de.ja45.handy.mod.ui.Gehaeuse.hatHomeKnopf(modell)) {
             de.ja45.handy.mod.ui.Gehaeuse.oben(z, modell, s);

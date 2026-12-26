@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.spotify;
 
+import de.ja45.handy.mod.Grafik;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.musik.Symbole;
 import de.ja45.handy.erweiterung.ui.Bausteine;
@@ -7,7 +8,6 @@ import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.Zeichner;
 import de.ja45.handy.mod.ui.seiten.SperrSeite;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /** „Jetzt läuft auf Spotify“-Karte für Sperrbildschirm, Mitteilungszentrale und Startbildschirm. */
@@ -22,7 +22,7 @@ public final class SpotifyKarte {
     public static void cover(Zeichner z, int x, int y, int g) {
         Identifier c = Spotify.cover();
         if (c != null) {
-            z.g.blit(RenderPipelines.GUI_TEXTURED, c, x, y, 0f, 0f, g, g, 128, 128, 128, 128);
+            z.g.blit(Grafik.TEXTUR, c, x, y, 0f, 0f, g, g, 128, 128, 128, 128);
         } else {
             Bausteine.icon(z, "app_spotify", x, y, g);
         }

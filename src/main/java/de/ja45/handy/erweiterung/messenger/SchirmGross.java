@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.erweiterung.messenger.leitung.Gespraech;
 import de.ja45.handy.erweiterung.mitteilungen.Mitteilungen;
 import de.ja45.handy.erweiterung.ui.Bausteine;
@@ -9,9 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -28,7 +28,7 @@ public final class SchirmGross {
     }
 
     public static void registrieren() {
-        HudElementRegistry.addLast(HandyMod.id("geteilter_bildschirm"), (g, zeit) -> {
+        Fassung.hudOben(HandyMod.id("geteilter_bildschirm"), g -> {
             try {
                 zeichnen(g);
             } catch (RuntimeException ignored) {
@@ -113,7 +113,7 @@ public final class SchirmGross {
     }
 
     /** Oben links kann schon die Anzeige der Visuals stehen – dann kommt der Hinweis darunter. */
-    public static int obenFrei(GuiGraphics g) {
+    public static int obenFrei(GuiGraphicsExtractor g) {
         if (!de.ja45.handy.erweiterung.visuals.Visuals.an("watermark")) {
             return 4;
         }
@@ -143,7 +143,7 @@ public final class SchirmGross {
         return null;
     }
 
-    static void zeichnen(GuiGraphics g) {
+    static void zeichnen(GuiGraphicsExtractor g) {
         flaeche = null;
         if (!AnrufRueckkehr.verbunden()) {
             an = false;
@@ -187,7 +187,7 @@ public final class SchirmGross {
         int y = links ? oben + 1 : 5;
         flaeche = new int[] {x, y, breite, hoehe};
         z.rechteck(x - 1, y - 1, breite + 2, hoehe + 2, 0xFF101418);
-        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, q.textur(), x, y, 0, 0, breite, hoehe, q.b(), q.h(), q.b(), q.h());
+        g.blit(de.ja45.handy.mod.Grafik.TEXTUR, q.textur(), x, y, 0, 0, breite, hoehe, q.b(), q.h(), q.b(), q.h());
         String t = z.gekuerzt("Bildschirm von " + q.name(), breite);
         int tb = Math.round(z.font.width(t) * 0.7f) + 8;
         z.rund(x + 3, y + 3, tb, 10, 5f, 0xA0000000);

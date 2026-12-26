@@ -3,7 +3,7 @@ package de.ja45.handy.erweiterung.mixin;
 import de.ja45.handy.erweiterung.visuals.Modul;
 import de.ja45.handy.erweiterung.visuals.Visuals;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Visuals „Tab-Liste“: Ping als Zahl, Freunde grün. */
 @Mixin(PlayerTabOverlay.class)
 public abstract class VisualsTabMixin {
-    @Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)
-    private void handyErweiterung$ping(GuiGraphics g, int breite, int x, int y, PlayerInfo info, CallbackInfo ci) {
+    @Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true)
+    private void handyErweiterung$ping(GuiGraphicsExtractor g, int breite, int x, int y, PlayerInfo info, CallbackInfo ci) {
         Modul m = Visuals.modul("tabliste");
         if (!m.an() || !m.schalter("ping")) {
             return;
@@ -29,7 +29,7 @@ public abstract class VisualsTabMixin {
         g.pose().pushMatrix();
         g.pose().translate(x + breite - 1, y + 1);
         g.pose().scale(0.75f, 0.75f);
-        g.drawString(font, t, -font.width(t), 0, farbe, true);
+        g.text(font, t, -font.width(t), 0, farbe, true);
         g.pose().popMatrix();
         ci.cancel();
     }

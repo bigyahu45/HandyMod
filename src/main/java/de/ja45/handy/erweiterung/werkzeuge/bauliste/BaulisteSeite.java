@@ -10,7 +10,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Übersicht aller Bauprojekte bzw. ein einzelnes Projekt mit Postenliste. */
 public final class BaulisteSeite implements Seite {
@@ -164,7 +164,7 @@ public final class BaulisteSeite implements Seite {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (projekt == null && (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) && neu.fokus()) {
+        if (projekt == null && (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) && neu.fokus()) {
             anlegen();
             return true;
         }

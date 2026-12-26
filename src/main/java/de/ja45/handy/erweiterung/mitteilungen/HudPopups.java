@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.mitteilungen;
 
+import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.erweiterung.messenger.Anrufe;
 import de.ja45.handy.erweiterung.ui.Bausteine;
 import de.ja45.handy.mod.HandyMod;
@@ -7,10 +8,8 @@ import de.ja45.handy.mod.ui.Zeichner;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.sounds.SoundEvents;
 
 /**
@@ -28,7 +27,7 @@ public final class HudPopups {
     }
 
     public static void registrieren() {
-        HudElementRegistry.addLast(HandyMod.id("popup_mitteilungen"), (g, zeit) -> zeichnen(g));
+        Fassung.hudOben(HandyMod.id("popup_mitteilungen"), g -> zeichnen(g));
     }
 
     /** Neue Mitteilung: als Pop-up zeigen, wenn das Handy zu ist. */
@@ -41,7 +40,7 @@ public final class HudPopups {
             AKTIV.remove(AKTIV.size() - 1);
         }
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f, 0.45f)));
+        mc.execute(() -> mc.getSoundManager().play(Fassung.klang(SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f, 0.45f)));
     }
 
     static synchronized void entfernen(Mitteilungen.Mitteilung m) {
@@ -57,7 +56,7 @@ public final class HudPopups {
         return HandyMod.anzeige() != null && HandyMod.anzeige().offen() && !de.ja45.handy.erweiterung.webapp.QuerHandy.aktiv();
     }
 
-    static synchronized void zeichnen(GuiGraphics g) {
+    static synchronized void zeichnen(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         long jetzt = System.currentTimeMillis();
         if (handyOffen()) {

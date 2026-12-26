@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.hand;
 
+import de.ja45.handy.erweiterung.ui.Rechtecke;
 import de.ja45.handy.erweiterung.ui.RundeEcken;
 import de.ja45.handy.mod.ui.Gehaeuse;
 import de.ja45.handy.mod.ui.Zeichner;
@@ -29,8 +30,14 @@ public final class Schirmecken {
         int ende = schirm[0] + schirm[2];
         z.g.pose().pushMatrix();
         z.g.pose().scale((float) (1 / n), (float) (1 / n));
+        // je Ecke ein Element: links oben, rechts oben, links unten, rechts unten
+        Rechtecke[] ecken = new Rechtecke[4];
+        for (int k = 0; k < 4; k++) {
+            ecken[k] = new Rechtecke(z.g, 3 * schirm[4]);
+        }
         for (int i = 0; i < schirm[4]; i++) {
-            for (int y : new int[] {schirm[1] + i, schirm[1] + schirm[3] - 1 - i}) {
+            for (int k = 0; k < 4; k += 2) {
+                int y = k == 0 ? schirm[1] + i : schirm[1] + schirm[3] - 1 - i;
                 int l = Math.max(schirm[0], schirm[0] + einzug(schirm, y));
                 int r = ende - einzug(schirm, y);
                 // von innen nach außen: schwarzer Streifen, farbiger Rahmen, heller Rand
@@ -40,15 +47,18 @@ public final class Schirmecken {
                     int nl = Math.max(schirm[0], f[0] + e);
                     int nr = Math.min(ende, f[0] + f[2] - e);
                     if (nl < l) {
-                        z.g.fill(nl, y, l, y + 1, c);
+                        ecken[k].dazu(nl, y, l, y + 1, c);
                         l = nl;
                     }
                     if (nr > r) {
-                        z.g.fill(r, y, nr, y + 1, c);
+                        ecken[k + 1].dazu(r, y, nr, y + 1, c);
                         r = nr;
                     }
                 }
             }
+        }
+        for (Rechtecke ecke : ecken) {
+            ecke.zeichnen();
         }
         z.g.pose().popMatrix();
     }

@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.BildTextur;
+import de.ja45.handy.mod.Grafik;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.Zeichner;
@@ -10,8 +12,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /** Fotos von der Platte als Texturen (mit kleinem Zwischenspeicher) und die Sticker-Bilder als Pixelfelder. */
@@ -24,6 +24,9 @@ public final class Bilder {
 
     private static final int MAX = 48;
     private static final LinkedHashMap<Path, Textur> CACHE = new LinkedHashMap<>(16, 0.75f, true);
+    /** Fehlende oder kaputte Bilder: wann es zuletzt versucht wurde. */
+    private static final Map<Path, Long> GESCHEITERT = new HashMap<>();
+    private static final long NOCHMAL_MS = 1000;
     private static final Map<String, Pixel> SPRITES = new HashMap<>();
     private static int nummer;
 
@@ -39,6 +42,14 @@ public final class Bilder {
         if (t != null) {
             return t;
         }
+        Long gescheitert = GESCHEITERT.get(p);
+        if (gescheitert != null && System.currentTimeMillis() - gescheitert < NOCHMAL_MS) {
+            return null; // nicht in jedem Bild wieder von der Festplatte lesen
+        }
+        if (GESCHEITERT.size() > 200) {
+            GESCHEITERT.clear();
+        }
+        GESCHEITERT.put(p, System.currentTimeMillis());
         try {
             if (!Files.exists(p) || Files.size(p) > 8_000_000) {
                 return null;
@@ -49,11 +60,12 @@ public final class Bilder {
             }
             Identifier id = HandyMod.id("snapfoto_" + (++nummer));
             t = new Textur(id, img.getWidth(), img.getHeight());
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Snap-Foto", img));
+            BildTextur.anmelden(id, "Snap-Foto", img);
             CACHE.put(p, t);
+            GESCHEITERT.remove(p);
             while (CACHE.size() > MAX) {
                 var alt = CACHE.entrySet().iterator().next();
-                Minecraft.getInstance().getTextureManager().release(alt.getValue().id());
+                BildTextur.freigeben(alt.getValue().id());
                 CACHE.remove(alt.getKey());
             }
             return t;
@@ -64,9 +76,10 @@ public final class Bilder {
 
     /** Datei hat sich geändert oder ist weg. */
     public static void vergessen(Path p) {
+        GESCHEITERT.remove(p);
         Textur t = CACHE.remove(p);
         if (t != null) {
-            Minecraft.getInstance().getTextureManager().release(t.id());
+            BildTextur.freigeben(t.id());
         }
     }
 
@@ -83,7 +96,7 @@ public final class Bilder {
         if (fuellen) {
             z.schere(x, y, x + b, y + h);
         }
-        z.g.blit(RenderPipelines.GUI_TEXTURED, t.id(), px, py, 0f, 0f, w, hh, t.breite(), t.hoehe(), t.breite(), t.hoehe());
+        z.g.blit(Grafik.TEXTUR, t.id(), px, py, 0f, 0f, w, hh, t.breite(), t.hoehe(), t.breite(), t.hoehe());
         if (fuellen) {
             z.schereAus();
         }

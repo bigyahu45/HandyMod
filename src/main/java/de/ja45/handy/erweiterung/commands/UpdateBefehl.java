@@ -1,19 +1,29 @@
 package de.ja45.handy.erweiterung.commands;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import de.ja45.handy.erweiterung.update.AutoUpdate;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-/** /handyupdate [an|aus|jetzt] */
+/** /handyupdate [an|aus|jetzt], nicht in der Ausgabe ohne Auto-Update */
 public final class UpdateBefehl {
     private UpdateBefehl() {
     }
 
     public static void registrieren() {
-        ClientCommandRegistrationCallback.EVENT.register((d, r) -> d.register(literal("handyupdate")
+        ClientCommandRegistrationCallback.EVENT.register((d, r) -> {
+            if (AutoUpdate.eingebaut()) {
+                d.register(befehl());
+            }
+        });
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> befehl() {
+        return literal("handyupdate")
                 .executes(c -> {
                     c.getSource().sendFeedback(Component.literal(AutoUpdate.beschreibung()).withStyle(ChatFormatting.GRAY));
                     return 1;
@@ -32,6 +42,6 @@ public final class UpdateBefehl {
                     AutoUpdate.pruefen(true);
                     c.getSource().sendFeedback(Component.literal("Suche nach Updates …").withStyle(ChatFormatting.GRAY));
                     return 1;
-                }))));
+                }));
     }
 }

@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.BildTextur;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ja45.handy.mod.HandyMod;
 import java.awt.image.BufferedImage;
@@ -8,8 +9,6 @@ import java.io.IOException;
 import java.util.Base64;
 import java.util.Locale;
 import javax.imageio.ImageIO;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /** Video eines Teilnehmers im Gruppenanruf: Bilder empfangen (Netzwerk-Thread), als Textur zeigen (Spiel-Thread). */
@@ -19,7 +18,7 @@ public final class VideoKanal {
     private volatile int neuB;
     private volatile int neuH;
     private volatile long zuletzt;
-    private DynamicTexture textur;
+    private BildTextur textur;
     private int texB;
     private int texH;
 
@@ -60,21 +59,20 @@ public final class VideoKanal {
             int h = neuH;
             if (textur == null || texB != b || texH != h) {
                 if (textur != null) {
-                    Minecraft.getInstance().getTextureManager().release(id);
+                    BildTextur.freigeben(id);
                 }
-                textur = new DynamicTexture(() -> "Gruppenanruf", b, h, false);
-                Minecraft.getInstance().getTextureManager().register(id, textur);
+                textur = BildTextur.neu(id, "Gruppenanruf", b, h, false);
                 texB = b;
                 texH = h;
             }
-            NativeImage ni = textur.getPixels();
+            NativeImage ni = textur.punkte();
             if (ni != null) {
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < b; x++) {
                         ni.setPixel(x, y, px[y * b + x] | 0xFF000000);
                     }
                 }
-                textur.upload();
+                textur.hochladen();
             }
         }
         return textur == null ? null : id;
@@ -91,7 +89,7 @@ public final class VideoKanal {
     /** Spiel-Thread: Textur freigeben. */
     void schliessen() {
         if (textur != null) {
-            Minecraft.getInstance().getTextureManager().release(id);
+            BildTextur.freigeben(id);
             textur = null;
         }
     }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "handymod_erweiterung_test",
+  "id": "handymod_test",
   "version": "1.0.0",
   "name": "HandyMod-Erweiterung In-Game-Tests",
   "environment": "client",
@@ -13,7 +13,7 @@
     ]
   },
   "depends": {
-    "handymod_erweiterung": "*",
+    "handymod": "*",
     "fabric-client-gametest-api-v1": "*"
   }
 }

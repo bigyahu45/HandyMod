@@ -165,7 +165,7 @@ public final class GruppenSeite implements Seite {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (id != null && name.fokus() && (taste == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || taste == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER)) {
+        if (id != null && name.fokus() && (taste == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || taste == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER)) {
             umbenennen();
             return true;
         }

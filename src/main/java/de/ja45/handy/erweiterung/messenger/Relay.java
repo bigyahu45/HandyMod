@@ -936,8 +936,12 @@ public final class Relay {
             case "spiel" -> Spiele.empfangen(o);
             case "geoeffnet" -> {
                 if (o.has("ids")) {
+                    boolean neu = false;
                     for (JsonElement e : o.getAsJsonArray("ids")) {
-                        statusSetzen(e.getAsString(), "geoeffnet");
+                        neu |= statusAendern(e.getAsString(), "geoeffnet");
+                    }
+                    if (neu) {
+                        speichern(); // einmal für alle, nicht für jede Nachricht
                     }
                 }
             }
@@ -1177,19 +1181,26 @@ public final class Relay {
     }
 
     private static void statusSetzen(String id, String status) {
+        if (statusAendern(id, status)) {
+            speichern();
+        }
+    }
+
+    /** Neuer Status einer eigenen Nachricht, noch ohne zu speichern; {@code true}, wenn sich etwas geändert hat. */
+    private static boolean statusAendern(String id, String status) {
         if (id == null) {
-            return;
+            return false;
         }
         List<String> rang = List.of("wartet", "gesendet", "zugestellt", "geoeffnet");
         for (MessengerDaten.Chat c : daten.chats.values()) {
             for (MessengerDaten.Nachricht n : c.nachrichten) {
                 if (n.vonMir && id.equals(n.id) && rang.indexOf(status) > rang.indexOf(n.status)) {
                     n.status = status;
-                    speichern();
-                    return;
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     // ------------------------------------------------------------------ Ausgang

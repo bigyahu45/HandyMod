@@ -1,20 +1,18 @@
 package de.ja45.handy.erweiterung.permissions;
 
+import net.minecraft.tags.ItemTags;
 import de.ja45.handy.erweiterung.familylink.FamilyLink;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ArmorStandItem;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.FireChargeItem;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.HangingEntityItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.BellBlock;
@@ -98,8 +96,8 @@ public final class Durchsetzung {
             return false;
         }
         Item i = stack.getItem();
-        return i instanceof BlockItem || i instanceof BucketItem || i instanceof HoeItem || i instanceof ShovelItem
-                || i instanceof AxeItem || i instanceof FlintAndSteelItem || i instanceof FireChargeItem
+        return i instanceof BlockItem || i instanceof BucketItem || stack.is(ItemTags.HOES) || stack.is(ItemTags.SHOVELS)
+                || stack.is(ItemTags.AXES) || i instanceof FlintAndSteelItem || i instanceof FireChargeItem
                 || i instanceof BoneMealItem || i instanceof ArmorStandItem || i instanceof HangingEntityItem;
     }
 

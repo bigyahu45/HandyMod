@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.addons.ui;
 
+import de.ja45.handy.mod.Tastatur;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.ja45.handy.erweiterung.HandyErweiterung;
 import de.ja45.handy.erweiterung.addons.AddonApps;
@@ -22,7 +23,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Zeichnet die Zeilen eines Addons (alle {@link AddonEinstellung.Art Arten}) und merkt sich, was gerade bearbeitet wird:
@@ -276,11 +276,11 @@ final class ZeilenListe {
     void tastenZeile(Zeichner z, int x, int y, int b, String name, String wert, String k, Consumer<AddonTaste> ziel) {
         boolean ich = k.equals(wartet);
         if (ich) {
-            schonUnten &= zusatztastenUnten();
+            schonUnten &= Tastatur.zusatzUnten();
             int maus = MausTaste.zusatzNehmen();
             if (maus >= 0) {
                 belegen(new AddonTaste(true, maus, 0));
-            } else if (nurZusatz >= 0 && !InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), nurZusatz)) {
+            } else if (nurZusatz >= 0 && !Tastatur.unten(nurZusatz)) {
                 belegen(new AddonTaste(false, nurZusatz, 0)); // nur Umschalt, Strg oder Alt gedrückt und wieder losgelassen
             }
         }
@@ -299,20 +299,9 @@ final class ZeilenListe {
             wartet = k;
             wartetZiel = ziel;
             nurZusatz = -1;
-            schonUnten = zusatztastenUnten();
+            schonUnten = Tastatur.zusatzUnten();
             melden("Taste, Kombination oder Maus-Seitentaste drücken. Entf löscht die Taste, Esc bricht ab.", false);
         });
-    }
-
-    /** Gedrückte Zusatztasten als GLFW-Bits: 1 Umschalt, 2 Strg, 4 Alt, 8 Windows. */
-    private static int zusatztastenUnten() {
-        int bits = 0;
-        for (int t = GLFW.GLFW_KEY_LEFT_SHIFT; t <= GLFW.GLFW_KEY_RIGHT_SUPER; t++) {
-            if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), t)) {
-                bits |= 1 << (t - GLFW.GLFW_KEY_LEFT_SHIFT) % 4;
-            }
-        }
-        return bits;
     }
 
     private void belegen(AddonTaste t) {
@@ -448,20 +437,20 @@ final class ZeilenListe {
     /** Nur aufrufen, solange {@link #textAktiv()} gilt. */
     void taste(int taste, int zusatz) {
         if (wartet != null) {
-            if (taste == GLFW.GLFW_KEY_ESCAPE) {
+            if (taste == InputConstants.KEY_ESCAPE) {
                 wartenBeenden();
                 meldung = null;
-            } else if (taste == GLFW.GLFW_KEY_DELETE || taste == GLFW.GLFW_KEY_BACKSPACE) {
+            } else if (taste == InputConstants.KEY_DELETE || taste == InputConstants.KEY_BACKSPACE) {
                 belegen(AddonTaste.KEINE);
-            } else if (taste >= GLFW.GLFW_KEY_LEFT_SHIFT && taste <= GLFW.GLFW_KEY_RIGHT_SUPER) {
+            } else if (Tastatur.zusatztaste(taste)) {
                 nurZusatz = taste; // vielleicht kommt noch die eigentliche Taste
             } else {
-                belegen(new AddonTaste(false, taste, zusatz & 0x0F & ~schonUnten));
+                belegen(new AddonTaste(false, taste, Tastatur.zusatzBits(zusatz) & ~schonUnten));
             }
-        } else if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        } else if (taste == InputConstants.KEY_ESCAPE) {
             bearbeitet = null;
             eingabe.fokus(false);
-        } else if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        } else if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             uebernehmen();
             eingabe.fokus(bearbeitet != null);
         } else {

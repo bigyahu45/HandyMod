@@ -34,12 +34,13 @@ import net.minecraft.client.Minecraft;
  *
  * <ol>
  *   <li>Beim Start (im Hintergrund): neuestes Release von {@code repo} abfragen.</li>
- *   <li>Ist es neuer: {@code handymod-<v>.jar} und {@code .sha256} herunterladen, Prüfsumme vergleichen,
+ *   <li>Ist es neuer: {@code handymod-<v>+mc<mc>.jar} und {@code .sha256} herunterladen, Prüfsumme vergleichen,
  *       im Ordner {@code mods/.handymod-update/} bereitlegen. Eine Mitteilung erscheint im Handy.</li>
  *   <li>Beim Beenden von Minecraft wird die alte JAR durch die neue ersetzt (unter Windows durch ein kleines
  *       Hilfsskript, weil die laufende JAR gesperrt ist). Ab dem nächsten Start läuft die neue Version.</li>
  * </ol>
- * Abschaltbar im AppStore oder mit {@code /handyupdate aus}.
+ * Abschaltbar im AppStore oder mit {@code /handyupdate aus}. Mit {@code -Pautoupdate=false} gebaut, gibt es das alles nicht:
+ * Die Mod fragt nie nach einer neuen Version und tauscht ihre JAR nicht aus.
  */
 public final class AutoUpdate {
     public enum Stand { AUS, PRUEFT, AKTUELL, LAEDT, BEREIT, FEHLER, ENTWICKLUNG }
@@ -48,6 +49,10 @@ public final class AutoUpdate {
             .connectTimeout(Duration.ofSeconds(10)).build();
     private static String repo = "";
     private static String version = "0";
+    /** Minecraft-Version, für die diese JAR gebaut ist. Nur Dateien für genau diese Version werden installiert. */
+    private static String mc = "";
+    /** false in der Ausgabe ohne Auto-Update (wird beim Bauen festgelegt, im Spiel nicht umstellbar). */
+    private static boolean eingebaut = true;
     private static JsonDatei<UpdateDaten> datei;
     private static UpdateDaten daten = new UpdateDaten();
     private static volatile Stand stand = Stand.AKTUELL;
@@ -77,8 +82,10 @@ public final class AutoUpdate {
         } catch (IOException ignored) {
             // ohne Datei kein Update
         }
-        repo = p.getProperty("repo", "").trim();
-        version = p.getProperty("version", HandyErweiterung.version()).trim();
+        einstellen(p, HandyErweiterung.version());
+        if (!eingebaut) {
+            return;
+        }
         aufraeumen();
         wartendesUpdate();
         if (!daten.an) {
@@ -88,9 +95,22 @@ public final class AutoUpdate {
         pruefen(false); // auch wenn schon eins bereitliegt: vielleicht gibt es inzwischen ein noch neueres
     }
 
+    static void einstellen(Properties p, String ersatzVersion) {
+        repo = p.getProperty("repo", "").trim();
+        version = p.getProperty("version", ersatzVersion).trim();
+        mc = p.getProperty("mc", "").trim();
+        eingebaut = !"false".equals(p.getProperty("autoupdate", "true").trim());
+        stand = eingebaut ? Stand.AKTUELL : Stand.AUS;
+    }
+
+    /** Hat diese Ausgabe der Mod überhaupt ein Auto-Update? */
+    public static boolean eingebaut() {
+        return eingebaut;
+    }
+
     /** Jeden Client-Tick: ab und zu nach Updates sehen. */
     public static void tick() {
-        if (!daten.an || stand == Stand.ENTWICKLUNG || stand == Stand.PRUEFT || stand == Stand.LAEDT) {
+        if (!an() || stand == Stand.ENTWICKLUNG || stand == Stand.PRUEFT || stand == Stand.LAEDT) {
             return;
         }
         long jetzt = System.currentTimeMillis();
@@ -110,10 +130,13 @@ public final class AutoUpdate {
     }
 
     public static boolean an() {
-        return daten.an;
+        return eingebaut && daten.an;
     }
 
     public static void setzen(boolean an) {
+        if (!eingebaut) {
+            return;
+        }
         daten.an = an;
         datei.speichern(daten);
         stand = !an ? Stand.AUS : bereit != null ? Stand.BEREIT : Stand.AKTUELL;
@@ -144,6 +167,9 @@ public final class AutoUpdate {
 
     /** Text für Anzeige im AppStore. */
     public static String beschreibung() {
+        if (!eingebaut) {
+            return "Version " + version + " ohne Auto-Update. Neue Versionen legst du selbst in den mods-Ordner.";
+        }
         return switch (stand) {
             case AUS -> "Automatische Updates sind aus.";
             case PRUEFT -> "Suche nach Updates …";
@@ -157,7 +183,7 @@ public final class AutoUpdate {
 
     /** Neuestes Release abfragen und ggf. herunterladen (im Hintergrund). */
     public static void pruefen(boolean manuell) {
-        if (repo.isEmpty() || stand == Stand.PRUEFT || stand == Stand.LAEDT) {
+        if (!eingebaut || repo.isEmpty() || stand == Stand.PRUEFT || stand == Stand.LAEDT) {
             return;
         }
         letztePruefung = System.currentTimeMillis();
@@ -196,7 +222,7 @@ public final class AutoUpdate {
             return null;
         }
         String v = tag.startsWith("v") ? tag.substring(1) : tag;
-        String jarName = "handymod-" + v + ".jar";
+        String jarName = jarName(v);
         String jarUrl = null;
         String shaUrl = null;
         JsonArray assets = rel.getAsJsonArray("assets");
@@ -209,8 +235,14 @@ public final class AutoUpdate {
                 shaUrl = a.get("browser_download_url").getAsString();
             }
         }
-        if (jarUrl == null || shaUrl == null) {
-            throw new IOException("Release " + tag + " hat keine " + jarName + " mit .sha256");
+        if (jarUrl == null) {
+            // Release nur für andere Minecraft-Versionen: das ist kein Fehler, es gibt nur nichts zu tun
+            stand = alt != null ? Stand.BEREIT : Stand.AKTUELL;
+            HandyErweiterung.LOG.info("[HandyMod-Update] Release {} hat keine Datei für Minecraft {}", tag, mc);
+            return null;
+        }
+        if (shaUrl == null) {
+            throw new IOException("Release " + tag + " hat keine Prüfsumme zu " + jarName);
         }
         if (!jarUrl.startsWith(erlaubt) || !shaUrl.startsWith(erlaubt)) {
             throw new IOException("Unerwartete Download-Adresse");
@@ -252,7 +284,7 @@ public final class AutoUpdate {
 
     private static void bereitMelden(Path eigene, Path fertig) {
         String v = neueVersion;
-        String jarName = "handymod-" + v + ".jar";
+        String jarName = jarName(v);
         HandyErweiterung.LOG.info("[HandyMod-Update] {} bereit, Installation beim Beenden", jarName);
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) {
@@ -264,11 +296,13 @@ public final class AutoUpdate {
     }
 
     /** Für Tests. */
-    static void testEinstellen(String apiBasis, String erlaubtePraefix, String repoName, String aktuelleVersion) {
+    static void testEinstellen(String apiBasis, String erlaubtePraefix, String repoName, String aktuelleVersion, String mcVersion) {
         api = apiBasis;
         erlaubt = erlaubtePraefix;
         repo = repoName;
         version = aktuelleVersion;
+        mc = mcVersion;
+        eingebaut = true;
         stand = Stand.AKTUELL;
         bereit = null;
         neueVersion = null;
@@ -390,10 +424,12 @@ public final class AutoUpdate {
         try (var liste = Files.list(ordner)) {
             for (Path p : liste.toList()) {
                 String n = p.getFileName().toString();
-                if (!n.startsWith("handymod-") || !n.endsWith(".jar.neu")) {
+                String ende = jarName("") + ".neu"; // andere Minecraft-Versionen können denselben mods-Ordner benutzen
+                ende = ende.substring("handymod-".length());
+                if (!n.startsWith("handymod-") || !n.endsWith(ende)) {
                     continue;
                 }
-                String v = n.substring("handymod-".length(), n.length() - ".jar.neu".length());
+                String v = n.substring("handymod-".length(), n.length() - ende.length());
                 if (Version.neuer(v, version)) {
                     neueVersion = v;
                     bereit = p;
@@ -410,6 +446,11 @@ public final class AutoUpdate {
     }
 
     // ------------------------------------------------------------------ Hilfen
+
+    /** Dateiname im Release, z. B. {@code handymod-0.21.0+mc26.3.jar}. */
+    static String jarName(String v) {
+        return "handymod-" + v + "+mc" + mc + ".jar";
+    }
 
     /** Pfad der laufenden HandyMod-JAR (leer in der Entwicklungsumgebung). */
     static Optional<Path> eigeneJar() {

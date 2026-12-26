@@ -9,7 +9,7 @@ import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.ArrayList;
 import java.util.List;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Browser-App im Safari-Stil: oben die Webseite, unten Adressleiste und Knöpfe.
@@ -362,20 +362,20 @@ public final class BrowserSeite implements Seite {
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
         if (adressleiste.fokus()) {
-            if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+            if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
                 String text = adressleiste.text();
                 adressleiste.fokus(false);
                 Browser.oeffnen(text);
                 return true;
             }
-            if (taste == GLFW.GLFW_KEY_ESCAPE) {
+            if (taste == InputConstants.KEY_ESCAPE) {
                 adressleiste.fokus(false);
                 return true;
             }
             return adressleiste.taste(taste, mods);
         }
         if (seitenFokus && Browser.instanz() instanceof Browser.Tab t) {
-            if (taste == GLFW.GLFW_KEY_ESCAPE) {
+            if (taste == InputConstants.KEY_ESCAPE) {
                 seitenFokus = false;
                 t.browser.setFocus(false);
                 return true;

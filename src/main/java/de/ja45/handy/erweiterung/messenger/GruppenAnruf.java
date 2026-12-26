@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.Fassung;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
@@ -23,7 +24,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
 /**
@@ -689,7 +689,11 @@ public final class GruppenAnruf {
         List<Teilnehmer> da = andere();
         for (Teilnehmer t : da) {
             if (t.kann() >= 8) {
+                boolean neu = !g.kennt(t.name());
                 g.dazu(t.name(), Relay.freund(t.name()) != null);
+                if (neu) {
+                    g.gezeigt(t.name(), 1); // bis sein Bild wirklich zu sehen ist, reicht das kleinste
+                }
             }
         }
         for (String n : g.dabei()) {
@@ -719,7 +723,7 @@ public final class GruppenAnruf {
             }
             if (klingelTakt++ % 40 == 0 && !Mitteilungen.nichtStoeren()) {
                 Minecraft.getInstance().getSoundManager().play(
-                        SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.35f, 0.8f));
+                        Fassung.klang(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.35f, 0.8f));
             }
         }
     }

@@ -8,6 +8,9 @@ public final class Stufen {
     public static final int AUTO = 1;
     public static final int SCHARF = 2;
 
+    /** So viele Bilder reichen, solange beim anderen niemand hinsieht (Handy zu, andere Seite offen). */
+    private static final int UNGESEHEN_FPS = 15;
+
     private static final int[][] AB_KBIT = {
         {0, 200, 600, 9999, 9999}, // Sparen
         {0, 200, 550, 1400, 2600}, // Automatisch: erst flüssig, dann scharf
@@ -63,6 +66,9 @@ public final class Stufen {
             fps = 30;
         } else {
             fps = kbit >= (war60 ? 1000 : 1300) ? 60 : kbit >= 200 ? 30 : 20;
+        }
+        if (wunsch <= 1) {
+            fps = Math.min(fps, UNGESEHEN_FPS); // jedes Bild kostet hier und drüben Rechenzeit
         }
         // Minecraft selbst geht vor: läuft es zäh, gibt es weniger Kamerabilder
         if (spielFps > 0) {

@@ -96,7 +96,8 @@ public final class TikTok {
         if (da != sichtbar) {
             sichtbar = da;
             seite.pause(!da);
-            tab.browser.getCefBrowser().setWindowVisibility(da); // unsichtbar zeichnet Chromium nicht
+            tab.browser.getCefBrowser().setWindowVisibility(da);
+            tab.browser.getCefBrowser().setWindowlessFrameRate(da ? 30 : 1); // unsichtbar zeichnet Chromium sonst einfach weiter
             vorratWeg = false;
         }
         if (!da && !vorratWeg && ohneBild > VORRAT) {

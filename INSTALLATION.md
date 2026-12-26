@@ -2,10 +2,10 @@
 
 ## Für Spieler (fertige JAR)
 
-1. **Minecraft 1.21.11** mit **Fabric Loader ≥ 0.20.1** und **Fabric API**.
-2. Das neueste Release herunterladen: https://github.com/Commander9898/HandyMod/releases/latest. Die Datei `handymod-<version>.jar`
-   in den `mods`-Ordner legen und jede ältere `handymod-*.jar` löschen. Eine `handymod-erweiterung-*.jar` darf nicht zusätzlich
-   drin liegen, sie steckt schon in der HandyMod.
+1. **Minecraft 26.3 oder 26.4** mit **Fabric Loader ≥ 0.20.1** und **Fabric API**.
+2. Die Datei für deine Minecraft-Version in den `mods`-Ordner legen, also `handymod-<version>+mc26.3.jar` oder
+   `handymod-<version>+mc26.4.jar`, und jede ältere `handymod-*.jar` löschen. Eine `handymod-erweiterung-*.jar` darf nicht
+   zusätzlich drin liegen, sie steckt schon in der HandyMod.
 3. Minecraft starten. `H` öffnet das Handy, mit gedrückter linker `Alt`-Taste bedienst du es mit der Maus. Weitere Apps gibt es
    im AppStore.
 
@@ -20,28 +20,24 @@ Alles liegt in `.minecraft/config/handymod-erweiterung/` (Apps, Messenger, Spiel
 
 ## Für Entwickler (selbst bauen)
 
-Voraussetzungen:
-
-- **JDK 25** zum *Ausführen* von Gradle, weil Fabric Loom 1.19.7 Java 25 verlangt. Kompiliert wird trotzdem für Java 21.
-- Internet für den ersten Build (Minecraft, Mappings, Fabric API)
+Voraussetzungen: **JDK 25** und Internet für den ersten Build (Minecraft, Fabric API).
 
 ```bash
-cd HandyMod-Extension
-./gradlew build                 # JUnit-Tests + build/libs/handymod-0.3.3.jar (HandyMod mit Erweiterung)
-./gradlew handyModJar           # nur die fertige HandyMod-JAR bauen
-./gradlew test                  # nur JUnit-Tests (51 Tests)
-./gradlew runClient             # Minecraft mit HandyMod + Erweiterung starten
-./gradlew runClientGameTest     # In-Game-Test (unter Linux ohne Bildschirm: xvfb-run ./gradlew runClientGameTest)
+./gradlew build -Pmc=26.3               # JUnit-Tests + build/libs/handymod-<version>+mc26.3.jar
+./gradlew build -Pmc=26.4               # dasselbe für 26.4
+./gradlew runClient -Pmc=26.4           # Minecraft mit der Mod starten
+./gradlew runClientGameTest -Pmc=26.4   # In-Game-Test
 ```
 
-Unter Windows `gradlew.bat` statt `./gradlew` verwenden.
+Ohne `-Pmc` gilt die Version aus `gradle.properties`. Unter Windows `gradlew.bat` statt `./gradlew` verwenden.
 
-### Gegen eine neue HandyMod-Version bauen
+Der In-Game-Test braucht unter Linux keinen Bildschirm, wenn `SDL_VIDEO_DRIVER=offscreen` gesetzt ist. Mit
+`HANDY_RELAY_JAR=<Pfad zur handymod-relay-*.jar>` prüft er auch Messenger und Anrufe über einen lokalen Relay-Server. Beide
+Versionen teilen sich den Ordner `build/run`, die In-Game-Tests also nacheinander starten.
 
-1. Neue `handymod-X.Y.Z.jar` und ihre eingebetteten `kern-X.Y.Z.jar` und `protokoll-X.Y.Z.jar` (aus `META-INF/jars/`) nach `libs/` kopieren.
-2. In `gradle.properties` `handymod_jar` und `handymod_neue_version` anpassen.
-3. `./gradlew build`
+### Eine weitere Minecraft-Version
 
-Beim Konfigurieren erzeugt das Build automatisch `libs/basis/handymod-X.Y.Z-basis.jar`: die HandyMod **ohne** die eingebaute Erweiterung. Dagegen wird kompiliert und getestet, damit die Klassen nicht doppelt geladen werden. `handyModJar` setzt danach HandyMod und neue Erweiterung wieder zu einer JAR zusammen.
-
-Weiter geht es in **INTEGRATION.md**.
+1. `versionen/<mc>.properties` anlegen.
+2. `src/mc<mc>/java` von der nächstgelegenen Version kopieren und anpassen (`Grafik`, `BildTextur`, `Fassung`, `Bildschirm`,
+   `WeltEreignisse`).
+3. `./gradlew build -Pmc=<mc>` und den In-Game-Test laufen lassen: Mixins fallen erst beim Start des Spiels auf.

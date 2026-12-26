@@ -102,13 +102,13 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             mc.options.framerateLimit().set(15);
         });
         try (TestSingleplayerContext welt = ctx.worldBuilder().create()) {
-            welt.getClientWorld().waitForChunksRender();
+            welt.getConnection().waitForChunksRender();
             // 1280×720 mit GUI-Größe 2 entspricht in GUI-Einheiten 1920×1080 mit GUI-Größe 3 (360 Einheiten hoch).
             // Unten wird zusätzlich eine schmale Variante (GUI 3 = 240 Einheiten, wie 1080p mit GUI 4) geprüft.
             ctx.getInput().resizeWindow(1280, 720);
             ctx.runOnClient(mc -> {
                 mc.options.guiScale().set(2);
-                mc.resizeDisplay();
+                mc.resizeGui();
             });
             ctx.waitTicks(20);
             welt.getServer().runCommand("time set day");
@@ -579,7 +579,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.waitTicks(20);
             ctx.runOnClient(mc -> HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.werkzeuge.zeit.WetterSeite()));
             ctx.waitTicks(8);
-            long tick = ctx.computeOnClient(mc -> mc.level.getDayTime() % 24000);
+            long tick = ctx.computeOnClient(mc -> mc.level.getOverworldClockTime() % 24000);
             pruefen("Wetter: Uhrzeit vom Server (" + tick + ")", tick >= 6000 && tick < 6400);
             pruefen("Wetter: Mittag erkannt", new de.ja45.handy.erweiterung.werkzeuge.zeit.SpielZeit(tick).tageszeitName().equals("Mittag"));
             ctx.takeScreenshot("wz_10_wetter_tag");
@@ -654,12 +654,12 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             String altBed2 = ctx.computeOnClient(mc -> HandyMod.einstellungen().bedienen);
             ctx.runOnClient(mc -> {
                 HandyMod.einstellungen().bedienen = "umschalten";
-                mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+                mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
             });
             ctx.waitTicks(20);
             ctx.takeScreenshot("kamera_04_selfie_bedienen");
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 HandyMod.einstellungen().bedienen = altBed2;
                 de.ja45.handy.erweiterung.kamera.KameraLive.umschalten();
                 mc.player.setYRot(-90);
@@ -735,9 +735,9 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             int[] lichtWerte = ctx.computeOnClient(mc -> {
                 net.minecraft.core.BlockPos ziel = net.minecraft.core.BlockPos.containing(mc.player.getEyePosition()
                         .add(mc.player.getViewVector(1f).scale(5)));
-                int ohne = net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, ziel);
+                int ohne = net.minecraft.util.LightCoordsUtil.getLightCoords(mc.level, ziel);
                 de.ja45.handy.erweiterung.taschenlampe.Taschenlampe.setzen(true);
-                int mit = net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, ziel);
+                int mit = net.minecraft.util.LightCoordsUtil.getLightCoords(mc.level, ziel);
                 return new int[] {(ohne >> 4) & 0xF, (mit >> 4) & 0xF};
             });
             pruefen("Taschenlampe: Blocklicht " + lichtWerte[0] + " → " + lichtWerte[1], lichtWerte[1] > lichtWerte[0] && lichtWerte[1] >= 10);
@@ -1014,7 +1014,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                     HandyMod.anzeige().umschalten();
                 }
                 HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.werkzeuge.rechner.RechnerSeite());
-                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+                mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             });
             ctx.waitTicks(10);
             int[] lageInv = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.hand.InventarHandy.lage());
@@ -1024,13 +1024,13 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 int skala = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
                 String seiteVorher = ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle().getClass().getSimpleName());
                 ctx.getInput().setCursorPos((lageInv[0] + lageInv[2] / 2.0) * skala, (lageInv[1] + lageInv[3] / 2.0) * skala);
-                ctx.getInput().pressMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
                 ctx.waitTicks(3);
                 String nachher = ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle().getClass().getSimpleName());
                 pruefen("Inventar: Maus bedient das Handy (" + seiteVorher + " → " + nachher + ")", !seiteVorher.equals(nachher));
-                pruefen("Inventar bleibt offen", ctx.computeOnClient(mc -> mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen));
+                pruefen("Inventar bleibt offen", ctx.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen));
             }
-            ctx.runOnClient(mc -> mc.setScreen(null));
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
             ctx.waitTicks(5);
 
             // 5e) Hand hält das Handy
@@ -1053,7 +1053,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             String altBedienen = ctx.computeOnClient(mc -> HandyMod.einstellungen().bedienen);
             ctx.runOnClient(mc -> {
                 HandyMod.einstellungen().bedienen = "umschalten";
-                mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+                mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
             });
             ctx.waitTicks(15);
             pruefen("Hand: beim Bedienen flach", ctx.computeOnClient(mc ->
@@ -1063,7 +1063,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.waitTicks(5);
             ctx.takeScreenshot("hand_01d_bedienen_liste");
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 HandyMod.einstellungen().bedienen = altBedienen;
             });
             ctx.waitTicks(15);
@@ -1100,7 +1100,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
 
             // 7) Family-Link-App öffnen (mit Code)
             ctx.runOnClient(mc -> {
-                mc.gui.getChat().clearMessages(false);
+                mc.gui.hud.getChat().clearMessages(false);
                 HandyIntegration.oeffnen(new FamilyLinkSeite());
             });
             ctx.waitTicks(10);
@@ -1223,7 +1223,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             // 14b) Schmales Handy (GUI-Größe 3 bei 720p): gleiche Seiten müssen lesbar bleiben
             ctx.runOnClient(mc -> {
                 mc.options.guiScale().set(3);
-                mc.resizeDisplay();
+                mc.resizeGui();
                 HandyIntegration.oeffnen(new AppStoreSeite());
             });
             ctx.waitTicks(10);
@@ -1236,7 +1236,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.takeScreenshot("18_schmal_berechtigungen");
             ctx.runOnClient(mc -> {
                 mc.options.guiScale().set(2);
-                mc.resizeDisplay();
+                mc.resizeGui();
             });
 
             // 15) Speicherung auf der Festplatte
@@ -1352,7 +1352,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             pruefen("0.15-Test ohne Ausnahme (" + w.toString().lines().limit(4).toList() + ")", false);
         } finally {
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 HandyMod.einstellungen().bedienen = altBed;
                 if (!HandyMod.anzeige().offen()) {
                     HandyMod.anzeige().umschalten();
@@ -1596,7 +1596,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             String ich = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.messenger.Relay.ich());
             welt.getServer().runCommand("time set noon");
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 HandyMod.einstellungen().position = "links";
                 mc.player.setYRot(40);
                 mc.player.setXRot(4);
@@ -1639,7 +1639,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             pruefen("0.17 Anrufe: du siehst Finn", ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.messenger.Anrufe.gegenueberAktiv()));
             // Einzelheiten antippen
             ctx.runOnClient(mc -> HandyMod.einstellungen().bedienen = "umschalten");
-            ctx.runOnClient(mc -> mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige())));
+            ctx.runOnClient(mc -> mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige())));
             ctx.waitTicks(10);
             float faktor = ctx.computeOnClient(mc -> ((de.ja45.handy.erweiterung.mixin.HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$faktor());
             float[] schild = flaechen(ctx).stream().filter(f -> Math.abs(f[3] - 15 * faktor) < 1).findFirst().orElse(null);
@@ -1674,7 +1674,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             pruefen("0.17 Anrufe: dein Mikrofon kommt bei Finn an (" + da + " Blöcke)", da > 40);
             // Handy zu: das Bild läuft weiter
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 HandyMod.anzeige().umschalten();
             });
             ctx.waitTicks(20);
@@ -1754,7 +1754,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             de.ja45.handy.erweiterung.messenger.ton.Ton.testMikrofon = null;
             de.ja45.handy.erweiterung.messenger.ton.Ton.testLautsprecher = null;
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 HandyMod.einstellungen().bedienen = altBed;
                 if (de.ja45.handy.erweiterung.messenger.Anrufe.zustand() != de.ja45.handy.erweiterung.messenger.Anrufe.Zustand.KEINER) {
                     de.ja45.handy.erweiterung.messenger.Anrufe.auflegen();
@@ -1778,7 +1778,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.getInput().resizeWindow(1920, 1080);
             ctx.runOnClient(mc -> {
                 mc.options.guiScale().set(3);
-                mc.resizeDisplay();
+                mc.resizeGui();
                 de.ja45.handy.erweiterung.visuals.Visuals.setzenAn("watermark", false);
                 HandyMod.einstellungen().position = "rechts";
                 if (HandyMod.anzeige().offen()) {
@@ -1824,7 +1824,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             finn.warte("neuer_freund");
             ctx.waitTicks(130); // Mitteilungen dazu sind wieder weg
             ctx.runOnClient(mc -> {
-                mc.gui.getChat().clearMessages(true);
+                mc.gui.hud.getChat().clearMessages(true);
                 HandyMod.anzeige().umschalten();
                 HandyMod.anzeige().home();
                 HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.messenger.AnrufSeite());
@@ -1921,7 +1921,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 String n = pack == null ? "ohne" : pack.replaceAll("[^A-Za-z].*", "").toLowerCase(java.util.Locale.ROOT);
                 shader(ctx, pack);
                 ctx.runOnClient(mc -> {
-                    mc.setScreen(null);
+                    mc.gui.setScreen(null);
                     HandyMod.einstellungen().position = "rechts";
                     mc.player.setYRot(40);
                     mc.player.setXRot(4);
@@ -2032,7 +2032,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
     private void bedienen(ClientGameTestContext ctx) {
         ctx.runOnClient(mc -> {
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(15);
     }
@@ -2057,7 +2057,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> de.ja45.handy.erweiterung.messenger.SchirmGross.umschalten());
         ctx.waitTicks(40);
         ctx.takeScreenshot("schirm18_03_gross");
-        ctx.runOnClient(mc -> mc.setScreen(null)); // Handy wieder schräg in der Hand
+        ctx.runOnClient(mc -> mc.gui.setScreen(null)); // Handy wieder schräg in der Hand
         ctx.waitTicks(20);
         ctx.takeScreenshot("schirm18_03b_gross_schraeg");
         int[] gross = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.messenger.SchirmGross.flaeche());
@@ -2065,14 +2065,14 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         pruefen("0.18 Teilen: groß neben dem schräg gehaltenen Handy (" + java.util.Arrays.toString(gross) + " von " + breiteGui + ")",
                 gross != null && gross[2] > breiteGui * 0.4 && gross[0] + gross[2] < breiteGui * 0.68);
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.anzeige().umschalten();
         });
         ctx.waitTicks(20);
         ctx.takeScreenshot("schirm18_04_handy_zu");
         ctx.runOnClient(mc -> {
             de.ja45.handy.erweiterung.messenger.SchirmGross.umschalten();
-            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         });
         ctx.waitTicks(40);
         finn.bildSpeichern("schirm18_bild_inventar");
@@ -2082,7 +2082,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         pruefen("0.18 Teilen: läuft mit offenem Inventar und geschlossenem Handy weiter", finn.bilder.get() > vorher + 5);
         // Handy wieder auf: der Sperrbildschirm zeigt „Bildschirm geteilt“ mit Stopp
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.anzeige().umschalten();
         });
         bedienen(ctx);
@@ -2093,7 +2093,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.waitTicks(40);
         pruefen("0.18 Teilen: beendet, Kamera wieder im Hochformat (" + finn.b + "×" + finn.h + ")",
                 ctx.computeOnClient(mc -> !de.ja45.handy.erweiterung.messenger.Anrufe.bildschirm()) && finn.h > finn.b);
-        ctx.runOnClient(mc -> mc.setScreen(null));
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
     }
 
     /** 0.18: Aus einem Sprachanruf heraus teilen, und Finn schaltet seine Kamera dazu. */
@@ -2160,7 +2160,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.waitTicks(20);
         ctx.takeScreenshot("schirm18_13_gruppe_gross");
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             de.ja45.handy.erweiterung.messenger.GruppenAnruf.verlassen();
         });
         ctx.waitTicks(10);
@@ -2189,7 +2189,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         String altPos = ctx.computeOnClient(mc -> HandyMod.einstellungen().position);
         welt.getServer().runCommand("time set noon");
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = "umschalten";
             HandyMod.einstellungen().position = "links";
             mc.player.setYRot(40);
@@ -2215,7 +2215,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         selfieFoto(ctx, "arm_foto_03_blick_hoch");
         ctx.runOnClient(mc -> {
             mc.player.setXRot(0);
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(15);
         ctx.takeScreenshot("arm_04_selfie_bedienen");
@@ -2231,13 +2231,13 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         double my = (knopf[1] - 90) * skala;
         ctx.getInput().setCursorPos(mx, my);
         ctx.waitTicks(3);
-        ctx.getInput().holdMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
         for (int i = 1; i <= 6; i++) {
             ctx.getInput().setCursorPos(mx + i * 7 * skala, my - i * 4 * skala);
             ctx.waitTicks(2);
         }
-        ctx.getInput().releaseMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(12);
         float nachher = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.kamera.SelfieWinkel.seite());
         ctx.takeScreenshot("arm_05_gezogen");
@@ -2249,7 +2249,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         welt.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_sword");
         welt.getServer().runCommand("item replace entity @a weapon.offhand with minecraft:totem_of_undying");
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.anzeige().home();
         });
         ctx.waitTicks(35);
@@ -2356,7 +2356,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             }
             HandyMod.anzeige().home();
             de.ja45.handy.erweiterung.ui.NeueStartSeite.nachOben();
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(20);
         ctx.takeScreenshot("neu15_01_start_mit_lupe");
@@ -2393,7 +2393,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         List<String> re = ctx.computeOnClient(mc -> ((de.ja45.handy.erweiterung.ui.SuchSeite) HandyMod.anzeige().aktuelle()).testTreffer());
         pruefen("Suche rechnet " + re, re.contains("Rechnen: = 197"));
         ctx.runOnClient(mc -> ((de.ja45.handy.erweiterung.ui.SuchSeite) HandyMod.anzeige().aktuelle()).testSuchen("karte"));
-        ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER);
+        ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
         ctx.waitTicks(5);
         pruefen("Suche: Enter öffnet den ersten Treffer", ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle() instanceof de.ja45.handy.erweiterung.werkzeuge.karte.KarteSeite));
 
@@ -2427,7 +2427,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.waitTicks(8);
         ctx.takeScreenshot("neu15_09_snake_start");
         var snake = de.ja45.handy.erweiterung.spiele.snake.SnakeSeite.spiel();
-        ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_UP);
+        ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_UP);
         ctx.waitTicks(12);
         pruefen("Snake: Pfeiltaste startet und lenkt", snake.richtung() == de.ja45.handy.erweiterung.spiele.snake.SnakeSpiel.Richtung.HOCH
                 && snake.zustand() == de.ja45.handy.erweiterung.spiele.snake.SnakeSpiel.Zustand.LAEUFT);
@@ -2446,7 +2446,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             HandyIntegration.oeffnen(huhn);
         });
         ctx.waitTicks(4);
-        ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE);
+        ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_SPACE);
         ctx.waitTicks(2);
         pruefen("Flatterhuhn: Leertaste fliegt los, Spieler springt nicht", huhn.spiel().zustand() != FlatterhuhnSpiel.Zustand.BEREIT
                 && ctx.computeOnClient(mc -> mc.player.onGround()));
@@ -2457,7 +2457,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.spiele.zwei048.Seite2048());
         });
         ctx.waitTicks(6);
-        int[] tasten = {org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT, org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN};
+        int[] tasten = {com.mojang.blaze3d.platform.InputConstants.KEY_LEFT, com.mojang.blaze3d.platform.InputConstants.KEY_DOWN, com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT, com.mojang.blaze3d.platform.InputConstants.KEY_DOWN};
         for (int i = 0; i < 48; i++) {
             ctx.getInput().pressKey(tasten[i % 4]);
             ctx.waitTicks(1);
@@ -2470,7 +2470,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
 
         // Ziel-Pfeil im Spiel, Handy zu
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             de.ja45.handy.erweiterung.werkzeuge.karte.Karte.wegpunkte().stream().filter(w -> w.name.equals("Kartenraum")).findFirst()
                     .ifPresent(de.ja45.handy.erweiterung.werkzeuge.karte.Karte::zielSetzen);
             HandyMod.anzeige().umschalten();
@@ -3171,7 +3171,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 de.ja45.handy.erweiterung.messenger.SnapKamera.filter = de.ja45.handy.erweiterung.messenger.Filter.NETHER;
                 HandyMod.anzeige().home();
                 HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.messenger.MessengerSeite(1));
-                mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+                mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
             });
             ctx.waitTicks(15);
             ctx.takeScreenshot("snap_04_kamera_filter");
@@ -3257,7 +3257,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             });
             java.nio.file.Path snap = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.messenger.SnapKamera.galerie().get(0));
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 HandyMod.einstellungen().bedienen = altBedSnap;
             });
             try {
@@ -3479,7 +3479,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             var s = new de.ja45.handy.erweiterung.messenger.AnrufSeite();
             HandyIntegration.oeffnen(s);
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(a));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(a));
             return s;
         });
         ctx.waitTicks(5);
@@ -3508,7 +3508,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             var a = HandyMod.anzeige();
             a.umschalten();
             a.umschalten();
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(a));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(a));
         });
         ctx.waitTicks(8);
         boolean sperre = ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle() instanceof de.ja45.handy.mod.ui.seiten.SperrSeite);
@@ -3538,7 +3538,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 && ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle() == anruf
                         && de.ja45.handy.erweiterung.mitteilungen.Zentrale.ebene() == de.ja45.handy.erweiterung.mitteilungen.Zentrale.Ebene.KEINE));
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
         });
         ctx.waitTicks(2);
@@ -3550,7 +3550,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         var seite = ctx.computeOnClient(mc -> HandyMod.anzeige().aktuelle());
         ctx.runOnClient(mc -> {
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(5);
         float faktor = ctx.computeOnClient(mc -> ((de.ja45.handy.erweiterung.mixin.HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$faktor());
@@ -3569,7 +3569,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.waitTicks(3);
         pruefen("FaceTime: nochmal antippen tauscht zurück", seite instanceof de.ja45.handy.erweiterung.messenger.AnrufSeite a2 && !a2.getauscht());
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
         });
         ctx.waitTicks(2);
@@ -3595,7 +3595,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> {
             HandyMod.anzeige().home();
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         max.senden("{\"t\":\"gruppenanruf_start\",\"gruppe\":\"" + gid + "\",\"id\":\"grpanruf01\",\"video\":true}");
         ctx.waitTicks(20);
@@ -3730,7 +3730,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         pruefen("Gruppenanruf: vorbei, wenn alle weg sind", ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.messenger.GruppenAnruf.laufend(gid) == null
                 && !de.ja45.handy.erweiterung.messenger.GruppenAnruf.aktiv()));
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
             HandyMod.anzeige().home();
         });
@@ -3752,7 +3752,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             HandyMod.anzeige().home();
             HandyIntegration.oeffnen(new de.ja45.handy.mod.ui.seiten.EinstellungenSeite());
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(10);
         ctx.takeScreenshot("audio_01_einstellungen");
@@ -3800,7 +3800,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 + de.ja45.handy.erweiterung.messenger.ton.TonEinstellungen.ausgaben().size());
         ergebnisZeile("Audio: " + geraete + " Audiogeräte im Test-System gefunden (ohne Soundkarte meist 0)");
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
             HandyMod.anzeige().home();
         });
@@ -4200,7 +4200,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         double skala = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
         ctx.getInput().setCursorPos(start[0] * skala, start[1] * skala);
         ctx.waitTick();
-        ctx.getInput().holdMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTick();
         int schritte = 10;
         for (int i = 0; i < schritte; i++) {
@@ -4208,7 +4208,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.waitTick();
         }
         ctx.waitTick();
-        ctx.getInput().releaseMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 
@@ -4217,7 +4217,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         double skala = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
         ctx.getInput().setCursorPos((f[0] + f[2] / 2.0) * skala, (f[1] + f[3] / 2.0) * skala);
         ctx.waitTick();
-        ctx.getInput().pressMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(4);
     }
 
@@ -4228,8 +4228,8 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             de.ja45.handy.erweiterung.mitteilungen.Zentrale.schliessen();
             HandyMod.anzeige().home();
             HandyIntegration.oeffnen(neu.get());
-            if (!(mc.screen instanceof de.ja45.handy.mod.ui.BedienScreen)) {
-                mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            if (!(mc.gui.screen() instanceof de.ja45.handy.mod.ui.BedienScreen)) {
+                mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
             }
         });
         oeffnen.run();
@@ -4255,7 +4255,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             }
         }
         ergebnisZeile("Knöpfe " + name + ": " + alle.size() + " Flächen, ohne Wirkung:" + (tot == 0 ? " keine" : tote.toString()));
-        ctx.runOnClient(mc -> mc.setScreen(null));
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
     }
 
     private void messengerKnoepfe(ClientGameTestContext ctx) {
@@ -4266,7 +4266,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             de.ja45.handy.erweiterung.kamera.KameraLive.setzeSelfie(false);
             HandyMod.anzeige().home();
             HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.messenger.MessengerSeite(1));
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(15);
         float[] dreh = flaechen(ctx).stream().filter(f -> Math.abs(f[2] - f[3]) < 0.5f)
@@ -4281,7 +4281,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         } else {
             pruefen("Messenger: Kamera-drehen-Knopf gefunden", false);
         }
-        ctx.runOnClient(mc -> mc.setScreen(null));
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
         // sofort nach dem Öffnen klicken, solange das Handy noch schräg in der Hand liegt
         if (dreh != null) {
             ctx.runOnClient(mc -> {
@@ -4290,19 +4290,19 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 mc.player.setYRot(30);
             });
             ctx.waitTicks(20);
-            ctx.runOnClient(mc -> mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige())));
+            ctx.runOnClient(mc -> mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige())));
             ctx.waitTick();
             float schraeg = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.hand.HandHalter.lage().schraeg());
             double[] sicht = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.hand.HandHalter.sichtbarePosition(dreh[0] + dreh[2] / 2.0, dreh[1] + dreh[3] / 2.0));
             ctx.takeScreenshot("knopf_kamera_schraeg");
             double skalaS = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
             ctx.getInput().setCursorPos(sicht[0] * skalaS, sicht[1] * skalaS);
-            ctx.getInput().pressMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             ctx.waitTicks(4);
             pruefen("Messenger: Kamera drehen trifft auch, solange das Handy noch schräg liegt (schräg " + String.format("%.2f", schraeg) + ")",
                     ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.kamera.KameraLive.selfie()));
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 de.ja45.handy.erweiterung.kamera.KameraLive.setzeSelfie(false);
             });
             ctx.waitTicks(5);
@@ -4437,7 +4437,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> {
                 de.ja45.handy.erweiterung.browser.Browser.oeffnen(basis + "/");
                 HandyMod.einstellungen().bedienen = "umschalten";
-                mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+                mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
             });
             // Chromium herunterladen und starten (beim ersten Mal kann das dauern)
             long bis = System.currentTimeMillis() + 15 * 60_000L;
@@ -4478,7 +4478,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             });
             mausKlick(ctx, feld);
             ctx.getInput().typeChars("hallo");
-            ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER);
+            ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
             ctx.waitTicks(60);
             ctx.takeScreenshot("browser_05_getippt");
             String nachTippen = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.browser.Browser.adresse());
@@ -4535,11 +4535,11 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> {
                 // vorhandenen Text löschen
                 for (int i = 0; i < 80; i++) {
-                    HandyMod.anzeige().taste(org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE, 0, true);
+                    HandyMod.anzeige().taste(com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE, 0, true);
                 }
             });
             ctx.getInput().typeChars("127.0.0.1:" + server.getAddress().getPort() + "/geklickt");
-            ctx.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER);
+            ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
             ctx.waitTicks(60);
             String perLeiste = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.browser.Browser.adresse());
             pruefen("Browser: Adressleiste öffnet eingetippte Adresse (" + perLeiste + ")", perLeiste.endsWith("/geklickt"));
@@ -4551,7 +4551,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 server.stop(0);
             }
             ctx.runOnClient(mc -> {
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 de.ja45.handy.erweiterung.browser.Browser.startseite();
                 HandyMod.anzeige().home();
             });
@@ -4608,7 +4608,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             HandyMod.anzeige().home();
             HandyIntegration.oeffnen(seite);
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(15);
         // + der ersten Zelle mit der echten Maus: runde 18er-Fläche ganz rechts, oberste Zeile darunter
@@ -4628,7 +4628,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         pruefen("Zähler: drei Zellen, neue starten bei 0", ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.werkzeuge.zaehler.Zaehler.zellen().size() == 3
                 && de.ja45.handy.erweiterung.werkzeuge.zaehler.Zaehler.zellen().get(2).wert == 0));
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.anzeige().home();
         });
         ctx.waitTicks(3);
@@ -4643,7 +4643,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             HandyMod.anzeige().home();
             HandyIntegration.oeffnen(seite);
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(15);
         float faktor = ctx.computeOnClient(mc -> ((de.ja45.handy.erweiterung.mixin.HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$faktor());
@@ -4663,7 +4663,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.waitTicks(3);
         pruefen("Server-Info: Spielerliste klappt wieder zu", !seite.listeOffen());
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
             var a = HandyMod.anzeige();
             a.home();
@@ -4677,7 +4677,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
     private void fuchsTest(ClientGameTestContext ctx, TestSingleplayerContext welt) {
         pruefen("Fuchs-Zähler: App registriert", ErweiterungsApps.registry().app("fuchszaehler").isPresent());
         int[] chunk = ctx.computeOnClient(mc -> {
-            var c = new net.minecraft.world.level.ChunkPos(mc.player.blockPosition());
+            var c = net.minecraft.world.level.ChunkPos.containing(mc.player.blockPosition());
             return new int[] {c.getMinBlockX(), c.getMinBlockZ(), mc.player.getBlockY()};
         });
         int y = chunk[2];
@@ -4730,7 +4730,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             HandyMod.anzeige().home();
             HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.werkzeuge.fuchs.FuchsZaehlerSeite());
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(15);
         ctx.takeScreenshot("fuchs_03_app");
@@ -4754,7 +4754,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.waitTicks(5);
         ctx.takeScreenshot("fuchs_04_app_nur_app");
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
             var a = HandyMod.anzeige();
             a.home();
@@ -4784,7 +4784,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             HandyMod.anzeige().home();
             HandyIntegration.oeffnen(new de.ja45.handy.erweiterung.visuals.ui.VisualsSeite());
             HandyMod.einstellungen().bedienen = "umschalten";
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(15);
         ctx.takeScreenshot("vis_01_app");
@@ -4839,7 +4839,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.waitTicks(8);
         ctx.takeScreenshot("vis_05_freunde");
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
             var a = HandyMod.anzeige();
             a.home();
@@ -4925,23 +4925,23 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
         // HUD-Editor: Watermark mit echter Maus ziehen, Mausrad skaliert
-        ctx.runOnClient(mc -> mc.setScreen(new de.ja45.handy.erweiterung.visuals.hud.HudEditor()));
+        ctx.runOnClient(mc -> mc.gui.setScreen(new de.ja45.handy.erweiterung.visuals.hud.HudEditor()));
         ctx.waitTicks(8);
         ctx.takeScreenshot("vis_20_hud_editor");
-        int[] wm = ctx.computeOnClient(mc -> mc.screen instanceof de.ja45.handy.erweiterung.visuals.hud.HudEditor ed
+        int[] wm = ctx.computeOnClient(mc -> mc.gui.screen() instanceof de.ja45.handy.erweiterung.visuals.hud.HudEditor ed
                 ? ed.flaechen().get("watermark") : null);
         double xVorher = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.visuals.Visuals.hud("watermark").x);
         if (wm != null) {
             double skala = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
             ctx.getInput().setCursorPos((wm[0] + 5) * skala, (wm[1] + 5) * skala);
             ctx.waitTick();
-            ctx.getInput().holdMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             ctx.waitTick();
             for (int i = 0; i < 10; i++) {
                 ctx.getInput().moveCursor(20 * skala, 12 * skala);
                 ctx.waitTick();
             }
-            ctx.getInput().releaseMouse(org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             ctx.waitTicks(3);
         }
         double xNachher = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.visuals.Visuals.hud("watermark").x);
@@ -4949,7 +4949,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         pruefen("Visuals: HUD-Element mit der Maus verschoben", wm != null && xNachher > xVorher + 0.05);
         double sVorher = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.visuals.Visuals.hud("watermark").skala);
         ctx.runOnClient(mc -> {
-            if (mc.screen instanceof de.ja45.handy.erweiterung.visuals.hud.HudEditor ed) {
+            if (mc.gui.screen() instanceof de.ja45.handy.erweiterung.visuals.hud.HudEditor ed) {
                 int[] r = ed.flaechen().get("watermark");
                 ed.mouseScrolled(r[0] + 3, r[1] + 3, 0, 1);
                 ed.mouseScrolled(r[0] + 3, r[1] + 3, 0, 1);
@@ -4959,7 +4959,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         pruefen("Visuals: Mausrad vergrößert HUD-Element", sNachher > sVorher + 0.05);
         ctx.waitTicks(3);
         ctx.takeScreenshot("vis_21_hud_editor_verschoben");
-        ctx.runOnClient(mc -> mc.setScreen(null));
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
         ctx.waitTicks(3);
 
         // Welt: eigene Zeit, Wetter, Himmel
@@ -4973,7 +4973,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             de.ja45.handy.erweiterung.visuals.Visuals.setzenAn("dummy", false);
         });
         ctx.waitTicks(20);
-        long zeit = ctx.computeOnClient(mc -> mc.level.getDayTime() % 24000);
+        long zeit = ctx.computeOnClient(mc -> mc.level.getOverworldClockTime() % 24000);
         float regen = ctx.computeOnClient(mc -> mc.level.getRainLevel(1f));
         boolean serverRegen = ctx.computeOnClient(mc -> mc.getSingleplayerServer().overworld().isRaining());
         ergebnisZeile("Visuals: Client-Zeit " + zeit + ", Regen " + regen + ", Server regnet: " + serverRegen);
@@ -5031,7 +5031,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             de.ja45.handy.erweiterung.mitteilungen.Mitteilungen.bannerWeg(); // ein Banner läge über den Knöpfen oben
             HandyMod.anzeige().home();
             de.ja45.handy.erweiterung.ui.NeueStartSeite.nachOben();
-            mc.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
+            mc.gui.setScreen(new de.ja45.handy.mod.ui.BedienScreen(HandyMod.anzeige()));
         });
         ctx.waitTicks(10);
         int seitenVorher = ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.ui.NeueStartSeite.seitenAnzahl());
@@ -5165,7 +5165,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
         pruefen("App-Übersicht: ✕ schließt eine App (" + vorZu + " → " + ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.ui.AppWechsel.liste().size()) + ")",
                 ctx.computeOnClient(mc -> de.ja45.handy.erweiterung.ui.AppWechsel.liste().size()) == vorZu - 1);
         ctx.runOnClient(mc -> {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             HandyMod.einstellungen().bedienen = altBed;
             de.ja45.handy.mod.ui.seiten.StartSeite.zusatzApps = alteZusatz;
             HandyMod.anzeige().home();

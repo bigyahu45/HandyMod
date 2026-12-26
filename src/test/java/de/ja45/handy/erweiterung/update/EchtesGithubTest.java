@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Nur auf Wunsch (HANDY_ECHT=1): echtes GitHub-Release abfragen und laden. */
+/** Nur auf Wunsch (HANDY_ECHT=1): echtes GitHub-Release abfragen und laden. Klappt erst, wenn es ein Release für 26.3 gibt. */
 @EnabledIfEnvironmentVariable(named = "HANDY_ECHT", matches = "1")
 class EchtesGithubTest {
     @TempDir
@@ -15,7 +15,7 @@ class EchtesGithubTest {
 
     @Test
     void laedtNeuesteVersion() throws Exception {
-        AutoUpdate.testEinstellen("https://api.github.com", "https://github.com/", "Commander9898/HandyMod", "0.3.4");
+        AutoUpdate.testEinstellen("https://api.github.com", "https://github.com/", "Commander9898/HandyMod", "0.3.4", "26.3");
         Path f = AutoUpdate.herunterladen(ordner);
         assertNotNull(f);
         System.out.println("[Echt] geladen: " + f.getFileName() + " " + java.nio.file.Files.size(f) + " Bytes");

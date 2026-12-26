@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.kamera;
 
+import de.ja45.handy.mod.Grafik;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -317,7 +318,7 @@ public final class KameraLive {
             zoomBild = false;
             return;
         }
-        RenderTarget haupt = mc.getMainRenderTarget();
+        RenderTarget haupt = mc.gameRenderer.mainRenderTarget();
         int w = haupt.width;
         int h = haupt.height;
         int ch = Math.round(h * 0.92f);
@@ -340,7 +341,7 @@ public final class KameraLive {
             selfieGueltig = true;
             bildNr++;
             if (mc.player != null) {
-                selfieAbstand = (float) mc.gameRenderer.getMainCamera().position().distanceTo(mc.player.getEyePosition());
+                selfieAbstand = (float) mc.gameRenderer.mainCamera().position().distanceTo(mc.player.getEyePosition());
             }
             if (!extra) {
                 // Auf dem Bildschirm das letzte normale Bild zeigen
@@ -378,7 +379,7 @@ public final class KameraLive {
 
     private static TextureTarget bereit(TextureTarget t, String name, int w, int h) {
         if (t == null) {
-            return new TextureTarget(name, w, h, false);
+            return Grafik.ziel(name, w, h, false);
         }
         if (t.width != w || t.height != h) {
             t.resize(w, h);

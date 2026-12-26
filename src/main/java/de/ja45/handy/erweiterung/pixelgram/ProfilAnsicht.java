@@ -10,7 +10,7 @@ import de.ja45.handy.erweiterung.ui.Textfeld;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.nio.file.Path;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Profil wie bei Instagram: Bitmoji, Zahlen, Beschreibung (das eigene bearbeitbar) und Raster der Beiträge. */
 final class ProfilAnsicht {
@@ -147,7 +147,7 @@ final class ProfilAnsicht {
         if (!bearbeiten || !feld.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             feld.fokus(false);
             return true;
         }

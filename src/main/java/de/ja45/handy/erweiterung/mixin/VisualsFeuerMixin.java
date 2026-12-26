@@ -3,7 +3,7 @@ package de.ja45.handy.erweiterung.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.ja45.handy.erweiterung.visuals.Modul;
 import de.ja45.handy.erweiterung.visuals.Visuals;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Visuals „Kein Feuer“: Feuer am Bildschirm tiefer und durchsichtiger. */
 @Mixin(ScreenEffectRenderer.class)
 public abstract class VisualsFeuerMixin {
-    @Inject(method = "renderFire", at = @At("HEAD"))
-    private static void handyErweiterung$feuerTiefer(PoseStack pose, MultiBufferSource q, TextureAtlasSprite s, CallbackInfo ci) {
+    @Inject(method = "submitFire", at = @At("HEAD"))
+    private static void handyErweiterung$feuerTiefer(PoseStack pose, SubmitNodeCollector q, TextureAtlasSprite s, CallbackInfo ci) {
         pose.pushPose();
         Modul m = Visuals.modul("keinfeuer");
         if (m.an()) {
@@ -25,14 +25,15 @@ public abstract class VisualsFeuerMixin {
         }
     }
 
-    @Inject(method = "renderFire", at = @At("RETURN"))
-    private static void handyErweiterung$feuerZurueck(PoseStack pose, MultiBufferSource q, TextureAtlasSprite s, CallbackInfo ci) {
+    @Inject(method = "submitFire", at = @At("RETURN"))
+    private static void handyErweiterung$feuerZurueck(PoseStack pose, SubmitNodeCollector q, TextureAtlasSprite s, CallbackInfo ci) {
         pose.popPose();
     }
 
-    @ModifyConstant(method = "renderFire", constant = @Constant(floatValue = 0.9f))
-    private static float handyErweiterung$feuerAlpha(float alt) {
+    /** Farbe des Feuers: Weiß mit 90 % Deckkraft (0xE5FFFFFF). */
+    @ModifyConstant(method = "buildFireQuad", constant = @Constant(intValue = 0xE5FFFFFF))
+    private static int handyErweiterung$feuerAlpha(int alt) {
         Modul m = Visuals.modul("keinfeuer");
-        return m.an() ? m.f("deckkraft") * alt : alt;
+        return m.an() ? Math.round((alt >>> 24) * m.f("deckkraft")) << 24 | alt & 0xFFFFFF : alt;
     }
 }

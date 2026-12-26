@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.webapp;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.ja45.handy.erweiterung.hand.InventarHandy;
 import de.ja45.handy.erweiterung.hand.Schirmecken;
 import de.ja45.handy.erweiterung.ui.Bausteine;
@@ -17,7 +18,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 
 /**
@@ -66,7 +67,7 @@ public final class QuerHandy {
         // Im Chat liegt die Maus frei: auch dort lässt sich das Handy verschieben
         ScreenEvents.AFTER_INIT.register((mc, screen, breite, hoehe) -> {
             if (screen instanceof ChatScreen) {
-                ScreenMouseEvents.allowMouseClick(screen).register((s, k) -> k.button() != 0 || !(klick(k.x(), k.y()) || KleinesFenster.klick(k.x(), k.y())));
+                ScreenMouseEvents.allowMouseClick(screen).register((s, k) -> k.button() != InputConstants.MOUSE_BUTTON_LEFT || !(klick(k.x(), k.y()) || KleinesFenster.klick(k.x(), k.y())));
                 ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, hor, ver) -> !(ueber(mx, my) && rad(ver) || KleinesFenster.rad(mx, my, ver)));
             }
         });
@@ -96,7 +97,7 @@ public final class QuerHandy {
      * @param hx Lage des hochkanten Handys (Start der Drehung)
      * @return false: bitte wie immer hochkant zeichnen
      */
-    public static boolean zeichnen(HandyAnzeige handy, GuiGraphics g, ModEinstellungen e, float hx, float hy, float hb) {
+    public static boolean zeichnen(HandyAnzeige handy, GuiGraphicsExtractor g, ModEinstellungen e, float hx, float hy, float hb) {
         long jetzt = System.currentTimeMillis();
         boolean soll = handy.aktuelle() instanceof WebAppSeite s && s.app().quer();
         float dt = jetzt - letztesBild;
@@ -134,7 +135,7 @@ public final class QuerHandy {
     }
 
     /** Größe und Platz aus den gemerkten Anteilen, immer ganz im Fenster und auf ganzen Bildpunkten. */
-    private static void lageBerechnen(GuiGraphics g, ModEinstellungen e) {
+    private static void lageBerechnen(GuiGraphicsExtractor g, ModEinstellungen e) {
         WebAppDaten d = WebAppDaten.get();
         float gw = g.guiWidth();
         float gh = g.guiHeight();
@@ -147,7 +148,7 @@ public final class QuerHandy {
         faktor = b / (HandyAnzeige.EINHEITEN_B * v);
     }
 
-    private static void zeichnen(HandyAnzeige handy, GuiGraphics g, ModEinstellungen e, float hx, float hy, float hb, double[] m, boolean soll) {
+    private static void zeichnen(HandyAnzeige handy, GuiGraphicsExtractor g, ModEinstellungen e, float hx, float hy, float hb, double[] m, boolean soll) {
         int kurz = HandyAnzeige.EINHEITEN_B;
         int lang = Math.round(kurz * verhaeltnis(e));
         float t = weich(drehung);
@@ -198,7 +199,7 @@ public final class QuerHandy {
     }
 
     /** Zeichnet in hochkanten Koordinaten: Das Gehäuse der HandyMod kennt nur das stehende Handy. */
-    private static void gedreht(GuiGraphics g, int kurz, Runnable was) {
+    private static void gedreht(GuiGraphicsExtractor g, int kurz, Runnable was) {
         g.pose().pushMatrix();
         g.pose().translate(0, kurz);
         g.pose().rotate((float) Math.toRadians(-90));
@@ -288,7 +289,7 @@ public final class QuerHandy {
         return false;
     }
 
-    private static void griffFuehren(GuiGraphics g, double[] m) {
+    private static void griffFuehren(GuiGraphicsExtractor g, double[] m) {
         Finger finger = seite.finger();
         if (m != null) {
             double weg = Math.hypot(m[0] - startX, m[1] - startY);

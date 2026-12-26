@@ -8,7 +8,7 @@ import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.Random;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Flatterhuhn: tippen, damit das Huhn flattert, und durch die Lücken zwischen den Säulen fliegen.
@@ -227,7 +227,7 @@ public final class FlatterhuhnSeite implements TastenSpiel {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if (taste == GLFW.GLFW_KEY_SPACE || taste == GLFW.GLFW_KEY_UP || taste == GLFW.GLFW_KEY_W) {
+        if (taste == InputConstants.KEY_SPACE || taste == InputConstants.KEY_UP || taste == InputConstants.KEY_W) {
             tippen();
             return true;
         }

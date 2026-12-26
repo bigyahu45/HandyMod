@@ -1,7 +1,7 @@
 package de.ja45.handy.erweiterung.ui;
 
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import de.ja45.handy.mod.Tastatur;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Zustand der Maustasten, aus den Maus-Ereignissen des Spiels (funktioniert auch im Spieltest). */
 public final class MausTaste {
@@ -12,14 +12,14 @@ public final class MausTaste {
     }
 
     public static void melden(int taste, int aktion) {
-        if (taste == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            links = aktion != GLFW.GLFW_RELEASE;
-        } else if (taste > GLFW.GLFW_MOUSE_BUTTON_RIGHT && aktion == GLFW.GLFW_PRESS) {
+        if (taste == InputConstants.MOUSE_BUTTON_LEFT) {
+            links = aktion != InputConstants.RELEASE;
+        } else if (taste != InputConstants.MOUSE_BUTTON_RIGHT && aktion == InputConstants.PRESS) {
             zusatz = taste;
         }
     }
 
-    /** Zuletzt gedrückte Mittel- oder Seitentaste (2, 3, 4 …) seit dem letzten Aufruf, sonst -1. Für die Tastenbelegung. */
+    /** Zuletzt gedrückte Mittel- oder Seitentaste (2, 4, 5 …) seit dem letzten Aufruf, sonst -1. Für die Tastenbelegung. */
     public static int zusatzNehmen() {
         int t = zusatz;
         zusatz = -1;
@@ -31,7 +31,6 @@ public final class MausTaste {
         if (links) {
             return true;
         }
-        Minecraft mc = Minecraft.getInstance();
-        return GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        return Tastatur.mausUnten(InputConstants.MOUSE_BUTTON_LEFT);
     }
 }

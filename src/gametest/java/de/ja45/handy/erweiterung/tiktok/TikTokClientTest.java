@@ -26,7 +26,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Die TikTok-App im echten Spiel mit echtem Chromium. Gegenüber steht eine nachgebaute Seite mit denselben Merkmalen wie
@@ -124,11 +124,11 @@ public final class TikTokClientTest {
         info.accept("TikTok: Meldungen bis hier: " + String.join(" | ", gemeldet));
         // Tasten
         gemeldet.clear();
-        ctx.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
+        ctx.getInput().pressKey(InputConstants.KEY_DOWN);
         pruefen.accept("TikTok: Pfeil nach unten geht weiter", warten(20, () -> hat("spielt=3")));
-        ctx.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+        ctx.getInput().pressKey(InputConstants.KEY_SPACE);
         pruefen.accept("TikTok: Leertaste pausiert", warten(5, () -> hat("pause")));
-        ctx.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+        ctx.getInput().pressKey(InputConstants.KEY_SPACE);
         ctx.waitTicks(10);
 
         // App verlassen: Video hält an, beim Zurückkommen läuft es weiter
@@ -180,8 +180,8 @@ public final class TikTokClientTest {
             }
             a.home();
             HandyIntegration.oeffnen(new TikTokSeite());
-            if (!(mc.screen instanceof BedienScreen)) {
-                mc.setScreen(new BedienScreen(a));
+            if (!(mc.gui.screen() instanceof BedienScreen)) {
+                mc.gui.setScreen(new BedienScreen(a));
             }
         });
         ctx.waitTicks(12);
@@ -201,7 +201,7 @@ public final class TikTokClientTest {
         double[] p = punkt(ax, ay);
         ctx.getInput().setCursorPos(p[0], p[1]);
         ctx.waitTicks(6); // die Seite meldet, was unter der Maus liegt
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 
@@ -209,9 +209,9 @@ public final class TikTokClientTest {
         double[] p = punkt(ax, ay);
         ctx.getInput().setCursorPos(p[0], p[1]);
         ctx.waitTicks(6);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(2);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 
@@ -224,7 +224,7 @@ public final class TikTokClientTest {
         });
         ctx.getInput().setCursorPos(p[0], p[1]);
         ctx.waitTicks(2);
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 
@@ -241,14 +241,14 @@ public final class TikTokClientTest {
     private void ziehen(double x, double y, double dx, double dy) {
         ctx.getInput().setCursorPos(x, y);
         ctx.waitTicks(6);
-        ctx.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTick();
         for (int i = 0; i < 8; i++) {
             ctx.getInput().moveCursor(dx / 8, dy / 8);
             ctx.waitTick();
         }
         ctx.waitTicks(2);
-        ctx.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(3);
     }
 

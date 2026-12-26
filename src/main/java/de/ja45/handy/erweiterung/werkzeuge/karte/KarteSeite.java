@@ -2,6 +2,7 @@ package de.ja45.handy.erweiterung.werkzeuge.karte;
 
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.ui.Bausteine;
+import de.ja45.handy.erweiterung.ui.Rechtecke;
 import de.ja45.handy.erweiterung.ui.Rollbereich;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.HandyAnzeige;
@@ -62,14 +63,24 @@ public final class KarteSeite implements Seite {
         z.rund(x - 2, y - 2, groesse + 4, groesse + 4, 8f, Farben.FLAECHE);
         z.schere(x, y, x + groesse, y + groesse);
         z.rechteck(x, y, groesse, groesse, 0xFF101114);
+        // alle Felder als ein Element, sonst bremsen die Tausende einzelnen Flächen das Spiel
+        double px = z.nativ();
+        int kante = (int) Math.round((zelle + 0.35f) * px);
+        z.g.pose().pushMatrix();
+        z.g.pose().scale((float) (1.0 / px), (float) (1.0 / px));
+        Rechtecke felder = new Rechtecke(z.g, n * n);
         for (int r = 0; r < n; r++) {
             for (int c = 0; c < n; c++) {
                 int f = BILD.farbe(r, c);
                 if (f != 0) {
-                    z.rund(x + c * zelle, y + r * zelle, zelle + 0.35f, zelle + 0.35f, 0f, f);
+                    int fx = (int) Math.round((x + c * zelle) * px);
+                    int fy = (int) Math.round((y + r * zelle) * px);
+                    felder.dazu(fx, fy, fx + kante, fy + kante, f);
                 }
             }
         }
+        felder.zeichnen();
+        z.g.pose().popMatrix();
         // Spielerposition liegt nicht genau auf dem Raster: Versatz zur Kartenmitte
         double s = BILD.schritt();
         float mx = x + groesse / 2f + (float) ((p.getX() - BILD.mitteX() - 0.5) / s * zelle);

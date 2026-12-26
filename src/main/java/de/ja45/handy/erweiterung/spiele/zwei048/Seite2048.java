@@ -11,7 +11,7 @@ import de.ja45.handy.mod.ui.Zeichner;
 import java.nio.file.Path;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** 2048: mit Pfeiltasten/WASD oder durch Ziehen mit der Maus. Der Spielstand bleibt gespeichert. */
 public final class Seite2048 implements TastenSpiel {
@@ -127,7 +127,7 @@ public final class Seite2048 implements TastenSpiel {
 
     /** Mit gedrückter Maustaste in eine Richtung ziehen (wie Wischen). */
     private void wischen(Zeichner z, int x, int y, int g) {
-        boolean unten = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean unten = de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         boolean gueltig = z.mausX >= 0 && z.mausY >= 0;
         if (unten && !gedrueckt) {
             zug = gueltig && z.ueber(x, y, g, g);
@@ -162,10 +162,10 @@ public final class Seite2048 implements TastenSpiel {
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
         Richtung r = switch (taste) {
-            case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> Richtung.HOCH;
-            case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> Richtung.RUNTER;
-            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> Richtung.LINKS;
-            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> Richtung.RECHTS;
+            case InputConstants.KEY_UP, InputConstants.KEY_W -> Richtung.HOCH;
+            case InputConstants.KEY_DOWN, InputConstants.KEY_S -> Richtung.RUNTER;
+            case InputConstants.KEY_LEFT, InputConstants.KEY_A -> Richtung.LINKS;
+            case InputConstants.KEY_RIGHT, InputConstants.KEY_D -> Richtung.RECHTS;
             default -> null;
         };
         if (r == null) {

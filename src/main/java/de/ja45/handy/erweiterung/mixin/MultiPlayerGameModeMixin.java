@@ -69,17 +69,9 @@ public abstract class MultiPlayerGameModeMixin {
     }
 
     @Inject(method = "interact", at = @At("HEAD"), cancellable = true)
-    private void handyErweiterung$interact(Player player, Entity target, InteractionHand hand,
+    private void handyErweiterung$interact(Player player, Entity target, EntityHitResult hit, InteractionHand hand,
                                            CallbackInfoReturnable<InteractionResult> cir) {
         if (!Durchsetzung.pruefen(Berechtigung.INTERAGIEREN)) {
-            cir.setReturnValue(InteractionResult.FAIL);
-        }
-    }
-
-    @Inject(method = "interactAt", at = @At("HEAD"), cancellable = true)
-    private void handyErweiterung$interactAt(Player player, Entity target, EntityHitResult hit, InteractionHand hand,
-                                             CallbackInfoReturnable<InteractionResult> cir) {
-        if (!Durchsetzung.erlaubt(Berechtigung.INTERAGIEREN)) {
             cir.setReturnValue(InteractionResult.FAIL);
         }
     }

@@ -86,6 +86,7 @@ class LeitungTest {
         assertEquals(3, Stufen.waehlen(Stufen.AUTO, 5000, 12, 1000, 3, 144, null).stufe(), "mehr sieht der andere nicht");
         assertEquals(3, Stufen.waehlen(Stufen.AUTO, 5000, 12, 430, 5, 144, null).stufe(), "Kamera hat nicht mehr Pixel");
         assertEquals(30, Stufen.waehlen(Stufen.AUTO, 5000, 12, 1000, 5, 60, null).fps(), "Minecraft geht vor");
+        assertEquals(new Stufen.Wahl(1, 15), Stufen.waehlen(Stufen.AUTO, 5000, 12, 1000, 1, 144, null), "niemand sieht hin");
         Stufen.Wahl langsam = Stufen.waehlen(Stufen.AUTO, 5000, 60, 1000, 5, 144, null);
         assertTrue(langsam.fps() >= 30 && langsam.stufe() < 5, "langsamer PC: " + langsam);
         assertTrue(Stufen.waehlen(Stufen.SPAREN, 600, 12, 1000, 5, 144, null).stufe() <= 3);

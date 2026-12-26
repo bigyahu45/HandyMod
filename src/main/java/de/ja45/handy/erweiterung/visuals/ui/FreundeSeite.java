@@ -10,7 +10,7 @@ import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.ArrayList;
 import java.util.List;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Freunde: Messenger-Freunde automatisch plus eigene Liste. Freunde bekommen keine Treffer-/Kill-Effekte. */
 public final class FreundeSeite implements Seite {
@@ -89,11 +89,11 @@ public final class FreundeSeite implements Seite {
         if (!name.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             hinzufuegen();
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             name.fokus(false);
             return true;
         }

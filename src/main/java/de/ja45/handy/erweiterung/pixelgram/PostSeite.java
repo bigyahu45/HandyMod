@@ -12,7 +12,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.List;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Ein Beitrag mit allen Kommentaren und einem Feld zum Kommentieren. */
 public final class PostSeite implements Seite {
@@ -133,11 +133,11 @@ public final class PostSeite implements Seite {
         if (!eingabe.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+        if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
             senden();
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             eingabe.fokus(false);
             return true;
         }

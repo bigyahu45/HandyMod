@@ -23,6 +23,7 @@ public final class Browser {
     public static final String STARTSEITE = "handy:start";
     /** Ohne Bedienung bleibt die Seite so lange offen (z. B. Musik im Hintergrund), dann wird sie geschlossen. */
     private static final long OFFEN_OHNE_ANZEIGE_MS = 3 * 60_000L;
+    private static final long VERSTECKT_MS = 500;
 
     public static final class Daten {
         public List<Lesezeichen> lesezeichen = new ArrayList<>();
@@ -175,6 +176,7 @@ public final class Browser {
             adresse = a; // beim nächsten Öffnen wieder laden
         }
         if (instanz != null) {
+            Mcef.bildrate(instanz, System.currentTimeMillis() - zuletztAngezeigt > VERSTECKT_MS ? 1 : 30);
             merkeVerlauf();
         }
     }
@@ -404,6 +406,15 @@ public final class Browser {
             }
         }
 
+        /** Bilder pro Sekunde; eine Seite, die niemand sieht, braucht fast keine (ihr Ton läuft weiter). */
+        static void bildrate(Object o, int fps) {
+            Tab t = (Tab) o;
+            if (t.bildrate != fps) {
+                t.bildrate = fps;
+                t.browser.getCefBrowser().setWindowlessFrameRate(fps);
+            }
+        }
+
         static void laden(Object o, String url) {
             ((Tab) o).browser.getCefBrowser().loadURL(url);
         }
@@ -468,6 +479,7 @@ public final class Browser {
     /** Ein Chromium-Tab mit seiner aktuellen Pixelgröße. */
     public static final class Tab {
         public final net.dimaskama.mcef.api.MCEFBrowser browser;
+        private int bildrate = 30; // so fängt Chromium an
         int breite;
         int hoehe;
         float skala = 1;

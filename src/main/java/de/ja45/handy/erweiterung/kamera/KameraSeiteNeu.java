@@ -2,7 +2,7 @@ package de.ja45.handy.erweiterung.kamera;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.ui.Bausteine;
 import de.ja45.handy.mod.ui.Farben;
@@ -10,7 +10,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
 import de.ja45.handy.mod.ui.seiten.FotosSeite;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import org.joml.Matrix3x2f;
 
 /** Neue Oberfläche der Kamera-App: Live-Sucher, Auslöser, Zoom und Umschalten auf Selfie. */
@@ -40,7 +40,7 @@ public final class KameraSeiteNeu {
             float unten = 1f - (a[1] + a[3]) / (float) bild.height;
             float u0 = spiegeln ? rechts : links;
             float u1 = spiegeln ? links : rechts;
-            z.g.guiRenderState.submitBlitToCurrentLayer(new BlitRenderState(de.ja45.handy.erweiterung.messenger.Filter.NORMAL.pipeline(),
+            z.g.guiRenderState.addBlitToCurrentLayer(new BlitRenderState(de.ja45.handy.mod.Grafik.filter(0),
                     TextureSetup.singleTexture(bild.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)),
                     new Matrix3x2f(z.g.pose()), sx, sy, sx + sb, sy + sh, u0, u1, oben, unten, 0xFFFFFFFF, z.g.scissorStack.peek()));
         } else {

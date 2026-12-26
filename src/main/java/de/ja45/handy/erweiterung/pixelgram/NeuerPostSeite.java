@@ -14,7 +14,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.nio.file.Path;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Letzter Schritt vor dem Posten: Vorschau, Bildtext, „Teilen“. */
 public final class NeuerPostSeite implements Seite {
@@ -106,7 +106,7 @@ public final class NeuerPostSeite implements Seite {
         if (!text.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE) {
+        if (taste == InputConstants.KEY_ESCAPE) {
             text.fokus(false);
             return true;
         }

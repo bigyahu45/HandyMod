@@ -12,7 +12,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.List;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Startseite der Visuals-App: Suche, Schnellzugriffe und Kategorien wie in den iPhone-Einstellungen. */
 public final class VisualsSeite implements Seite {
@@ -108,7 +108,7 @@ public final class VisualsSeite implements Seite {
         if (!suche.fokus()) {
             return false;
         }
-        if (taste == GLFW.GLFW_KEY_ESCAPE || taste == GLFW.GLFW_KEY_ENTER) {
+        if (taste == InputConstants.KEY_ESCAPE || taste == InputConstants.KEY_RETURN) {
             suche.fokus(false);
             return true;
         }

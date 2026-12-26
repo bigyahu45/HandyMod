@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.ui;
 
+import de.ja45.handy.mod.Grafik;
 import de.ja45.handy.erweiterung.networking.MinecraftTransport;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.Farben;
@@ -8,9 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -162,7 +162,7 @@ public final class Bausteine {
             z.g.pose().pushMatrix();
             z.g.pose().translate(mitteX - z.font.width(s) * f / 2f, y + i * zeilenHoehe);
             z.g.pose().scale(f, f);
-            z.g.drawString(z.font, s, 0, 0, farbe, false);
+            z.g.text(z.font, s, 0, 0, farbe, false);
             z.g.pose().popMatrix();
         }
         return zeilen.size();
@@ -239,7 +239,7 @@ public final class Bausteine {
         PlayerInfo info = MinecraftTransport.info(name);
         if (info != null) {
             z.rund(x - 1, y - 1, groesse + 2, groesse + 2, 3f, Farben.FLAECHE_HELL);
-            PlayerFaceRenderer.draw(z.g, info.getSkin(), x, y, groesse);
+            PlayerFaceExtractor.extractRenderState(z.g, info.getSkin(), x, y, groesse);
         } else {
             // HandyMod: avatar(uuid, name, mitteX, mitteY, radius)
             z.avatar(uuid, name, x + groesse / 2, y + groesse / 2, groesse / 2);
@@ -248,7 +248,7 @@ public final class Bausteine {
 
     /** App-Icon aus assets/handymod/textures/gui/&lt;symbol&gt;.png, wie auf dem Startbildschirm. */
     public static void icon(Zeichner z, String symbol, int x, int y, int groesse) {
-        z.g.blit(RenderPipelines.GUI_TEXTURED, HandyMod.id("textures/gui/" + symbol + ".png"), x, y, 0f, 0f,
+        z.g.blit(Grafik.TEXTUR, HandyMod.id("textures/gui/" + symbol + ".png"), x, y, 0f, 0f,
                 groesse, groesse, groesse, groesse);
     }
 

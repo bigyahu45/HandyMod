@@ -9,7 +9,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.List;
 import java.util.Random;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Snake: mit Pfeiltasten/WASD oder dem Steuerkreuz unten. Macht Pause, wenn man die App verlässt. */
 public final class SnakeSeite implements TastenSpiel {
@@ -135,17 +135,17 @@ public final class SnakeSeite implements TastenSpiel {
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
         Richtung r = switch (taste) {
-            case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> Richtung.HOCH;
-            case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> Richtung.RUNTER;
-            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> Richtung.LINKS;
-            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> Richtung.RECHTS;
+            case InputConstants.KEY_UP, InputConstants.KEY_W -> Richtung.HOCH;
+            case InputConstants.KEY_DOWN, InputConstants.KEY_S -> Richtung.RUNTER;
+            case InputConstants.KEY_LEFT, InputConstants.KEY_A -> Richtung.LINKS;
+            case InputConstants.KEY_RIGHT, InputConstants.KEY_D -> Richtung.RECHTS;
             default -> null;
         };
         if (r != null) {
             SPIEL.lenken(r, System.currentTimeMillis());
             return true;
         }
-        if (taste == GLFW.GLFW_KEY_SPACE || taste == GLFW.GLFW_KEY_ENTER) {
+        if (taste == InputConstants.KEY_SPACE || taste == InputConstants.KEY_RETURN) {
             if (SPIEL.vorbei()) {
                 nochmal();
             } else {

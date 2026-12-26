@@ -52,7 +52,7 @@ final class MeineApp implements AddonApp {
 ## Kompilieren
 
 Die Schnittstelle liegt im Paket [`de.ja45.handy.erweiterung.api`](../src/main/java/de/ja45/handy/erweiterung/api). Sie benutzt keine
-Minecraft-Klassen, also ist es egal, mit welchen Mappings du baust. Nimm die `handymod-<version>.jar` als `compileOnly` oder kopiere
+Minecraft-Klassen, also ist es egal, für welche Minecraft-Version du baust. Nimm eine `handymod-<version>+mc<minecraft>.jar` als `compileOnly` oder kopiere
 das Paket als Quelltext, aber **pack es nicht in deine JAR**.
 
 ## Was es gibt

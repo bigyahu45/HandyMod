@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Nach dem Auslösen (wie bei Snapchat): Sticker, Text, Uhrzeit und Koordinaten aufs Foto setzen. Alles lässt sich
@@ -415,7 +415,7 @@ public final class SnapEditor implements Seite {
             Bilder.Pixel p = Bilder.sprite(st);
             int w = Math.round(g * Math.min(1f, p.breite() / (float) p.hoehe()));
             int h = Math.round(g * Math.min(1f, p.hoehe() / (float) p.breite()));
-            z.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, Bilder.spriteId(st), sx + (g - w) / 2, sy + (g - h) / 2,
+            z.g.blit(de.ja45.handy.mod.Grafik.TEXTUR, Bilder.spriteId(st), sx + (g - w) / 2, sy + (g - h) / 2,
                     0f, 0f, w, h, p.breite(), p.hoehe(), p.breite(), p.hoehe());
             z.klickbar(sx, sy, g, g, () -> hinzufuegen(new SnapKamera.Element(SnapKamera.Art.STICKER, st, 0.5f, 0.45f)));
         }
@@ -502,13 +502,13 @@ public final class SnapEditor implements Seite {
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
         if (bearbeitet != null && text.fokus()) {
-            if (taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) {
+            if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
                 textFertig();
                 return true;
             }
             return text.taste(taste, mods);
         }
-        if (auswahl != null && (taste == GLFW.GLFW_KEY_DELETE || taste == GLFW.GLFW_KEY_BACKSPACE)) {
+        if (auswahl != null && (taste == InputConstants.KEY_DELETE || taste == InputConstants.KEY_BACKSPACE)) {
             entfernen(auswahl);
             return true;
         }

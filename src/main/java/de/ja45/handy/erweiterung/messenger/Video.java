@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.Fassung;
+import de.ja45.handy.mod.BildTextur;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ja45.handy.erweiterung.HandyErweiterung;
 import de.ja45.handy.erweiterung.kamera.KameraLive;
@@ -17,7 +19,6 @@ import javax.imageio.ImageWriter;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -40,14 +41,14 @@ public final class Video {
     private static volatile int[] neuesBild;
     private static volatile int neuB;
     private static volatile int neuH;
-    private static DynamicTexture textur;
+    private static BildTextur textur;
     private static int texB;
     private static int texH;
     private static volatile long letztesBildZeit;
     private static volatile long bilderGesendet;
     private static volatile long bilderEmpfangen;
     private static volatile long bilderVerworfen;
-    private static com.mojang.blaze3d.buffers.GpuBuffer puffer;
+    private static com.mojang.renderpearl.api.buffers.GpuBuffer puffer;
     private static int pufferGroesse;
     // Bilder pro Sekunde (für die Anzeige)
     private static final long[] EMPFANG_ZEITEN = new long[30];
@@ -107,7 +108,7 @@ public final class Video {
         bilderEmpfangen = 0;
         bilderVerworfen = 0;
         if (textur != null) {
-            Minecraft.getInstance().getTextureManager().release(TEXTUR);
+            BildTextur.freigeben(TEXTUR);
             textur = null;
         }
     }
@@ -148,17 +149,16 @@ public final class Video {
                 if (puffer != null) {
                     puffer.close();
                 }
-                puffer = geraet.createBuffer(() -> "HandyMod FaceTime", com.mojang.blaze3d.buffers.GpuBuffer.USAGE_MAP_READ
-                        | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST, groesse);
+                puffer = geraet.createBuffer(() -> "HandyMod FaceTime", com.mojang.renderpearl.api.buffers.GpuBuffer.USAGE_MAP_READ
+                        | com.mojang.renderpearl.api.buffers.GpuBuffer.USAGE_COPY_DST, groesse);
                 pufferGroesse = groesse;
             }
             var p = puffer;
-            var enc = geraet.createCommandEncoder();
             final int w = rw;
             final int h = rh;
-            enc.copyTextureToBuffer(tex, p, 0, () -> {
+            Fassung.auslesen(tex, p, rx, ry, rw, rh, () -> {
                 byte[] roh;
-                try (var sicht = geraet.createCommandEncoder().mapBuffer(p, true, false)) {
+                try (var sicht = p.map(true, false)) {
                     var bb = sicht.data();
                     roh = new byte[w * h * 4];
                     bb.get(0, roh);
@@ -182,7 +182,7 @@ public final class Video {
                         aufnahmeLaeuft = false;
                     }
                 });
-            }, 0, rx, ry, rw, rh);
+            });
         } catch (RuntimeException e) {
             aufnahmeLaeuft = false;
             HandyErweiterung.LOG.warn("[HandyErweiterung] Videoaufnahme", e);
@@ -286,21 +286,20 @@ public final class Video {
             int h = neuH;
             if (textur == null || texB != b || texH != h) {
                 if (textur != null) {
-                    Minecraft.getInstance().getTextureManager().release(TEXTUR);
+                    BildTextur.freigeben(TEXTUR);
                 }
-                textur = new DynamicTexture(() -> "FaceTime", b, h, false);
-                Minecraft.getInstance().getTextureManager().register(TEXTUR, textur);
+                textur = BildTextur.neu(TEXTUR, "FaceTime", b, h, false);
                 texB = b;
                 texH = h;
             }
-            NativeImage ni = textur.getPixels();
+            NativeImage ni = textur.punkte();
             if (ni != null) {
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < b; x++) {
                         ni.setPixel(x, y, px[y * b + x] | 0xFF000000);
                     }
                 }
-                textur.upload();
+                textur.hochladen();
             }
         }
         return textur == null ? null : TEXTUR;

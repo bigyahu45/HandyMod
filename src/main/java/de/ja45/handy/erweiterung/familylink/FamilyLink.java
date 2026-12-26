@@ -127,7 +127,7 @@ public final class FamilyLink {
             case FEHLER -> ChatFormatting.RED;
             default -> ChatFormatting.WHITE;
         };
-        mc.player.displayClientMessage(praefix().append(Component.literal(h.text()).withStyle(farbe)), false);
+        mc.player.sendSystemMessage(praefix().append(Component.literal(h.text()).withStyle(farbe)));
     }
 
     public static MutableComponent praefix() {

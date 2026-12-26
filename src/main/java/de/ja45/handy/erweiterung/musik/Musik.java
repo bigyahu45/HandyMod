@@ -5,7 +5,6 @@ import de.ja45.handy.erweiterung.mixin.SoundManagerZugriff;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -55,11 +54,7 @@ public final class Musik {
                 if (jp == null) {
                     continue;
                 }
-                Optional<Holder<JukeboxSong>> h = jp.song().unwrap(mc.level.registryAccess());
-                if (h.isEmpty()) {
-                    continue;
-                }
-                JukeboxSong s = h.get().value();
+                JukeboxSong s = jp.song().value();
                 String text = s.description().getString();
                 String kuenstler = "Minecraft";
                 String titel = text;
@@ -68,7 +63,7 @@ public final class Musik {
                     kuenstler = text.substring(0, trenn);
                     titel = text.substring(trenn + 3);
                 }
-                l.add(new Lied(BuiltInRegistries.ITEM.getKey(item).getPath(), titel, kuenstler, s.lengthInSeconds(), new ItemStack(item), h.get()));
+                l.add(new Lied(BuiltInRegistries.ITEM.getKey(item).getPath(), titel, kuenstler, s.lengthInSeconds(), new ItemStack(item), jp.song()));
             }
             l.sort((a, b) -> a.titel().compareToIgnoreCase(b.titel()));
             bibliothek = List.copyOf(l);

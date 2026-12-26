@@ -1,0 +1,17 @@
+{
+  "nachricht": {
+    "sounds": ["handymod:nachricht"]
+  },
+  "toene.glas": {
+    "sounds": ["handymod:toene/glas"]
+  },
+  "toene.puls": {
+    "sounds": ["handymod:toene/puls"]
+  },
+  "toene.tropfen": {
+    "sounds": ["handymod:toene/tropfen"]
+  },
+  "toene.welle": {
+    "sounds": ["handymod:toene/welle"]
+  }
+}

@@ -1,8 +1,6 @@
 package de.ja45.handy.erweiterung.messenger;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import de.ja45.handy.mod.HandyMod;
-import net.minecraft.client.renderer.RenderPipelines;
 
 /**
  * Kamerafilter: im Sucher als Shader (snapfilter.fsh), beim Speichern dieselbe Rechnung auf der CPU.
@@ -21,7 +19,6 @@ public enum Filter {
 
     public final String name;
     public final int farbe;
-    private RenderPipeline pipeline;
 
     Filter(String name, int farbe) {
         this.name = name;
@@ -30,28 +27,6 @@ public enum Filter {
 
     public boolean minecraft() {
         return ordinal() >= UNTERWASSER.ordinal();
-    }
-
-    /**
-     * Pipeline für den Sucher. Auch NORMAL nimmt den eigenen Shader: Das Weltbild ist am Horizont teils durchsichtig,
-     * mit der normalen Minecraft-Pipeline wäre dort ein schwarzer Streifen.
-     */
-    public RenderPipeline pipeline() {
-        if (pipeline == null) {
-            pipeline = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
-                    .withLocation(HandyMod.id("pipeline/snapfilter_" + ordinal()))
-                    .withFragmentShader(HandyMod.id("core/snapfilter"))
-                    .withShaderDefine("FILTER", ordinal())
-                    .build());
-        }
-        return pipeline;
-    }
-
-    /** Alle Pipelines anlegen (beim Start, damit der Shader mit den Ressourcen geladen wird). */
-    public static void vorbereiten() {
-        for (Filter f : values()) {
-            f.pipeline();
-        }
     }
 
     /**

@@ -1,11 +1,12 @@
 package de.ja45.handy.erweiterung.hand;
 
+import de.ja45.handy.mod.BildTextur;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
@@ -24,13 +25,12 @@ final class Arm3D {
     private record Seite(float[][] ecken, float tiefe, float licht, int u, int v, int bu, int bv, boolean aermel) {
     }
 
-    static void zeichnen(GuiGraphics g, LocalPlayer p, boolean links, HandyLage.Projektion pr, float b, float h) {
+    static void zeichnen(GuiGraphicsExtractor g, LocalPlayer p, boolean links, HandyLage.Projektion pr, float b, float h) {
         PlayerSkin skin = p.getSkin();
         boolean schlank = skin.model() == PlayerModelType.SLIM;
         int armB = schlank ? 3 : 4;
         Identifier textur = skin.body().texturePath();
-        var tex = Minecraft.getInstance().getTextureManager().getTexture(textur);
-        TextureSetup ts = TextureSetup.singleTexture(tex.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+        TextureSetup ts = TextureSetup.singleTexture(BildTextur.ansicht(textur), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 
         float s = links ? 1 : -1;
         // Hand liegt hinten im unteren Drittel des Handys
@@ -97,7 +97,7 @@ final class Arm3D {
             fl.viereck(new float[] {e[0][0], e[0][1], u0, vh, farbe}, new float[] {e[1][0], e[1][1], u0, vs, farbe},
                     new float[] {e[2][0], e[2][1], u1, vs, farbe}, new float[] {e[3][0], e[3][1], u1, vh, farbe});
         }
-        g.guiRenderState.submitGuiElement(fl);
+        g.guiRenderState.addGuiElement(fl);
     }
 
     /**

@@ -1,24 +1,31 @@
 {
   "schemaVersion": 1,
-  "id": "handymod_erweiterung",
+  "id": "handymod",
   "version": "${version}",
-  "name": "Handy – AppStore & Family Link",
-  "description": "Erweiterung für die HandyMod: AppStore, Family Link und das Spiel Block Blast. Reine Client-Mod, nichts auf dem Server installieren.",
+  "name": "Handy",
+  "description": "Ein Handy in Minecraft: Messenger mit Videoanrufen, Kamera, Pixelgram, Browser, Spiele und Werkzeuge. Reine Client-Mod, nichts auf dem Server installieren.",
   "authors": ["ja45"],
   "license": "All-Rights-Reserved",
   "icon": "assets/handymod/textures/gui/app_appstore.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["de.ja45.handy.erweiterung.HandyErweiterung"]
+    "client": ["de.ja45.handy.mod.HandyMod", "de.ja45.handy.erweiterung.HandyErweiterung"],
+    "modmenu": ["de.ja45.handy.mod.ModMenuEinbindung"]
   },
   "mixins": [
     { "config": "handymod_erweiterung.mixins.json", "environment": "client" }
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
-    "fabric-api": "*",
-    "handymod": ">=0.3.0"
-  }
+    "minecraft": "${mcBereich}",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": { "modmenu": "*" },
+  "jars": [
+    { "file": "META-INF/jars/mcef-modern.jar" },
+    { "file": "META-INF/jars/concentus.jar" },
+    { "file": "META-INF/jars/kern-0.3.0.jar" },
+    { "file": "META-INF/jars/protokoll-0.3.0.jar" }
+  ]
 }

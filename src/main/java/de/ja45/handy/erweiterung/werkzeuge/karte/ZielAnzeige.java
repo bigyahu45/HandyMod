@@ -1,14 +1,14 @@
 package de.ja45.handy.erweiterung.werkzeuge.karte;
 
+import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.erweiterung.integration.ErweiterungsApps;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.mitteilungen.Mitteilungen;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.Optional;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 /**
@@ -32,7 +32,7 @@ public final class ZielAnzeige {
     }
 
     public static void registrieren() {
-        HudElementRegistry.addLast(HandyMod.id("ziel_anzeige"), (g, zeit) -> {
+        Fassung.hudOben(HandyMod.id("ziel_anzeige"), g -> {
             try {
                 zeichnen(g);
             } catch (RuntimeException ignored) {
@@ -77,11 +77,11 @@ public final class ZielAnzeige {
         }
     }
 
-    static void zeichnen(GuiGraphics g) {
+    static void zeichnen(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         int art = Karte.zielAnzeige();
-        if (art == AUS || p == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
+        if (art == AUS || p == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen()) {
             return;
         }
         Wegpunkt w = ziel().orElse(null);
@@ -115,7 +115,7 @@ public final class ZielAnzeige {
         int n = 0;
         try {
             var mc = net.minecraft.client.Minecraft.getInstance();
-            n = ((de.ja45.handy.erweiterung.mixin.BossleistenZugriff) mc.gui.getBossOverlay()).handyErweiterung$leisten().size();
+            n = ((de.ja45.handy.erweiterung.mixin.BossleistenZugriff) mc.gui.hud.getBossOverlay()).handyErweiterung$leisten().size();
         } catch (RuntimeException e) {
             // ohne Zugriff wie bisher
         }

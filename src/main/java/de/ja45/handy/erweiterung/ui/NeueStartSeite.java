@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.ui;
 
+import de.ja45.handy.mod.Grafik;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.HandyAnzeige;
@@ -9,8 +10,6 @@ import de.ja45.handy.mod.ui.seiten.StartSeite;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.renderer.RenderPipelines;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Startbildschirm mit mehreren Seiten wie beim iPhone: nach links/rechts wischen (oder Mausrad, Punkte unten
@@ -272,7 +271,7 @@ public final class NeueStartSeite {
         if (wackeln && app.symbol().equals(verschieben)) {
             z.rund(ax - 2, ay - 2, zelle + 4, zelle + 4, zelle * 0.26f, 0x70FFFFFF);
         }
-        z.g.blit(RenderPipelines.GUI_TEXTURED, HandyMod.id("textures/gui/" + app.symbol() + ".png"), ax, ay, 0, 0, zelle, zelle, 64, 64, 64, 64);
+        z.g.blit(Grafik.TEXTUR, HandyMod.id("textures/gui/" + app.symbol() + ".png"), ax, ay, 0, 0, zelle, zelle, 64, 64, 64, 64);
         if (wackeln && entfernbar(app)) {
             z.kreis(ax + 2, ay + 2, 6.5f, 0xFF000000);
             z.kreis(ax + 2, ay + 2, 6f, 0xE08E8E93);
@@ -420,7 +419,7 @@ public final class NeueStartSeite {
         int h = 44 + th + 26;
         int y = z.y + (z.h - h) / 2;
         z.rund(x, y, b, h, 12f, 0xF02C2C2E);
-        z.g.blit(RenderPipelines.GUI_TEXTURED, HandyMod.id("textures/gui/" + app.symbol() + ".png"), x + b / 2 - 10, y + 8, 0, 0, 20, 20, 64, 64, 64, 64);
+        z.g.blit(Grafik.TEXTUR, HandyMod.id("textures/gui/" + app.symbol() + ".png"), x + b / 2 - 10, y + 8, 0, 0, 20, 20, 64, 64, 64, 64);
         z.textMitte(z.gekuerzt("„" + app.name() + "“ entfernen?", b - 8), x + b / 2, y + 32, Farben.WEISS);
         de.ja45.handy.erweiterung.ui.Bausteine.absatz(z, text, x + 8, y + 44, b - 16, 0xC0FFFFFF);
         int ky = y + h - 22;
@@ -442,7 +441,7 @@ public final class NeueStartSeite {
         boolean unten;
         try {
             long f = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-            unten = GLFW.glfwGetMouseButton(f, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+            unten = de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         } catch (RuntimeException e) {
             unten = false;
         }
@@ -494,7 +493,7 @@ public final class NeueStartSeite {
         boolean gehalten = false;
         try {
             long fenster = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-            gehalten = GLFW.glfwGetMouseButton(fenster, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+            gehalten = de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         } catch (RuntimeException ignored) {
             // ohne Maus: wie kurzer Klick
         }

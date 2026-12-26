@@ -1,21 +1,17 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.BildTextur;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
 import de.ja45.handy.erweiterung.messenger.leitung.BildPuffer;
 import de.ja45.handy.mod.HandyMod;
 import java.util.Locale;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryUtil;
 
 /** Bringt die fertigen Videobilder eines Teilnehmers als Textur auf den Bildschirm (Spiel-Thread). */
 public final class AnrufBild {
     private final Identifier id;
-    private DynamicTexture textur;
+    private BildTextur textur;
     private int b;
     private int h;
 
@@ -31,13 +27,13 @@ public final class AnrufBild {
                 schliessen();
                 b = neu.b;
                 h = neu.h;
-                textur = new Glatt(b, h);
-                Minecraft.getInstance().getTextureManager().register(id, textur);
+                // weich statt pixelig vergrößert und verkleinert
+                textur = BildTextur.neu(id, "HandyMod Anruf", b, h, true);
             }
-            NativeImage ni = textur.getPixels();
+            NativeImage ni = textur.punkte();
             if (ni != null) {
                 MemoryUtil.memIntBuffer(ni.getPointer(), b * h).put(neu.px, 0, b * h);
-                textur.upload();
+                textur.hochladen();
             }
             p.zurueck(neu);
         }
@@ -54,20 +50,8 @@ public final class AnrufBild {
 
     void schliessen() {
         if (textur != null) {
-            Minecraft.getInstance().getTextureManager().release(id);
+            BildTextur.freigeben(id);
             textur = null;
-        }
-    }
-
-    /** Weich statt pixelig vergrößert und verkleinert. */
-    private static final class Glatt extends DynamicTexture {
-        Glatt(int b, int h) {
-            super(() -> "HandyMod Anruf", b, h, false);
-        }
-
-        @Override
-        public GpuSampler getSampler() {
-            return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         }
     }
 }

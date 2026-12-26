@@ -17,7 +17,7 @@ public final class ItemZeichnen {
         z.g.pose().pushMatrix();
         z.g.pose().translate(x, y);
         z.g.pose().scale(k, k);
-        z.g.renderItem(s, 0, 0);
+        z.g.item(s, 0, 0);
         z.g.pose().popMatrix();
     }
 

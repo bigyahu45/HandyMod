@@ -33,7 +33,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Suche vom Startbildschirm aus: Apps (auch noch nicht geladene), Freunde, Notizen, Wegpunkte, Rezepte und Rechnungen. */
 public final class SuchSeite implements Seite {
@@ -269,7 +269,7 @@ public final class SuchSeite implements Seite {
 
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
-        if ((taste == GLFW.GLFW_KEY_ENTER || taste == GLFW.GLFW_KEY_KP_ENTER) && suche.fokus() && !suche.text().isBlank()) {
+        if ((taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) && suche.fokus() && !suche.text().isBlank()) {
             List<Treffer> l = suchen(suche.text().strip());
             if (!l.isEmpty()) {
                 l.get(0).aktion.run(); // Enter öffnet den ersten Treffer

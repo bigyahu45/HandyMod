@@ -9,7 +9,7 @@ import de.ja45.handy.mod.ui.Zeichner;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Block Blast auf dem Handy.
@@ -397,8 +397,8 @@ public final class BlockBlastSeite implements TastenSpiel {
     @Override
     public boolean taste(int taste, int mods, HandyAnzeige anzeige) {
         BlockBlastSpiel spiel = BlockBlast.spiel();
-        if (taste >= GLFW.GLFW_KEY_1 && taste <= GLFW.GLFW_KEY_3) {
-            int i = taste - GLFW.GLFW_KEY_1;
+        if (taste >= InputConstants.KEY_1 && taste <= InputConstants.KEY_3) {
+            int i = taste - InputConstants.KEY_1;
             if (spiel.teil(i) != null) {
                 auswahl = i;
                 tastaturModus = true;
@@ -408,11 +408,11 @@ public final class BlockBlastSeite implements TastenSpiel {
         int dz = 0;
         int ds = 0;
         switch (taste) {
-            case GLFW.GLFW_KEY_UP -> dz = -1;
-            case GLFW.GLFW_KEY_DOWN -> dz = 1;
-            case GLFW.GLFW_KEY_LEFT -> ds = -1;
-            case GLFW.GLFW_KEY_RIGHT -> ds = 1;
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> {
+            case InputConstants.KEY_UP -> dz = -1;
+            case InputConstants.KEY_DOWN -> dz = 1;
+            case InputConstants.KEY_LEFT -> ds = -1;
+            case InputConstants.KEY_RIGHT -> ds = 1;
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER, InputConstants.KEY_SPACE -> {
                 if (spiel.vorbei()) {
                     neuesSpiel();
                 } else {

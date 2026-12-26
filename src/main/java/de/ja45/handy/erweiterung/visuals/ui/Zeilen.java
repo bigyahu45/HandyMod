@@ -24,6 +24,7 @@ public final class Zeilen {
     private static String zieht;
     private static DoubleConsumer ziehAktion;
     private static int ziehX;
+    private static int ziehMaus;
     private static int ziehB;
 
     private Zeilen() {
@@ -110,6 +111,10 @@ public final class Zeilen {
             ziehAktion = null;
             return;
         }
+        if (!sofort && mausX == ziehMaus) {
+            return; // nichts bewegt: nicht in jedem Bild neu setzen und speichern
+        }
+        ziehMaus = mausX;
         if (ziehAktion != null) {
             ziehAktion.accept(Math.max(0, Math.min(1, (mausX - ziehX) / (double) Math.max(1, ziehB))));
         }

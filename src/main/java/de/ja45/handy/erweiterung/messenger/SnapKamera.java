@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.messenger;
 
+import de.ja45.handy.mod.Grafik;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.ja45.handy.erweiterung.HandyErweiterung;
@@ -15,7 +16,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.renderer.RenderPipelines;
 
 /**
  * Kamera des Messengers: Filter und Selfie-Zubehör live im Sucher. Sticker, Text und Infos kommen erst nach dem Foto
@@ -132,9 +132,9 @@ public final class SnapKamera {
             float rechts = (a[0] + a[2]) / (float) bild.width;
             float oben = 1f - a[1] / (float) bild.height;
             float unten = 1f - (a[1] + a[3]) / (float) bild.height;
-            z.g.guiRenderState.submitBlitToCurrentLayer(new net.minecraft.client.gui.render.state.BlitRenderState(filter.pipeline(),
+            z.g.guiRenderState.addBlitToCurrentLayer(new net.minecraft.client.renderer.state.gui.BlitRenderState(de.ja45.handy.mod.Grafik.filter(filter.ordinal()),
                     net.minecraft.client.gui.render.TextureSetup.singleTexture(bild.getColorTextureView(),
-                            com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR)),
+                            com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR)),
                     new org.joml.Matrix3x2f(z.g.pose()), sx, sy, sx + sb, sy + sh, spiegeln ? rechts : links, spiegeln ? links : rechts,
                     oben, unten, filter.sucherFarbe(System.currentTimeMillis()), z.g.scissorStack.peek()));
         } else {
@@ -309,7 +309,7 @@ public final class SnapKamera {
     private static void sprite(Zeichner z, String name, Bilder.Pixel p, float cx, float cy, float w, float h) {
         int x0 = Math.round(cx - w / 2);
         int y0 = Math.round(cy - h / 2);
-        z.g.blit(RenderPipelines.GUI_TEXTURED, Bilder.spriteId(name), x0, y0, 0f, 0f, Math.round(w), Math.round(h), p.breite(), p.hoehe(),
+        z.g.blit(Grafik.TEXTUR, Bilder.spriteId(name), x0, y0, 0f, 0f, Math.round(w), Math.round(h), p.breite(), p.hoehe(),
                 p.breite(), p.hoehe());
     }
 
@@ -317,7 +317,7 @@ public final class SnapKamera {
         z.g.pose().pushMatrix();
         z.g.pose().translate(x, y);
         z.g.pose().scale(skala, skala);
-        z.g.drawString(z.font, t, 0, 0, farbe, true);
+        z.g.text(z.font, t, 0, 0, farbe, true);
         z.g.pose().popMatrix();
     }
 

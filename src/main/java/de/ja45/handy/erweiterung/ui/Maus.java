@@ -14,7 +14,7 @@ public final class Maus {
     /** {x, y} in GUI-Einheiten mit Nachkommastellen, oder null, wenn die Maus gerade dem Spiel gehört. */
     public static double[] ort() {
         Minecraft mc = Minecraft.getInstance();
-        if (!frei(mc.screen)) {
+        if (!frei(mc.gui.screen())) {
             return null;
         }
         return new double[] {mc.mouseHandler.getScaledXPos(mc.getWindow()), mc.mouseHandler.getScaledYPos(mc.getWindow())};

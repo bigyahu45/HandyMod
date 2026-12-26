@@ -14,7 +14,7 @@ import de.ja45.handy.erweiterung.ui.TastenSpiel;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * YouTube oder Twitch im Handy: die echte Webseite in Handy-Ansicht, bedient mit dem Finger. Im Vollbild legt sich das Handy
@@ -356,7 +356,7 @@ public abstract class WebAppSeite implements TastenSpiel {
             return false;
         }
         if (tippt()) {
-            if (taste == GLFW.GLFW_KEY_ESCAPE) {
+            if (taste == InputConstants.KEY_ESCAPE) {
                 fokusLoesen();
             } else {
                 TabFlaeche.taste(t, taste, mods);
@@ -365,25 +365,25 @@ public abstract class WebAppSeite implements TastenSpiel {
         }
         WebAppTab.Video v = app.video();
         switch (taste) {
-            case GLFW.GLFW_KEY_SPACE -> {
+            case InputConstants.KEY_SPACE -> {
                 if (v == null) {
                     return false;
                 }
                 app.seite().umschalten();
                 return true;
             }
-            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> {
+            case InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT -> {
                 if (v == null || v.live()) {
                     return false;
                 }
-                app.seite().spulen(taste == GLFW.GLFW_KEY_LEFT ? -10 : 10);
+                app.seite().spulen(taste == InputConstants.KEY_LEFT ? -10 : 10);
                 return true;
             }
-            case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN -> {
+            case InputConstants.KEY_UP, InputConstants.KEY_DOWN -> {
                 if (!app.wischtSeite()) {
                     return false;
                 }
-                wischen(taste == GLFW.GLFW_KEY_DOWN ? 1 : -1);
+                wischen(taste == InputConstants.KEY_DOWN ? 1 : -1);
                 return true;
             }
             default -> {

@@ -3,7 +3,7 @@ package de.ja45.handy.erweiterung.werkzeuge.fuchs;
 import de.ja45.handy.erweiterung.storage.JsonDatei;
 import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.animal.fox.Fox;
@@ -47,10 +47,10 @@ public final class FuchsZaehler {
     /** Laden und die Anzeige über der Hotbar anmelden. */
     public static void starten(Path ordner) {
         initialisieren(ordner);
-        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(
+        de.ja45.handy.mod.Fassung.hudNach(
                 net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HOTBAR,
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("handymod_erweiterung", "fuchs_zaehler"),
-                (g, dt) -> {
+                g -> {
                     try {
                         zeichnenHud(g);
                     } catch (RuntimeException ignored) {
@@ -112,21 +112,21 @@ public final class FuchsZaehler {
         if (welt == null || mc.player == null) {
             return;
         }
-        ChunkPos chunk = new ChunkPos(mc.player.blockPosition());
+        ChunkPos chunk = ChunkPos.containing(mc.player.blockPosition());
         int[] b = bereich(welt.getMinY(), welt.getMaxY());
         AABB kasten = new AABB(chunk.getMinBlockX(), b[0], chunk.getMinBlockZ(), chunk.getMaxBlockX() + 1, b[1] + 1,
                 chunk.getMaxBlockZ() + 1);
         int rot = 0;
         int schnee = 0;
         for (Fox f : welt.getEntitiesOfClass(Fox.class, kasten,
-                f -> f.isAlive() && new ChunkPos(f.blockPosition()).equals(chunk) && imBereich(f.getBlockY(), b[0], b[1]))) {
+                f -> f.isAlive() && ChunkPos.containing(f.blockPosition()).equals(chunk) && imBereich(f.getBlockY(), b[0], b[1]))) {
             if (f.getVariant() == Fox.Variant.SNOW) {
                 schnee++;
             } else {
                 rot++;
             }
         }
-        stand = new Stand(rot + schnee, rot, schnee, chunk.x, chunk.z, b[0], b[1]);
+        stand = new Stand(rot + schnee, rot, schnee, chunk.x(), chunk.z(), b[0], b[1]);
     }
 
     /** Ohne die App im Handy gibt es auch keine Anzeige – sonst stünde „Füchse im Chunk“ bei jedem im Bild. */
@@ -145,9 +145,9 @@ public final class FuchsZaehler {
     }
 
     /** HUD-Element über der Hotbar. */
-    public static void zeichnenHud(GuiGraphics g) {
+    public static void zeichnenHud(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
-        if (!installiert() || !daten.ueberHotbar || mc.level == null || mc.player == null || mc.options.hideGui) {
+        if (!installiert() || !daten.ueberHotbar || mc.level == null || mc.player == null || mc.gui.hud.isHidden()) {
             return;
         }
         Component text = Component.literal(hudText());
@@ -155,6 +155,6 @@ public final class FuchsZaehler {
         int x = (g.guiWidth() - b) / 2;
         int y = g.guiHeight() - 78;
         g.fill(x - 3, y - 2, x + b + 3, y + mc.font.lineHeight + 1, 0x80000000);
-        g.drawString(mc.font, text, x, y, 0xFFFFA64D);
+        g.text(mc.font, text, x, y, 0xFFFFA64D);
     }
 }

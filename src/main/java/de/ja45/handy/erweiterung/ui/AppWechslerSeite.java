@@ -1,5 +1,6 @@
 package de.ja45.handy.erweiterung.ui;
 
+import de.ja45.handy.mod.Grafik;
 import de.ja45.handy.erweiterung.HandyErweiterung;
 import de.ja45.handy.mod.HandyMod;
 import de.ja45.handy.mod.ui.Farben;
@@ -9,8 +10,6 @@ import de.ja45.handy.mod.ui.Seite;
 import de.ja45.handy.mod.ui.Zeichner;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.RenderPipelines;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * App-Übersicht wie beim echten Handy: die zuletzt benutzten Apps als Karten mit Live-Vorschau nebeneinander.
@@ -98,7 +97,7 @@ public final class AppWechslerSeite implements Seite {
     /** Eine Karte: Symbol und Name darüber, darunter die verkleinerte, laufende Seite der App. */
     private static void karte(Zeichner z, AppWechsel.Eintrag e, int kx, int ky, int kb, int kh) {
         if (e.symbol != null) {
-            z.g.blit(RenderPipelines.GUI_TEXTURED, HandyMod.id("textures/gui/" + e.symbol + ".png"), kx, ky - 15, 0, 0, 12, 12, 64, 64, 64, 64);
+            z.g.blit(Grafik.TEXTUR, HandyMod.id("textures/gui/" + e.symbol + ".png"), kx, ky - 15, 0, 0, 12, 12, 64, 64, 64, 64);
         }
         z.text(z.gekuerzt(e.name, kb - 16), kx + (e.symbol != null ? 15 : 0), ky - 13, Farben.WEISS);
         z.rund(kx - 1, ky - 1, kb + 2, kh + 2, 8f, 0x60FFFFFF);
@@ -128,7 +127,7 @@ public final class AppWechslerSeite implements Seite {
         boolean unten;
         try {
             long f = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-            unten = GLFW.glfwGetMouseButton(f, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+            unten = de.ja45.handy.mod.Tastatur.mausUnten(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         } catch (RuntimeException ex) {
             unten = false;
         }
