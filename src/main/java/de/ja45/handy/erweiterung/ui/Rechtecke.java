@@ -75,6 +75,14 @@ public final class Rechtecke extends Grafik.Element {
         }
     }
 
+    /** Wie {@link #rund}, aber mit einem Farbverlauf von oben nach unten. */
+    public void rundVerlauf(int x, int y, int b, int h, int r, int oben, int unten) {
+        for (int i = 0; i < h; i++) {
+            int e = i < r ? RundeEcken.einzug(r, i) : i >= h - r ? RundeEcken.einzug(r, h - 1 - i) : 0;
+            dazu(x + e, y + i, x + b - e, y + i + 1, Bausteine.mischen(oben, unten, i / (float) h));
+        }
+    }
+
     /** Fertig: auf den Bildschirm damit. */
     public void zeichnen() {
         if (laenge == 0) {

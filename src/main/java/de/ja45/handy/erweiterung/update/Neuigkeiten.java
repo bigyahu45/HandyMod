@@ -16,6 +16,14 @@ public final class Neuigkeiten {
 
     /** Neueste zuerst. */
     public static final List<Ausgabe> ALLE = List.of(
+            new Ausgabe("0.22.0", "Spielhalle", List.of(
+                    new Punkt("app_spielhalle", "Spielhalle", "Fordere Freunde heraus: Tic-Tac-Toe, Vier gewinnt, Schere Stein Papier, Münzwurf, Würfelduell, Höhere Karte und Glücksrad."),
+                    new Punkt("app_spielhalle", "Um Spielgeld", "Beide sagen dem Einsatz zu. Wer verliert, dessen Handy zahlt von selbst mit dem Bezahlbefehl des Servers."),
+                    new Punkt("app_spielhalle", "Niemand kann schummeln", "Gelost wird von beiden Handys zusammen, und beide rechnen das Ergebnis nach."),
+                    new Punkt("app_tiktok", "TikTok füllt das Handy", "Die Seitenleiste ist weg, das Bild ist nicht mehr verschoben."),
+                    new Punkt("app_tiktok", "Lautstärke bei TikTok", "Oben links auf den Lautsprecher tippen. Ist die App zu, kommt kein Ton mehr."),
+                    new Punkt("app_einstellungen", "Schärferes Bild", "Glatte Schrift und feinere Kanten auf dem ganzen Handy. Abschalten: Einstellungen, Größe & Bild."),
+                    new Punkt("app_messenger", "Kein Ruckeln mehr", "Das Handy braucht nur noch einen Bruchteil der Rechenzeit, auch in Videoanrufen."))),
             new Ausgabe("0.21.0", "YouTube und Twitch", List.of(
                     new Punkt("app_youtube", "YouTube als App", "Liegt schon auf deinem Startbildschirm: Videos, Shorts, Livestreams, Abos und Kommentare, mit deinem Konto."),
                     new Punkt("app_twitch", "Twitch als App", "Streams mit Chat, Aufzeichnungen, Clips und deine gefolgten Kanäle."),

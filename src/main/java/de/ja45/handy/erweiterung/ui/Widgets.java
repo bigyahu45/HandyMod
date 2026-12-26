@@ -53,10 +53,7 @@ final class Widgets {
             oben = Bausteine.mischen(oben, 0xFF3A3F47, 0.6f);
             unten = Bausteine.mischen(unten, 0xFF5D646E, 0.6f);
         }
-        for (int i = 0; i < h; i += 3) {
-            z.rund(x, y + i, w, Math.min(3, h - i) + 0.5f, 0f, Bausteine.mischen(oben, unten, i / (float) h));
-        }
-        // Ecken abrunden: dunkle Kappen wären auf dem Hintergrund sichtbar – stattdessen dünner Rahmen
+        Bausteine.verlauf(z, x, y, w, h, 12f, oben, unten);
         z.text(z.gekuerzt(z.font.width("Minecraft") <= w - 26 ? "Minecraft" : "Welt", w - 26), x + 6, y + 5, 0xD0FFFFFF);
         Bausteine.textSkaliert(z, zeit.uhrzeit(), x + 6, y + 15, 1.7f, Farben.WEISS);
         // Sonne / Mond / Regen

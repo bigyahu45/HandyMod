@@ -107,6 +107,7 @@ public final class KarteSeite implements Seite {
         // Spieler-Pfeil (Norden ist oben, Yaw 0 = Süden = unten)
         Pfeil.zeichnen(z, mx, my, 9, p.getYRot() + 180f, 0xFF000000);
         Pfeil.zeichnen(z, mx, my, 7, p.getYRot() + 180f, Farben.WEISS);
+        z.eckenMaske(x, y, groesse, groesse, 6.5f, Farben.FLAECHE);
         z.schereAus();
 
         // Norden + Zoom

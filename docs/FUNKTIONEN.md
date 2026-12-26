@@ -3,6 +3,38 @@
 Neueste zuerst. Ältere Abschnitte beschreiben den Stand der Version, in der etwas dazukam; vieles wurde danach verbessert.
 Eine kurze Übersicht steht in der [README](../README.md).
 
+## Spielhalle (0.22.0)
+
+Die App liegt nach dem Update auf dem Startbildschirm. Spiel wählen, Freund wählen, Einsatz eintippen (0 = nur zum Spaß), „Herausfordern“.
+Der Freund bekommt eine Mitteilung und kann annehmen, ablehnen oder einen anderen Betrag vorschlagen.
+
+| Spiel | So gewinnt man |
+|---|---|
+| Tic-Tac-Toe, Vier gewinnt | drei oder vier in einer Reihe. Wer beginnt, wird gelost |
+| Schere, Stein, Papier | Beide wählen verdeckt und decken zugleich auf |
+| Münzwurf, Glücksrad | Jedem gehört eine Hälfte, 50 zu 50 |
+| Würfelduell, Höhere Karte | die höhere Summe oder Karte |
+
+**Warum niemand schummeln kann.** Der Herausforderer legt sich mit einer geheimen Zahl fest und schickt nur ihre Prüfsumme (SHA-256). Der
+andere nimmt mit seiner eigenen Zahl an. Erst danach wird aufgedeckt, und das Ergebnis entsteht aus beiden Zahlen zusammen. Keiner kennt
+beim Zusagen die Zahl des anderen, keiner kann seine danach ändern, und beide Handys rechnen nach. Nachrichten, die nicht dazu passen,
+verwirft die Mod. Wer nicht aufdeckt, nicht mehr zieht (10 Minuten) oder aufgibt, hat verloren.
+
+**Bezahlen.** Um Geld geht es nur, wenn beide auf demselben Server sind und der Server einen Bezahlbefehl hat. Voreingestellt ist
+`/pay {name} {betrag}`, in der „Kasse“ lässt er sich für jeden Server ändern. Das Handy des Verlierers schickt den Befehl kurz nach dem
+Ergebnis genau einmal ab. Lehnt der Server ab (zu wenig Geld), bleibt die Schuld stehen, und beide können nicht mehr um Geld gegeneinander
+spielen, bis bezahlt oder erlassen ist.
+
+**Die Grenze davon.** Die Mod läuft nur auf den PCs der Spieler. Sie kann niemanden zwingen, der sein Geld vorher ausgibt oder eine
+veränderte Mod benutzt. Sie kann nur verhindern, dass das Ergebnis gefälscht wird, dass jemand ohne Zusage zahlt und dass man mit Schulden
+weiterspielt. Es geht nur um Spielgeld. Manche Server verbieten Glücksspiel; dann bitte nur zum Spaß spielen.
+
+## Bild und Schrift (0.22.0)
+
+- **Glatte Schrift:** Das Handy benutzt die Schrift Inter statt Minecrafts Pixelschrift.
+- **Feines Bild:** Das Handy wird doppelt so fein gezeichnet, wie es zu sehen ist, und dann verkleinert. Rundungen haben keine Treppen mehr.
+- Beides steht in den Einstellungen unter „Größe & Bild“. Webseiten und Videos werden genau so fein geladen, wie das Handy groß ist.
+
 ## YouTube und Twitch (0.21.0)
 
 Zwei Apps auf dem Startbildschirm. Sie zeigen die echten Seiten von YouTube und Twitch in der Handy-Ansicht, darum gibt es dort alles,

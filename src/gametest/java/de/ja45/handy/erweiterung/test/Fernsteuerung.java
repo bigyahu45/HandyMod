@@ -25,7 +25,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /**
  * Das Spiel von außen bedienen, zum Ausprobieren ohne Fenster (HANDY_FERN=Ordner). Befehle kommen Zeile für Zeile aus „befehle.txt“,
- * die Antworten stehen in „antwort.txt“, Bilder als PNG im selben Ordner. Koordinaten sind Einheiten des Handybildschirms, 180 breit.
+ * die Antworten stehen in „antwort.txt“, Bilder als PNG im selben Ordner. Koordinaten sind Einheiten des Handybildschirms, etwa 167 breit.
  */
 @SuppressWarnings("UnstableApiUsage")
 final class Fernsteuerung {
@@ -221,7 +221,7 @@ final class Fernsteuerung {
         BufferedImage b = ImageIO.read(p.toFile());
         if (!ganz && ctx.computeOnClient(mc -> HandyMod.anzeige().offen())) {
             double[] o = punkt(0, 0);
-            double e = o[2] / 180;
+            double e = (punkt(100, 0)[0] - o[0]) / 100;
             int rand = 34;
             int x0 = (int) o[0] - rand;
             int y0 = (int) o[1] - rand;

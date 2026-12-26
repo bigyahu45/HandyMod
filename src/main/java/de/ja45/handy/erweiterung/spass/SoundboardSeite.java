@@ -61,9 +61,9 @@ public final class SoundboardSeite implements Seite {
             int kx = x + (i % spalten) * (g + 6);
             int ky = y + (i / spalten) * (h + 6);
             boolean an = i == zuletzt && System.currentTimeMillis() - gedrueckt < 200;
-            z.rund(kx, ky + (an ? 2 : 0), g, h - 2, 8f, 0xFF000000 | (k.farbe() & 0x00FFFFFF) & 0xFF7F7F7F);
+            z.rund(kx, ky + (an ? 2 : 0), g, h - 2, 8f, 0xFF000000 | k.farbe() >> 1 & 0x7F7F7F);
             z.rund(kx, ky + (an ? 2 : 0), g, h - 4, 8f, k.farbe());
-            z.textMitte(z.gekuerzt(k.name(), g - 4), kx + g / 2, ky + (an ? 2 : 0) + h / 2 - 6, 0xFF1C1C1E);
+            beschriften(z, k.name(), kx + g / 2, ky + (an ? 2 : 0) + h / 2 - 2, g - 4, dunkel(k.farbe()) ? Farben.WEISS : 0xFF1C1C1E);
             final int idx = i;
             rolle.klickbar(z, kx, ky, g, h, () -> {
                 zuletzt = idx;
@@ -75,6 +75,21 @@ public final class SoundboardSeite implements Seite {
         y += ((KNOEPFE.length + spalten - 1) / spalten) * (h + 6);
         y = Bausteine.absatz(z, "Die Töne hörst nur du – andere Spieler bekommen davon nichts mit.", x + 2, y + 2, b - 4, Farben.TEXT_GRAU);
         rolle.beenden(z, y + 4);
+    }
+
+    private static boolean dunkel(int farbe) {
+        return (farbe >> 16 & 255) * 0.3f + (farbe >> 8 & 255) * 0.59f + (farbe & 255) * 0.11f < 115;
+    }
+
+    /** Lange Namen in zwei Zeilen, getrennt am Leerzeichen oder Bindestrich. */
+    private static void beschriften(Zeichner z, String name, int mitteX, int mitteY, int breite, int farbe) {
+        int trenner = Math.max(name.indexOf(' '), name.indexOf('-')) + 1;
+        if (z.font.width(name) * 0.85f <= breite || trenner == 0) {
+            Bausteine.kleinMitte(z, mitteX, mitteY - 4, breite, z.font.width(name) <= breite ? 1f : 0.85f, farbe, name);
+        } else {
+            Bausteine.kleinMitte(z, mitteX, mitteY - 9, breite, 0.85f, farbe, name.substring(0, trenner).strip());
+            Bausteine.kleinMitte(z, mitteX, mitteY, breite, 0.85f, farbe, name.substring(trenner));
+        }
     }
 
     @Override

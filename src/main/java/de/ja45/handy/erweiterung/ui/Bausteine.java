@@ -176,6 +176,19 @@ public final class Bausteine {
         z.rund(x, y, b, h, 7f, farbe);
     }
 
+    /** Abgerundete Fläche mit Farbverlauf von oben nach unten. */
+    public static void verlauf(Zeichner z, float x, float y, float b, float h, float r, int oben, int unten) {
+        double s = z.nativ();
+        int pb = (int) Math.round(b * s);
+        int ph = (int) Math.round(h * s);
+        z.g.pose().pushMatrix();
+        z.g.pose().scale((float) (1 / s), (float) (1 / s));
+        Rechtecke flaeche = new Rechtecke(z.g, ph);
+        flaeche.rundVerlauf((int) Math.round(x * s), (int) Math.round(y * s), pb, ph, RundeEcken.radius(r, b, h, s, pb, ph), oben, unten);
+        flaeche.zeichnen();
+        z.g.pose().popMatrix();
+    }
+
     /** Überschrift einer Gruppe, wie in den Einstellungen von iOS. */
     public static int abschnitt(Zeichner z, String titel, int y) {
         z.text(z.gekuerzt(titel.toUpperCase(java.util.Locale.ROOT), z.b - 2 * RAND - 6), z.x + RAND + 4, y, Farben.TEXT_GRAU);

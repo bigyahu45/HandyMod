@@ -56,9 +56,7 @@ public final class WetterSeite implements Seite {
             himmelUnten = Bausteine.mischen(himmelUnten, 0xFF5D646E, 0.6f);
         }
         z.schere(x, y, x + b, y + hh);
-        for (int i = 0; i < hh; i += 2) {
-            z.rechteck(x, y + i, b, 2, Bausteine.mischen(himmelOben, himmelUnten, i / (float) hh));
-        }
+        Bausteine.verlauf(z, x, y, b, hh, 0, himmelOben, himmelUnten);
         if (oberwelt) {
             // Sonne bzw. Mond auf einem Bogen; Tick 0 = Aufgang links, 12 000 = Untergang rechts
             boolean nachtBogen = zeit.tick() >= 12_000;
@@ -88,6 +86,7 @@ public final class WetterSeite implements Seite {
                 }
             }
         }
+        z.eckenMaske(x, y, b, hh, 9f, Farben.HINTERGRUND); // auch Regen und Sterne enden an der Rundung
         z.schereAus();
         // Uhrzeit groß
         if (oberwelt) {

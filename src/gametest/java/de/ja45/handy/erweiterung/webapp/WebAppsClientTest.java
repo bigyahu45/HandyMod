@@ -377,7 +377,7 @@ public final class WebAppsClientTest {
         klick(gui(k[0] + kn + 3, k[1] + kn + 3));
         ctx.waitTicks(12);
         ok("Knopf holt das Video zurück ins Handy", mini() == null && ctx.computeOnClient(mc -> WebApp.zeigt(HandyMod.anzeige(), WebApps.YOUTUBE)));
-        ok("Es läuft ohne Unterbrechung weiter", !hatNach("spielt", "pause"));
+        ok("Es läuft ohne Unterbrechung weiter " + (hatNach("spielt", "pause") ? gemeldet : ""), !hatNach("spielt", "pause"));
 
         // Startbildschirm: auch dann klein weiter, und X beendet es
         bedienen();

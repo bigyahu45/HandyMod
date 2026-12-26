@@ -145,8 +145,7 @@ public final class AppStoreSeite implements Seite {
         }
         int h = 56;
         boolean ueber = rolle.ueber(z, x, y, b, h);
-        z.rund(x, y, b, h, 9f, ueber ? 0xFF2C5BD8 : 0xFF2450C4);
-        z.rund(x, y + h / 2, b, h / 2, 9f, ueber ? 0xFF4A35B8 : 0xFF3F2BA6);
+        Bausteine.verlauf(z, x, y, b, h, 9f, ueber ? 0xFF2C5BD8 : 0xFF2450C4, ueber ? 0xFF4A35B8 : 0xFF3F2BA6);
         z.text("NEU IN " + a.version(), x + 8, y + 6, 0xFFBFD2FF);
         Bausteine.textPassend(z, a.titel(), x + 8, y + 17, b - 16, 1.25f, 0.7f, Farben.WEISS);
         // Icons der Apps, um die es geht

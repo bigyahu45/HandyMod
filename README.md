@@ -20,6 +20,7 @@ App „Einstellungen“ ändern.
 | Bereich | Apps |
 |---|---|
 | **Messenger** | Chats und Gruppen, Antworten und Reaktionen, Snaps, Storys, Flammen, Sprachnachrichten, Standort auf der Karte, 4 gewinnt und Tic-Tac-Toe gegen Freunde |
+| **Spielhalle** | Sieben Spiele gegen Freunde, zum Spaß oder um Spielgeld: Tic-Tac-Toe, Vier gewinnt, Schere Stein Papier, Münzwurf, Würfelduell, Höhere Karte, Glücksrad. Beide Handys losen gemeinsam, der Verlierer zahlt automatisch |
 | **Anrufe** | Sprache und Video, einzeln oder mit bis zu 8 Leuten, bis 720×1280 mit 60 Bildern pro Sekunde, möglichst direkt von PC zu PC, **Bildschirm teilen** |
 | **Fotos** | Kamera mit Selfie (dein Arm hält das Handy) und Zoom bis 8×, **Pixelgram** zum Posten, Liken und Kommentieren |
 | **Videos** | **YouTube**, **Twitch** und **TikTok** mit eigenem Konto. Im Vollbild legt sich das Handy quer und lässt sich frei verschieben, beim Wegstecken läuft das Video in einem kleinen Fenster weiter |
@@ -31,6 +32,16 @@ App „Einstellungen“ ändern.
 | **Addons** | Andere Mods können eigene Apps aufs Handy bringen, mit Modulen, Schaltern und allen Einstellungen |
 
 Alle Funktionen mit Einzelheiten: **[docs/FUNKTIONEN.md](docs/FUNKTIONEN.md)**. `vorschau.html` zeigt einen Teil der Apps im Browser.
+
+## Neu in 0.22.0
+
+- **Spielhalle:** gegen Freunde spielen, zum Spaß oder um Geld des Servers. Beide stimmen dem Einsatz zu, beide Handys losen gemeinsam und
+  rechnen das Ergebnis nach, und das Handy des Verlierers zahlt von selbst. [So funktioniert es](docs/FUNKTIONEN.md#spielhalle-0220).
+- **TikTok:** ohne Seitenleiste, mit Lautstärkeregler, und ohne Ton, sobald die App nicht mehr offen ist.
+- **Schärferes Handy:** glatte Schrift und doppelt so feine Kanten. Beides lässt sich unter Einstellungen → Größe & Bild abschalten.
+- **Weniger Ruckeln:** Das Handy zeichnet deutlich schneller, auch im Videoanruf.
+- **Minecraft 26.3 und 26.4**, die Datei für 26.4 läuft auch auf 26.4.1.
+- **Behoben:** weiße Videos unter Linux mit NVIDIA-Karte, ein Grafikabsturz unter Vulkan mit AMD-Karten.
 
 ## Neu in 0.21.0
 
