@@ -22,6 +22,7 @@ public final class ChatSeite implements Seite {
     private final Rollbereich rolle = new Rollbereich();
     private final Eingabe eingabe = new Eingabe(1000, "Chat senden");
     private int anzahl = -1;
+    private int hoeheUnten;
     /** Nachricht, deren Menü gerade offen ist (Id), sonst null. */
     private String menue;
     private boolean loeschenFrage;
@@ -86,7 +87,7 @@ public final class ChatSeite implements Seite {
         z.klickbar(z.x, y - 2, 18, 20, this::zurueck);
         if (gruppe) {
             gruppenBild(z, g, z.x + 18, y, 16);
-            z.klickbar(z.x + 16, y - 2, z.b - 70, 20, () -> {
+            z.klickbar(z.x + 16, y - 2, z.b - 90, 20, () -> {
                 if (g != null) {
                     HandyIntegration.oeffnen(new GruppenSeite(g.id()));
                 }
@@ -94,7 +95,7 @@ public final class ChatSeite implements Seite {
         } else {
             Bitmoji.kopf(z, f == null ? null : f.uuid(), f == null ? null : f.skin(), z.x + 18, y, 16, 0xFFF0F0F2);
         }
-        String kopf = z.gekuerzt(titel(), z.b - (gruppe ? 92 : 118));
+        String kopf = z.gekuerzt(titel(), z.b - 118);
         z.text(kopf, z.x + 40, y, 0xFF16191C);
         if (!gruppe) {
             Flammen.anzeigen(z, schluessel, z.x + 40 + z.font.width(kopf) + 4, y, 0xFF16191C);
@@ -200,13 +201,14 @@ public final class ChatSeite implements Seite {
             y += bh + 1;
         }
         // Nachrichten
-        int eingabeH = 22 + (plus ? 30 : 0) + (antwortAuf != null ? 16 : 0);
+        int eingabeH = 25 + (plus ? 30 : 0) + (antwortAuf != null ? 16 : 0);
         Zeichner inhalt = new Zeichner(z.g, z.x, z.y, z.b, z.h - eingabeH - 4, z.mausX, z.mausY, z.faktor, z.ziele());
-        if (c.nachrichten.size() != anzahl) {
+        if (c.nachrichten.size() != anzahl || eingabeH != hoeheUnten) { // auch wenn unten eine Leiste aufklappt, bleibt die neueste Nachricht zu sehen
             if (anzahl < 0 || rolle.unten()) {
                 rolle.nachUnten();
             }
             anzahl = c.nachrichten.size();
+            hoeheUnten = eingabeH;
         }
         int x = z.x + 8;
         int b = z.b - 16;
@@ -268,7 +270,7 @@ public final class ChatSeite implements Seite {
                     rolle.klickbar(inhalt, x, ry - 1, b, h, () -> menueOeffnen(n));
                 }
                 ry += h;
-            } else if (!gruppe && n == letzteEigene && n == c.nachrichten.get(c.nachrichten.size() - 1)) {
+            } else if (n == letzteEigene && n == c.nachrichten.get(c.nachrichten.size() - 1) && (!gruppe || "wartet".equals(n.status) && !Relay.angemeldet())) {
                 String st = switch (n.status) {
                     case "geoeffnet" -> "Geöffnet";
                     case "zugestellt" -> "Zugestellt";
@@ -288,7 +290,7 @@ public final class ChatSeite implements Seite {
             ry += 10;
         }
         rolle.beenden(inhalt, ry + 4);
-        int ey = z.y + z.h - 26;
+        int ey = z.y + z.h - 29; // darunter liegt der Home-Balken
         if (antwortAuf != null) {
             antwortVorschau(z, ey - 16);
         }
@@ -438,8 +440,9 @@ public final class ChatSeite implements Seite {
         }
         String titel = o.name == null || o.name.isBlank() ? "Standort" : o.name;
         z.text(z.gekuerzt(titel, b - 30), x + 25, y + 4, 0xFF16191C);
-        z.text(z.gekuerzt(o.x + " / " + o.y + " / " + o.z + " · " + de.ja45.handy.erweiterung.werkzeuge.karte.Navigation.dimensionName(o.dim),
-                b - 30), x + 25, y + 15, 0xFF6B6F76);
+        String stelle = o.x + " / " + o.y + " / " + o.z + " · " + de.ja45.handy.erweiterung.werkzeuge.karte.Navigation.dimensionName(o.dim);
+        float sk = Math.max(0.7f, Math.min(1f, (b - 30) / (float) z.font.width(stelle)));
+        de.ja45.handy.erweiterung.ui.Bausteine.textSkaliert(z, z.gekuerzt(stelle, Math.round((b - 30) / sk)), x + 25, y + 15 + Math.round((1 - sk) * 4), sk, 0xFF6B6F76);
         rolle.klickbar(z, x, y, b, 29, () -> alsZiel(n));
     }
 

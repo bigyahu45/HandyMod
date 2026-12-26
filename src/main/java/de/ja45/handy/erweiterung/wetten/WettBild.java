@@ -162,6 +162,9 @@ public final class WettBild {
     static int auslosen(Zeichner z, Wette w, int x, int y, int b, long ms) {
         WettSpiel s = w.spiel();
         int[] v = s.werte();
+        if (v.length == 0) {
+            return y; // nichts gelost
+        }
         boolean steht = ms >= DAUER_MS;
         float t = Math.min(1f, ms / (float) DAUER_MS);
         float weg = 1 - (1 - t) * (1 - t); // schnell los, langsam aus

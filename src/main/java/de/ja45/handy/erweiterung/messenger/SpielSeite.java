@@ -48,7 +48,8 @@ public final class SpielSeite implements Seite {
         spieler(z, x + w / 2 + 3, y, w / 2 - 3, p.mit, f == null ? null : f.uuid(), f == null ? null : f.skin(), 3 - p.ichBin, b, !dran && !vorbei);
         y += 32;
         String stand = Spiele.stand(p);
-        z.textMitte(stand, z.x + z.b / 2, y, vorbei ? 0xFF30D158 : dran ? Farben.TEXT : Farben.TEXT_GRAU);
+        z.textMitte(stand, z.x + z.b / 2, y, !vorbei ? dran ? Farben.TEXT : Farben.TEXT_GRAU : Spiele.gewonnen(p, b) ? 0xFF30D158
+                : b.sieger() == BrettSpiel.UNENTSCHIEDEN && p.aufgegeben == null ? Farben.TEXT : 0xFFFF6B61);
         y += 14;
         y = bild.zeichnen(z, b, p.ichBin, x, y, w, dran, zug -> zug(p, zug));
         y += 10;

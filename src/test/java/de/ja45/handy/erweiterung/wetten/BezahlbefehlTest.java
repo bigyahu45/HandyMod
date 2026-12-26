@@ -31,8 +31,11 @@ class BezahlbefehlTest {
                 "Error: You do not have sufficient funds.", "You don't have enough money.", "[Bank] Dir fehlen 50 $.", "Geld » Du hast zu wenig Geld",
                 "Unbekannter oder unvollständiger Befehl, siehe unten für den Fehler", "Unknown or incomplete command, see below for error",
                 "Unknown command. Type \"/help\" for help.", "Insufficient funds.", "Spieler Alex wurde nicht gefunden.", "Player not found.",
-                "Du hast keine Berechtigung.", "Dazu hast du keine Berechtigung!", "You do not have permission to use this command")) {
-            assertTrue(Bezahlbefehl.abgelehnt(s, SPIELER), s);
+                "Du hast keine Berechtigung.", "Dazu hast du keine Berechtigung!", "You do not have permission to use this command",
+                "Du hast leider nicht genug Geld!", "Dafür hast du nicht genug Geld.", "Dein Guthaben reicht nicht aus.", "Alex ist nicht online.",
+                "Dieser Spieler ist nicht online.", "CityBau » Du hast nicht genug Geld", "[CityBau] » Du hast nicht genug Geld", "Usage: /pay <player> <amount>",
+                "Du kannst Alex kein Geld senden.", "You can't pay yourself.", "No player was found", "Ungültiger Betrag.")) {
+            assertTrue(Bezahlbefehl.abgelehnt(s, SPIELER, "Alex"), s);
         }
     }
 
@@ -42,8 +45,40 @@ class BezahlbefehlTest {
                 "Du hast Alex 100 Coins überwiesen.", "Steve hat 100 $ an Alex gezahlt",
                 // Der Gewinner tippt eine falsche Absage in den Chat, damit nochmal gezahlt wird
                 "<Alex> Du hast nicht genug Geld.", "Alex: Du hast nicht genug Geld.", "[VIP] Alex: Du hast nicht genug Geld.", "[Alex -> mir] Du hast nicht genug Geld.",
-                "Alex » Fehler: nicht genug Geld", "[Alex] Du hast nicht genug Geld.", "[Admin Alex] Fehler: Zahlung fehlgeschlagen", "", "Alex ist dem Spiel beigetreten")) {
-            assertFalse(Bezahlbefehl.abgelehnt(s, SPIELER), s);
+                "Alex » Fehler: nicht genug Geld", "[Alex] Du hast nicht genug Geld.", "[Admin Alex] Fehler: Zahlung fehlgeschlagen", "",
+                // Chat von jemandem mit Spitznamen, der so nicht in der Spielerliste steht
+                "[VIP] Spitzname: Nicht genug Geld dabei, schade", "Spitzname: Du hast nicht genug Geld", "[VIP] Spitzname » Du hast nicht genug Geld",
+                "Du kannst hier nichts abbauen.", "You can't build here!", "You don't have permission to build here.", "Du hast keine neuen Nachrichten.",
+                "Steve ist nicht online.", "Alex ist dem Spiel beigetreten")) {
+            assertFalse(Bezahlbefehl.abgelehnt(s, SPIELER, "Alex"), s);
+        }
+    }
+
+    @Test
+    void bestaetigungNenntNameUndBetrag() {
+        for (String s : List.of("Du hast 1000 $ an Alex gezahlt.", "$1,000.00 has been sent to Alex.", "[Geld] Du hast Alex 1.000,00 $ überwiesen", "Alex +1000", "Bank: 1.000 Coins an alex")) {
+            assertTrue(Bezahlbefehl.bestaetigt(s, SPIELER, "Alex", 1000), s);
+        }
+        for (String s : List.of("Du hast 100 $ an Alex gezahlt.", "Du hast 10.000 $ an Alex gezahlt.", "Du hast 1000 $ an Alexa gezahlt.", "Du hast 1000 $ gezahlt",
+                "Steve: Alex bekommt 1000", "<Steve> Alex 1000", "Du kannst Alex keine 1000 zahlen", "Alex 21000", "Alex 1000.50")) {
+            assertFalse(Bezahlbefehl.bestaetigt(s, SPIELER, "Alex", 1000), s);
+        }
+    }
+
+    @Test
+    void vorlageBrauchtLeerzeichen() {
+        assertNotNull(Bezahlbefehl.fehler("/pay {name}{betrag}"), "sonst wird aus Nele und 25 „Nele25“");
+        assertNull(Bezahlbefehl.fehler("/geld senden {name}  {betrag} bestätigen"));
+    }
+
+    @Test
+    void einsatzLesen() {
+        assertEquals(0, Bezahlbefehl.lesen(" "));
+        assertEquals(1000, Bezahlbefehl.lesen("1.000"));
+        assertEquals(1000, Bezahlbefehl.lesen("1000"));
+        assertEquals(1_000_000_000, Bezahlbefehl.lesen("1.000.000.000"));
+        for (String s : List.of("10.50", "1.00", "1000.000", ".5", "2000000000", "abc", "-5", "1..000")) {
+            assertEquals(-1, Bezahlbefehl.lesen(s), s);
         }
     }
 

@@ -50,6 +50,9 @@ public final class TikTok {
      * @param pixel so viele Bildpunkte breit liegt er auf dem Monitor: Genau so fein zeichnet ihn Chromium dann auch
      */
     static Browser.Tab holen(int breite, int hoehe, double pixel) {
+        if (!vorne()) {
+            return tab; // Vorschau in der App-Übersicht: nur das letzte Bild, die App gilt nicht als offen
+        }
         float skala = TabFlaeche.skala((float) (Math.min(pixel, MAX_PIXEL) / breite));
         ohneBild = 0;
         if (tab != null && tab.abgestuerzt()) {
@@ -80,22 +83,27 @@ public final class TikTok {
 
     /** Lautstärke von 0 bis 1, gemerkt wird sie erst mit {@link WebAppDaten#speichern}. */
     static void laut(float v) {
-        WebAppDaten d = WebAppDaten.get();
-        if (v > 0.05f) {
-            d.lautTikTokVorher = v;
-        }
-        d.lautTikTok = v;
+        WebAppDaten.get().lautTikTok = v;
         if (seite != null) {
             seite.laut(v);
         }
+    }
+
+    /** Eingestellt und losgelassen: speichern. Erst jetzt merken, wie laut es nach „stumm“ wieder wird, nicht schon jeden Wert beim Ziehen. */
+    static void lautFertig() {
+        WebAppDaten d = WebAppDaten.get();
+        if (d.lautTikTok > 0.05f) {
+            d.lautTikTokVorher = d.lautTikTok;
+        }
+        WebAppDaten.speichern();
     }
 
     /** Stumm schalten, und beim zweiten Mal wieder so laut wie vorher. */
     static void stummUmschalten() {
         WebAppDaten d = WebAppDaten.get();
         boolean still = d.lautTikTok <= 0 || seite != null && seite.zustand().stumm();
-        laut(still ? Math.max(d.lautTikTok, d.lautTikTok > 0 ? 0 : d.lautTikTokVorher) : 0);
-        WebAppDaten.speichern();
+        laut(!still ? 0 : d.lautTikTok > 0 ? d.lautTikTok : d.lautTikTokVorher);
+        lautFertig();
     }
 
     static Browser.Tab tab() {
@@ -125,8 +133,8 @@ public final class TikTok {
         if (tab == null) {
             return;
         }
-        // Andere App vorne oder Handy weg: sofort. Sonst (Handy noch da, aber lange nicht gezeichnet) erst nach einer Weile.
-        boolean da = ++ohneBild < (vorne() ? VERLASSEN : 2);
+        // Andere App, App-Übersicht oder Handy weg: sofort still. Sonst (Handy noch da, aber lange nicht gezeichnet) erst nach einer Weile.
+        boolean da = ++ohneBild < VERLASSEN && vorne();
         if (da != sichtbar) {
             sichtbar = da;
             seite.pause(!da);

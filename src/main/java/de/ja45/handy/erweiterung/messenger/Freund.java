@@ -7,6 +7,12 @@ public record Freund(String name, UUID uuid, String skin, boolean online, long z
     public record Standort(double x, double y, double z, String dim, String welt, long zeit) {
     }
 
+    /** Ohne eigene Verbindung weiß man es nicht, dann gilt niemand als online. */
+    @Override
+    public boolean online() {
+        return online && Relay.angemeldet();
+    }
+
     public Freund mit(boolean on, Standort st) {
         return new Freund(name, uuid, skin, on, zuletzt, st);
     }

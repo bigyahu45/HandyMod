@@ -53,15 +53,20 @@ public final class Kasse {
         return c != null && Bezahlbefehl.fehler(vorlage()) == null && Fassung.befehlBekannt(c, Bezahlbefehl.wort(vorlage()));
     }
 
+    /** Vertraut wird immer nur diesem einen Befehl auf diesem Server, nicht einem später vertippten. */
+    private static String vertrauen() {
+        return Relay.welt() + " /" + Bezahlbefehl.wort(vorlage());
+    }
+
     public static boolean vertraut() {
-        return Wetten.daten().vertraut.contains(Relay.welt());
+        return Bezahlbefehl.fehler(vorlage()) == null && Wetten.daten().vertraut.contains(vertrauen());
     }
 
     public static void vertraut(boolean an) {
         List<String> l = Wetten.daten().vertraut;
-        l.remove(Relay.welt());
+        l.remove(vertrauen());
         if (an) {
-            l.add(Relay.welt());
+            l.add(vertrauen());
         }
         Wetten.speichern();
     }
@@ -95,9 +100,7 @@ public final class Kasse {
     static void tick(long jetzt) {
         if (laeuft != null) {
             if (jetzt - laeuftSeit > ANTWORT_MS) {
-                Wette w = laeuft;
-                laeuft = null;
-                Wetten.senden(w); // keine Absage: dem anderen Bescheid geben
+                bezahlt(); // keine Absage
             }
             return; // immer nur eine Zahlung, sonst ist nicht klar, zu welcher die Antwort gehört
         }
@@ -107,6 +110,15 @@ public final class Kasse {
                 return;
             }
         }
+    }
+
+    /** Der Server hat die Zahlung nicht abgelehnt: dem anderen Bescheid geben. */
+    private static void bezahlt() {
+        Wette w = laeuft;
+        laeuft = null;
+        w.zahlt = false;
+        Wetten.speichern();
+        Wetten.senden(w);
     }
 
     /** Einmal bezahlen. Von selbst passiert das nur beim ersten Mal, danach nur noch auf Knopfdruck. */
@@ -132,6 +144,7 @@ public final class Kasse {
             return false;
         }
         laeuft = w;
+        w.zahlt = true;
         laeuftSeit = w.gezahltUm;
         HandyErweiterung.LOG.info("[HandyErweiterung] Wette verloren, zahle: /{}", befehl);
         Minecraft.getInstance().getConnection().sendCommand(befehl);
@@ -144,15 +157,18 @@ public final class Kasse {
         if (w == null || c == null) {
             return;
         }
-        if (Bezahlbefehl.abgelehnt(text, c.getOnlinePlayers().stream().map(p -> p.getProfile().name()).toList())) {
+        List<String> spieler = c.getOnlinePlayers().stream().map(p -> p.getProfile().name()).toList();
+        if (Bezahlbefehl.bestaetigt(text, spieler, w.mit, w.einsatz())) {
+            w.antwort = text.replaceAll("§.", "").strip(); // z. B. „Du hast 100 $ an Alex gezahlt“, danach zählt keine Absage mehr
+            bezahlt();
+        } else if (Bezahlbefehl.abgelehnt(text, spieler, w.mit)) {
             laeuft = null;
+            w.zahlt = false;
             w.meine = w.meine.substring(0, w.meine.length() - 1);
             w.fehlschlag = true;
             w.antwort = text.replaceAll("§.", "").strip();
             Wetten.speichern();
             Wetten.melden(w, "Das Bezahlen ging nicht: " + w.antwort);
-        } else if (w.antwort == null && text.contains(w.mit)) {
-            w.antwort = text.replaceAll("§.", "").strip(); // z. B. „Du hast 100 $ an Alex gezahlt“, nur zum Nachlesen
         }
     }
 

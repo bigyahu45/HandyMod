@@ -21,11 +21,13 @@ import java.util.UUID;
  */
 public final class Wetten {
     public static final String APP_ID = "spielhalle";
-    public static final long ANGEBOT_MS = 10 * 60_000;
     public static final long ZUG_MS = 10 * 60_000;
-    /** Kreuzen sich Annahme und Zurückziehen unterwegs, gilt die Annahme. */
-    private static final long GEKREUZT_MS = 60_000;
+    /** So lange über seine Zeit hinaus darf der andere brauchen, bevor eine neue Wette möglich ist. */
+    private static final long VERSCHOLLEN_MS = 30 * 60_000;
     private static final long BEHALTEN_MS = 14L * 24 * 3_600_000;
+    /** Angebote, aus denen nichts wurde, sind nach einem Tag uninteressant. */
+    private static final long ANGEBOT_BEHALTEN_MS = 24 * 3_600_000;
+    private static final int MAX_ALTE_ANGEBOTE = 40;
     private static final SecureRandom ZUFALL = new SecureRandom();
 
     private static JsonDatei<WettDaten> datei;
@@ -81,22 +83,38 @@ public final class Wetten {
         if (einsatz <= 0) {
             return null;
         }
+        Wette w = geldwette(mit, ausser);
+        if (w != null) {
+            return w.ichSchulde() ? "Du schuldest " + mit + " noch " + Bezahlbefehl.betrag(w.einsatz()) + " aus der letzten Wette."
+                    : w.erSchuldet() ? mit + " schuldet dir noch " + Bezahlbefehl.betrag(w.einsatz()) + " aus der letzten Wette."
+                    : "Mit " + mit + " läuft schon eine Wette um Geld.";
+        }
+        return Kasse.hindernis(mit);
+    }
+
+    /** Eine Geldwette mit diesem Freund, die erst zu Ende gehen muss, oder null. */
+    private static Wette geldwette(String mit, String ausser) {
         for (Wette w : daten.wetten.values()) {
             if (!w.mit.equalsIgnoreCase(mit) || w.sid.equals(ausser) || w.einsatz() <= 0) {
                 continue;
             }
-            if (w.ichSchulde()) {
-                return "Du schuldest " + mit + " noch " + Bezahlbefehl.betrag(w.einsatz()) + " aus der letzten Wette.";
-            }
-            if (w.erSchuldet()) {
-                return mit + " schuldet dir noch " + Bezahlbefehl.betrag(w.einsatz()) + " aus der letzten Wette.";
-            }
             Wette.Stand s = w.stand();
-            if (s == Wette.Stand.LAEUFT || s == Wette.Stand.WARTET || s == Wette.Stand.ANGEBOT && w.gastgeber) {
-                return "Mit " + mit + " läuft schon eine Wette um Geld.";
+            if (w.ichSchulde() || w.erSchuldet() || s == Wette.Stand.WARTET || s == Wette.Stand.ANGEBOT && w.gastgeber || s == Wette.Stand.LAEUFT && !verschollen(w)) {
+                return w;
             }
         }
-        return Kasse.hindernis(mit);
+        return null;
+    }
+
+    /** Ist der andere am Zug und meldet sich nicht mehr? Sein Handy erklärt ihn für besiegt, sobald es wieder da ist. */
+    public static boolean verschollen(Wette w) {
+        return w.stand() == Wette.Stand.LAEUFT && !w.ichBinDran() && System.currentTimeMillis() - w.zeit > ZUG_MS + VERSCHOLLEN_MS;
+    }
+
+    /** Wie viele Wetten hat dieser Freund nicht zu Ende gebracht? Wer ein schlechtes Los einfach nicht aufdeckt, fällt so auf. */
+    public static int geplatzt(String mit) {
+        return mit == null ? 0 : (int) daten.wetten.values().stream()
+                .filter(w -> w.mit.equalsIgnoreCase(mit) && (w.stand() == Wette.Stand.GEPLATZT && !w.gastgeber || verschollen(w))).count();
     }
 
     /** Einen Freund herausfordern. {@code wahl} zählt nur bei Schere, Stein, Papier. */
@@ -163,7 +181,7 @@ public final class Wetten {
 
     /** Der Gewinner sagt: Das Geld ist nicht da. */
     public static void nichtAngekommen(Wette w) {
-        if (w.stand() == Wette.Stand.GEWONNEN && w.einsatz() > 0 && !w.erSchuldet() && !Wette.hat(w.meine, 'E') && Wette.zahl(w.meine, 'N') < 5) {
+        if (w.stand() == Wette.Stand.GEWONNEN && w.einsatz() > 0 && !w.erSchuldet() && !Wette.hat(w.meine, 'E') && Wette.zahl(w.meine, 'N') < Wette.MAX_MELDUNGEN) {
             merken(w, 'N');
         }
     }
@@ -175,15 +193,16 @@ public final class Wetten {
         }
     }
 
-    /** Hat der andere nach der Annahme nie aufgedeckt? Dann darf man die Wette wegwerfen. */
+    /** Hat der andere nach der Annahme nie aufgedeckt? Dann darf man die Wette auflösen. */
     public static boolean haengt(Wette w) {
-        return w.stand() == Wette.Stand.WARTET && System.currentTimeMillis() - w.zeit > 2 * 60_000;
+        long jetzt = System.currentTimeMillis();
+        return w.stand() == Wette.Stand.WARTET && !w.gastgeber && jetzt - w.zeit > 2 * 60_000 && Relay.angemeldet() && jetzt - verbundenSeit > 30_000;
     }
 
-    public static void verwerfen(Wette w) {
+    /** Auflösen, keiner zahlt. Sie bleibt im Verlauf stehen und zählt bei {@link #geplatzt}. */
+    public static void aufloesen(Wette w) {
         if (haengt(w)) {
-            daten.wetten.remove(w.sid);
-            speichern();
+            merken(w, 'X');
         }
     }
 
@@ -198,6 +217,9 @@ public final class Wetten {
     private static void merken(Wette w, char was) {
         w.meine += was;
         w.zeit = System.currentTimeMillis();
+        if (was == 'L' || was == 'X') {
+            w.zuUm = w.zeit;
+        }
         nachSchritt(w);
         speichern();
         senden(w);
@@ -241,68 +263,44 @@ public final class Wetten {
             return; // nicht der Gegner dieser Wette
         }
         Wette.Stand vorher = w.stand();
-        boolean neu = false;
-        if (verlauf.size() > w.verlauf.size()) {
-            if (!WettSpiel.darfFolgen(art, sid, w.gastgeber ? w.ich : w.mit, w.gastgeber ? w.mit : w.ich, w.verlauf, verlauf,
-                    WettSpiel.GASTGEBER + WettSpiel.GAST - w.ichBin())) {
-                return; // falscher Zug, geänderte Vergangenheit oder ein anderes Geheimnis als versprochen
-            }
-            if (!annahmeGilt(w, vorher)) {
-                senden(w);
-                return;
-            }
-            w.verlauf = verlauf;
-            w.zugSeit = System.currentTimeMillis();
-            w.erinnert = false;
-            neu = true;
-        } else if (verlauf.size() < w.verlauf.size() && w.verlauf.subList(0, verlauf.size()).equals(verlauf)) {
-            senden(w); // dem anderen fehlt mein letzter Schritt
+        Wette.Folge f = w.empfangen(verlauf, ende, geldwette(w.mit, w.sid) != null, System.currentTimeMillis());
+        if (f.neu()) {
+            w.zeit = System.currentTimeMillis();
+            nachSchritt(w);
+            speichern();
         }
-        if (ende.length() > w.seine.length() && ende.startsWith(w.seine) && !(nurAngebot(ende) && w.stand() != Wette.Stand.ANGEBOT)) {
-            w.seine = ende;
-            neu = true;
+        if (!aufdecken(w) && f.antworten()) {
+            senden(w);
         }
-        if (!neu) {
-            return;
+        if (f.neu()) {
+            sagen(w, vorher);
         }
-        w.zeit = System.currentTimeMillis();
-        nachSchritt(w);
-        if (w.stand() == Wette.Stand.WARTET && w.gastgeber && w.geheim != null) {
-            weiter(w, WettSpiel.mit(w.verlauf, w.geheim)); // angenommen: sofort aufdecken
-            w.zugSeit = System.currentTimeMillis();
-        }
-        speichern();
-        sagen(w, vorher);
     }
 
-    /** Zurückziehen und Ablaufen zählen nicht mehr, wenn der andere schon angenommen hatte. Sonst könnte man sich vor dem Verlieren drücken. */
-    private static boolean nurAngebot(String ende) {
-        return ende.chars().allMatch(c -> c == 'L' || c == 'X');
-    }
-
-    /** Kommt eine Annahme, nachdem ich zurückgezogen habe? Gleichzeitig zählt sie noch, viel später nicht mehr. */
-    private static boolean annahmeGilt(Wette w, Wette.Stand vorher) {
-        if (!w.gastgeber || vorher == Wette.Stand.ANGEBOT || w.spiel().phase() != WettSpiel.Phase.ANGEBOT) {
-            return true;
-        }
-        if (Wette.hat(w.seine, 'L') || w.meine.isEmpty() || System.currentTimeMillis() - w.zeit > GEKREUZT_MS) {
+    /** Der Gast hat angenommen: Das eigene Geheimnis sofort zeigen. */
+    private static boolean aufdecken(Wette w) {
+        if (w.stand() != Wette.Stand.WARTET || !w.gastgeber || w.geheim == null) {
             return false;
         }
-        w.meine = "";
+        w.zugSeit = System.currentTimeMillis();
+        weiter(w, WettSpiel.mit(w.verlauf, w.geheim));
         return true;
     }
 
     private static void angebot(String sid, String von, WettArt art, List<Integer> verlauf, String ende) {
         WettSpiel s = WettSpiel.aus(art, sid, von, Relay.ich(), verlauf);
+        long vorEinerMinute = System.currentTimeMillis() - 60_000;
         if (s == null || s.phase() != WettSpiel.Phase.ANGEBOT || !ende.isEmpty() || Relay.freund(von) == null
-                || daten.wetten.values().stream().filter(x -> x.mit.equalsIgnoreCase(von) && !x.gastgeber && x.stand() == Wette.Stand.ANGEBOT).count() >= 3) {
-            return;
+                || daten.wetten.values().stream().filter(x -> x.mit.equalsIgnoreCase(von) && !x.gastgeber
+                        && (x.stand() == Wette.Stand.ANGEBOT || x.erstellt > vorEinerMinute)).count() >= 3) {
+            return; // höchstens drei auf einmal, sonst ließe sich das Handy mit Mitteilungen fluten
         }
+        aufraeumen();
         Wette w = neu(sid, art, von, false);
         w.verlauf = verlauf;
         daten.wetten.put(sid, w);
         speichern();
-        melden(w, "fordert dich heraus" + (w.einsatz() > 0 ? ": Einsatz " + Bezahlbefehl.betrag(w.einsatz()) : ", nur zum Spaß"));
+        melden(w, w.einsatz() > 0 ? "Um " + Bezahlbefehl.betrag(w.einsatz()) + " spielen?" : "Spielen? Nur zum Spaß");
     }
 
     private static String text(JsonObject o, String k) {
@@ -318,7 +316,8 @@ public final class Wetten {
                 case ZURUECKGEZOGEN, ABGELAUFEN -> melden(w, "Das Angebot gilt nicht mehr.");
                 case LAEUFT -> melden(w, w.ichBinDran() ? "Es geht los, du fängst an." : "Es geht los.");
                 case GEWONNEN -> melden(w, "Du hast gewonnen" + (w.einsatz() > 0 ? ": +" + Bezahlbefehl.betrag(w.einsatz()) : "!"));
-                case VERLOREN -> melden(w, "Du hast verloren" + (w.einsatz() > 0 ? ": -" + Bezahlbefehl.betrag(w.einsatz()) : "."));
+                case GEPLATZT -> melden(w, w.gastgeber ? "Die Wette ist aufgelöst." : "Das war zu spät, das Angebot galt nicht mehr.");
+                case VERLOREN -> melden(w, "Du hast verloren" + (w.einsatz() > 0 ? ": −" + Bezahlbefehl.betrag(w.einsatz()) : "."));
                 case UNENTSCHIEDEN -> melden(w, "Unentschieden" + (w.einsatz() > 0 ? ", keiner zahlt." : "."));
                 default -> {
                 }
@@ -328,7 +327,7 @@ public final class Wetten {
         } else if (s == Wette.Stand.VERLOREN && w.ichSchulde() && Wette.hat(w.seine, 'N')) {
             melden(w, "Das Geld kam nicht an.");
         } else if (s == Wette.Stand.GEWONNEN && w.einsatz() > 0 && !w.erSchuldet() && w.seine.endsWith("B")) {
-            melden(w, "hat " + Bezahlbefehl.betrag(w.einsatz()) + " gezahlt.");
+            melden(w, Bezahlbefehl.betrag(w.einsatz()) + " gezahlt? Schau nach.");
         }
     }
 
@@ -344,12 +343,23 @@ public final class Wetten {
     /** Nach dem Anmelden: Was der andere vielleicht nicht bekommen hat, nochmal schicken. */
     public static void verbunden() {
         verbundenSeit = System.currentTimeMillis();
-        daten.wetten.values().removeIf(w -> verbundenSeit - w.zeit > BEHALTEN_MS && !w.ichSchulde() && !w.erSchuldet());
+        aufraeumen();
         int n = 0;
         for (Wette w : alle()) {
             boolean ich = w.spiel() != null && w.spiel().amZug() != w.ichBin();
             if (verbundenSeit - w.zeit < 3L * 24 * 3_600_000 && (ich || !w.meine.isEmpty()) && n++ < 15) {
                 senden(w);
+            }
+        }
+    }
+
+    private static void aufraeumen() {
+        long jetzt = System.currentTimeMillis();
+        daten.wetten.values().removeIf(w -> jetzt - w.zeit > BEHALTEN_MS && !w.ichSchulde() && !w.erSchuldet());
+        List<Wette> alt = alle().stream().filter(w -> !w.offen() && !w.fertig() && w.stand() != Wette.Stand.GEPLATZT).toList();
+        for (int i = 0; i < alt.size(); i++) {
+            if (i >= MAX_ALTE_ANGEBOTE || jetzt - alt.get(i).zeit > ANGEBOT_BEHALTEN_MS) {
+                daten.wetten.remove(alt.get(i).sid);
             }
         }
     }
@@ -366,8 +376,10 @@ public final class Wetten {
         }
         for (Wette w : List.copyOf(daten.wetten.values())) {
             Wette.Stand s = w.stand();
-            if (s == Wette.Stand.ANGEBOT && jetzt - w.erstellt > ANGEBOT_MS) {
+            if (s == Wette.Stand.ANGEBOT && jetzt - w.erstellt > Wette.ANGEBOT_MS) {
                 merken(w, 'X');
+            } else if (s == Wette.Stand.WARTET) {
+                aufdecken(w); // falls das Spiel genau dazwischen beendet wurde
             } else if (s == Wette.Stand.LAEUFT && w.ichBinDran()) {
                 long rest = ZUG_MS - (jetzt - w.zugSeit);
                 if (rest <= 0) {
@@ -385,18 +397,19 @@ public final class Wetten {
     /** Kurzer Stand für Listen und die Einladung im Chat. */
     public static String stand(Wette w) {
         if (w == null) {
-            return "Angebot nicht mehr da";
+            return "Nicht mehr da";
         }
         String um = w.einsatz() > 0 ? " um " + Bezahlbefehl.betrag(w.einsatz()) : "";
         return switch (w.stand()) {
-            case ANGEBOT -> w.gastgeber ? "Warte auf " + w.mit + um : "Annehmen?" + um;
+            case ANGEBOT -> w.gastgeber ? "Warte auf " + w.mit + um : "Annehmen" + um + "?";
             case ABGELEHNT -> w.gastgeber ? w.mit + " hat abgelehnt" : "Abgelehnt";
             case ZURUECKGEZOGEN -> "Zurückgezogen";
             case ABGELAUFEN -> "Abgelaufen";
             case WARTET -> "Es wird ausgelost";
-            case LAEUFT -> w.ichBinDran() ? "Du bist dran" : w.mit + " ist dran";
+            case GEPLATZT -> "Geplatzt, keiner zahlt";
+            case LAEUFT -> verschollen(w) ? w.mit + " spielt nicht weiter" : w.ichBinDran() ? "Du bist dran" : w.mit + " ist dran";
             case GEWONNEN -> w.einsatz() > 0 ? "Gewonnen +" + Bezahlbefehl.betrag(w.einsatz()) : "Gewonnen";
-            case VERLOREN -> w.einsatz() > 0 ? "Verloren -" + Bezahlbefehl.betrag(w.einsatz()) : "Verloren";
+            case VERLOREN -> w.einsatz() > 0 ? "Verloren −" + Bezahlbefehl.betrag(w.einsatz()) : "Verloren";
             case UNENTSCHIEDEN -> "Unentschieden";
         };
     }

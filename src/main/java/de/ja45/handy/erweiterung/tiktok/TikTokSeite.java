@@ -119,10 +119,10 @@ public final class TikTokSeite implements TastenSpiel {
             }
             z.klickbar(z.x + 3, z.y + 16, 18, 16, () -> t.browser.getCefBrowser().goBack());
         }
-        if (s.da() && !s.dialog() && !s.bereich().equals("hochladen")) {
-            ton(z, s);
+        if (s.da() && !s.bereich().equals("hochladen")) {
+            ton(z, s); // auch über dem Anmeldefenster, dahinter läuft das Video weiter
         }
-        if (s.gast() && !s.cookies() && (s.dialog() || s.bereich().equals("anmelden"))) {
+        if (s.qr() && !s.cookies()) {
             anmeldeHinweis(z, z.y + bh);
         }
         if (!s.da() && TikTok.offenSeit() > 12_000) {
@@ -159,7 +159,7 @@ public final class TikTokSeite implements TastenSpiel {
         float wert = s.stumm() ? 0 : WebAppDaten.get().lautTikTok;
         int x = feed ? z.x + 8 : z.x + z.b - 22;
         z.g.nextStratum();
-        if (!feed) {
+        if (!feed || s.dialog()) {
             z.kreis(x + 6, z.y + 24, 8, 0x80000000);
         }
         TonRegler.lautsprecher(z, x, z.y + 17, wert);
@@ -187,7 +187,7 @@ public final class TikTokSeite implements TastenSpiel {
         }
         String prozent = Math.round(wert * 100) + " %";
         int pb = z.font.width("100 %");
-        regler.zeichnen(z, bx + 6, by + 3, bb - 16 - pb, m, wert, ROT, TikTok::laut, WebAppDaten::speichern);
+        regler.zeichnen(z, bx + 6, by + 3, bb - 16 - pb, m, wert, ROT, TikTok::laut, TikTok::lautFertig);
         z.text(prozent, bx + bb - 5 - z.font.width(prozent), by + 6, Farben.WEISS);
         z.klickbar(bx + 2, by, 18, 19, TikTok::stummUmschalten);
     }
@@ -363,13 +363,16 @@ public final class TikTokSeite implements TastenSpiel {
     @Override
     public boolean rad(double delta, HandyAnzeige anzeige) {
         Browser.Tab t = TikTok.tab();
-        if (t == null || hoverX < 0) {
+        if (t == null) {
             return false;
         }
         if (ueberRegler) {
             TikTok.laut(TonRegler.begrenzt(WebAppDaten.get().lautTikTok + (float) Math.signum(delta) * 0.05f));
-            WebAppDaten.speichern();
+            TikTok.lautFertig();
             return true;
+        }
+        if (hoverX < 0) {
+            return false;
         }
         String art = zustand().art();
         if (art.equals("video") || art.equals("knopf")) {

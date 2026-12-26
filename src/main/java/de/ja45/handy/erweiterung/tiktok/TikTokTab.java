@@ -26,8 +26,8 @@ final class TikTokTab {
 
     /** Was die Seite zuletzt gemeldet hat. */
     record Zustand(String art, String bereich, boolean video, boolean tippt, boolean gast, boolean da, boolean dialog, boolean ton, boolean stumm,
-                   boolean cookies) {
-        static final Zustand LEER = new Zustand("liste", "", false, false, false, false, false, false, false, false);
+                   boolean cookies, boolean qr) {
+        static final Zustand LEER = new Zustand("liste", "", false, false, false, false, false, false, false, false, false);
     }
 
     final VideoListe videos = new VideoListe();
@@ -88,7 +88,7 @@ final class TikTokTab {
             case "zustand" -> {
                 boolean vorherGast = zustand.gast();
                 zustand = new Zustand(text(o, "art"), text(o, "bereich"), ja(o, "video"), ja(o, "tippt"), ja(o, "gast"), ja(o, "da"), ja(o, "dialog"),
-                        ja(o, "ton"), ja(o, "stumm"), ja(o, "cookies"));
+                        ja(o, "ton"), ja(o, "stumm"), ja(o, "cookies"), ja(o, "qr"));
                 if (vorherGast && !zustand.gast() && zustand.da()) {
                     sichern(); // gerade angemeldet
                 }

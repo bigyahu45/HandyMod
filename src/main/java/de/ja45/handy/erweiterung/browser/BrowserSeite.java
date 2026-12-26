@@ -166,6 +166,10 @@ public final class BrowserSeite implements Seite {
                     t.browser.onMouseMoved(mx, my);
                 }
             }
+        } else if (hoverX >= 0 && !druck) {
+            hoverX = -1; // Maus ist weg: sonst bleibt der Hinweis auf den Link unter ihr stehen
+            hoverY = -1;
+            t.browser.onMouseMoved(-1, -1);
         }
     }
 
@@ -279,7 +283,7 @@ public final class BrowserSeite implements Seite {
             z.klickbar(ax, ay, ab, 15, () -> {
                 seitenFokus = false;
                 adressleiste.setzen(Browser.aufStartseite() ? "" : Browser.adresse());
-                adressleiste.fokus(true);
+                adressleiste.fokusAlles();
             });
         }
         // Knöpfe
@@ -379,6 +383,12 @@ public final class BrowserSeite implements Seite {
             if (taste == InputConstants.KEY_ESCAPE) {
                 seitenFokus = false;
                 t.browser.setFocus(false);
+                return true;
+            }
+            if (taste == InputConstants.KEY_PAGEDOWN || taste == InputConstants.KEY_PAGEUP) {
+                for (int i = 0; i < 5; i++) { // Chromium blättert ohne echtes Fenster nicht selbst
+                    t.browser.onMouseScrolled(pixelB / 2, pixelH / 2, taste == InputConstants.KEY_PAGEUP ? 1 : -1);
+                }
                 return true;
             }
             TabFlaeche.taste(t, taste, mods);

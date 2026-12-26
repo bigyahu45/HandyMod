@@ -70,6 +70,7 @@ public final class StorySeite implements Seite {
                 weiter();
             }
         }
+        z.g.fillGradient(z.x, z.y, z.x + z.b, z.y + 52, 0xA0000000, 0); // sonst ist auf hellem Himmel nichts zu lesen
         // Fortschritt oben
         float anteil = start == 0 ? 0 : Math.min(1f, (System.currentTimeMillis() - start) / (float) DAUER);
         int n = l.size();
@@ -81,7 +82,7 @@ public final class StorySeite implements Seite {
             z.rund(x, z.y + 15, w * f, 2, 1f, Farben.WEISS);
         }
         Freund fr = Relay.freund(person);
-        Bitmoji.kopf(z, fr == null ? null : fr.uuid(), fr == null ? Relay.ichSkin() : fr.skin(), z.x + 8, z.y + 22, 14, 0);
+        Bitmoji.kopf(z, fr != null ? fr.uuid() : eigene ? net.minecraft.client.Minecraft.getInstance().getUser().getProfileId() : null, fr == null ? Relay.ichSkin() : fr.skin(), z.x + 8, z.y + 22, 14, 0);
         z.text(eigene ? "Meine Story" : person, z.x + 28, z.y + 22, Farben.WEISS);
         z.textKleinMitte(MessengerSeite.vor(s.zeit()), z.x + 28 + 12, z.y + 32, 0.7f, 0xC0FFFFFF);
         z.text("×", z.x + z.b - 14, z.y + 24, Farben.WEISS);

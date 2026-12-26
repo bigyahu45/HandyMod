@@ -45,7 +45,7 @@ public final class WettSeite implements Seite {
         y = koepfe(z, w, x, y, b);
         y = switch (w.stand()) {
             case ANGEBOT -> angebot(z, w, x, y, b);
-            case ABGELEHNT, ZURUECKGEZOGEN, ABGELAUFEN -> vorbei(z, w, x, y, b);
+            case ABGELEHNT, ZURUECKGEZOGEN, ABGELAUFEN, GEPLATZT -> vorbei(z, w, x, y, b);
             case WARTET -> wartet(z, w, x, y, b);
             case LAEUFT -> brett(z, w, x, y, b);
             default -> ergebnis(z, w, x, y, b);
@@ -87,7 +87,7 @@ public final class WettSeite implements Seite {
     // ------------------------------------------------------------------ Vor dem Spiel
 
     private int angebot(Zeichner z, Wette w, int x, int y, int b) {
-        long rest = Math.max(0, Wetten.ANGEBOT_MS - (System.currentTimeMillis() - w.erstellt));
+        long rest = Math.max(0, Wette.ANGEBOT_MS - (System.currentTimeMillis() - w.erstellt));
         WettBild.symbol(z, w.wettArt(), z.x + z.b / 2f, y + 24, 21);
         y += 54;
         if (w.gastgeber) {
@@ -102,6 +102,7 @@ public final class WettSeite implements Seite {
         if (w.wettArt() == WettArt.SSP) {
             y = WettNeuSeite.wahl(z, rolle, x, y, b, wahl, i -> wahl = i);
         }
+        y = WettNeuSeite.warnung(z, w.mit, w.einsatz(), x, y, b);
         String nein = Wetten.hindernis(w.mit, w.einsatz(), w.sid);
         if (nein == null && w.wettArt() == WettArt.SSP && wahl < 0) {
             nein = "Wähle zuerst. " + w.mit + " hat sich schon festgelegt.";
@@ -129,7 +130,12 @@ public final class WettSeite implements Seite {
     private int vorbei(Zeichner z, Wette w, int x, int y, int b) {
         WettBild.symbol(z, w.wettArt(), z.x + z.b / 2f, y + 24, 21);
         z.textMitte(Wetten.stand(w), z.x + z.b / 2, y + 56, Farben.TEXT_GRAU);
-        return knopf(z, x, y + 74, b, "Neues Angebot", Farben.BLAU, Farben.WEISS, () -> nochmal(w));
+        y += 74;
+        if (w.stand() == Wette.Stand.GEPLATZT && Wette.hat(w.meine, 'X')) {
+            y = Bausteine.absatz(z, "Das Handy von " + w.mit + " hat das Ergebnis nicht gezeigt. Kommt es in den nächsten Minuten doch noch, zählt es.", x + 2, y - 2, b - 4,
+                    Farben.TEXT_GRAU) + 4;
+        }
+        return knopf(z, x, y, b, "Neues Angebot", Farben.BLAU, Farben.WEISS, () -> nochmal(w));
     }
 
     private int wartet(Zeichner z, Wette w, int x, int y, int b) {
@@ -139,10 +145,7 @@ public final class WettSeite implements Seite {
         if (Wetten.haengt(w)) {
             y = Bausteine.absatz(z, "Das Handy von " + w.mit + " antwortet nicht. Solange das Ergebnis fehlt, schuldet keiner etwas.", x + 2, y, b - 4,
                     Bausteine.ORANGE) + 4;
-            y = knopf(z, x, y, b, "Wette löschen", Farben.FLAECHE, Farben.ROT, () -> {
-                Wetten.verwerfen(w);
-                HandyIntegration.zurueck();
-            });
+            y = knopf(z, x, y, b, "Wette auflösen", Farben.FLAECHE, Farben.ROT, () -> Wetten.aufloesen(w));
         }
         return y;
     }
@@ -162,6 +165,8 @@ public final class WettSeite implements Seite {
         if (dran) {
             long rest = Math.max(0, Wetten.ZUG_MS - (System.currentTimeMillis() - w.zugSeit));
             z.textMitte("Noch " + zeit(rest) + " für deinen Zug", z.x + z.b / 2, y, rest < 2 * 60_000 ? Farben.ROT : Farben.TEXT_GRAU);
+        } else if (jetzt() - w.zeit > Wetten.ZUG_MS + 30_000) {
+            y = Bausteine.absatz(z, "Die Zeit von " + w.mit + " ist um. Meldet sich das Handy wieder, hast du gewonnen.", x + 2, y, b - 4, Bausteine.ORANGE) - 10;
         } else {
             z.textMitte("Du bekommst eine Mitteilung", z.x + z.b / 2, y, Farben.TEXT_GRAU);
         }
@@ -253,8 +258,8 @@ public final class WettSeite implements Seite {
                     + ", sobald ihr beide auf dem Server seid. Bis dahin könnt ihr nicht mehr um Geld spielen.", x + 2, y, b - 4, Farben.TEXT_GRAU) + 4;
             return sicher(z, x, y, b, "Schulden erlassen", "Auf " + betrag + " verzichten?", () -> Wetten.erledigt(w));
         }
-        y = Bausteine.absatz(z, w.mit + " hat " + betrag + " gezahlt.", x + 2, y, b - 4, Farben.GRUEN) + 2;
-        return sicher(z, x, y, b, "Geld nicht angekommen", "Wirklich nicht angekommen?", () -> Wetten.nichtAngekommen(w));
+        y = Bausteine.absatz(z, "Das Handy von " + w.mit + " sagt: " + betrag + " gezahlt. Schau nach, ob das Geld da ist.", x + 2, y, b - 4, Farben.GRUEN) + 2;
+        return Wette.zahl(w.meine, 'N') >= Wette.MAX_MELDUNGEN ? y + 2 : sicher(z, x, y, b, "Geld nicht angekommen", "Wirklich nicht angekommen?", () -> Wetten.nichtAngekommen(w));
     }
 
     private static int antwort(Zeichner z, Wette w, int x, int y, int b) {
@@ -292,6 +297,10 @@ public final class WettSeite implements Seite {
                 aktion.run();
             }
         });
+    }
+
+    private static long jetzt() {
+        return System.currentTimeMillis();
     }
 
     private static String zeit(long ms) {

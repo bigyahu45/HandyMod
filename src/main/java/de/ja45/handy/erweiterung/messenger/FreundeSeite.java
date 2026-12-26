@@ -13,6 +13,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 public final class FreundeSeite implements Seite {
     private final Eingabe name = new Eingabe(16, "Minecraft-Name");
     private final Rollbereich rolle = new Rollbereich();
+    /** Wem gerade eine Anfrage geschickt wird, bis der Server geantwortet hat. */
+    private String gefragt;
+    private long gefragtUm;
     private String hinweis;
     private String entfernenFrage;
 
@@ -29,6 +32,7 @@ public final class FreundeSeite implements Seite {
         z.textMitte("Senden", x + b - 20, y + 5, Farben.WEISS);
         rolle.klickbar(z, x + b - 40, y, 40, 18, this::anfrage);
         y += 22;
+        antwortAbwarten();
         if (hinweis != null) {
             y = Bausteine.absatz(z, hinweis, x + 2, y, b - 4, Farben.TEXT_GRAU) + 4;
         }
@@ -101,9 +105,35 @@ public final class FreundeSeite implements Seite {
             hinweis = n + " ist schon dein Freund.";
             return;
         }
+        if (Relay.gesendeteAnfragen().stream().anyMatch(n::equalsIgnoreCase)) {
+            hinweis = n + " hat deine Anfrage schon.";
+            return;
+        }
         Relay.anfrageSenden(n);
-        hinweis = "Anfrage an " + n + " geschickt. Sobald " + n + " annimmt, seid ihr Freunde.";
+        gefragt = n;
+        gefragtUm = System.currentTimeMillis();
+        hinweis = "Anfrage an " + n + " wird geschickt …";
         name.leeren();
+    }
+
+    /** Erst wenn der Server die Anfrage kennt, ist sie wirklich raus. Bei einem unbekannten Namen kommt stattdessen ein Fehler. */
+    private void antwortAbwarten() {
+        if (gefragt == null) {
+            return;
+        }
+        String fehler = Relay.fehlerSeit(gefragtUm);
+        if (Relay.gesendeteAnfragen().stream().anyMatch(gefragt::equalsIgnoreCase)) {
+            hinweis = "Anfrage an " + gefragt + " geschickt. Sobald " + gefragt + " annimmt, seid ihr Freunde.";
+        } else if (Relay.freund(gefragt) != null) {
+            hinweis = "Du und " + gefragt + " seid jetzt Freunde.";
+        } else if (fehler != null) {
+            hinweis = fehler;
+        } else if (System.currentTimeMillis() - gefragtUm > 8000) {
+            hinweis = "Der Messenger-Server hat nicht geantwortet. Versuch es nochmal.";
+        } else {
+            return;
+        }
+        gefragt = null;
     }
 
     @Override

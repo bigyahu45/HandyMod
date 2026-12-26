@@ -96,8 +96,8 @@ public final class GruppenAnrufSeite implements Seite {
         }
         if (andere.isEmpty()) {
             String m = GruppenAnruf.meldung() == null ? "Warte auf die anderen …" : GruppenAnruf.meldung();
-            z.rund(z.x + 10, unten - 22, z.b - 20, 16, 8f, 0xB0000000);
-            z.textMitte(z.gekuerzt(m, z.b - 30), z.x + z.b / 2, unten - 18, 0xFFD0D6DE);
+            z.rund(z.x + 10, unten - 34, z.b - 20, 16, 8f, 0xB0000000); // über dem Namensschild „Du“
+            z.textMitte(z.gekuerzt(m, z.b - 30), z.x + z.b / 2, unten - 30, 0xFFD0D6DE);
         }
         // Knöpfe
         int by = z.y + z.h - 58;

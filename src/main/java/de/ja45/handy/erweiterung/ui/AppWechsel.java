@@ -1,5 +1,7 @@
 package de.ja45.handy.erweiterung.ui;
 
+import de.ja45.handy.erweiterung.appstore.HandyApp;
+import de.ja45.handy.erweiterung.integration.ErweiterungsApps;
 import de.ja45.handy.erweiterung.mixin.HandyAnzeigeZugriff;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Seite;
@@ -86,8 +88,9 @@ public final class AppWechsel {
             if (app == null) {
                 app = nachPaket(wurzel.getClass());
             }
-            String symbol = app == null ? null : app.symbol();
-            String name = app == null ? "App" : app.name();
+            HandyApp store = app != null ? null : ausAppStore(wurzel.getClass());
+            String symbol = app != null ? app.symbol() : store != null ? store.symbol() : null;
+            String name = app != null ? app.name() : store != null ? store.name() : "App";
             LISTE.removeIf(e -> e.wurzel() == wurzel || (symbol != null && symbol.equals(e.symbol)));
             LISTE.add(0, new Eintrag(symbol, name, unten));
             while (LISTE.size() > MAX) {
@@ -104,6 +107,12 @@ public final class AppWechsel {
         return symbol == null ? null : NeueStartSeite.sortiert().stream().filter(a -> a.symbol().equals(symbol)).findFirst().orElse(null);
     }
 
+    /** Aus einem Link geöffnet und gar nicht installiert, z. B. der Browser: Name und Symbol kennt der AppStore. */
+    private static HandyApp ausAppStore(Class<?> seite) {
+        String symbol = symbolVon(seite.getName());
+        return symbol == null ? null : ErweiterungsApps.registry().alle().stream().filter(a -> symbol.equals(a.symbol())).findFirst().orElse(null);
+    }
+
     static String symbolVon(String klasse) {
         String basis = "de.ja45.handy.erweiterung.";
         if (!klasse.startsWith(basis)) {
@@ -118,6 +127,7 @@ public final class AppWechsel {
                 default -> "app_" + p[1];
             };
             case "update" -> "app_appstore";
+            case "wetten" -> "app_spielhalle";
             case "mitteilungen" -> "app_einstellungen";
             default -> p.length < 2 ? null : "app_" + p[0];
         };

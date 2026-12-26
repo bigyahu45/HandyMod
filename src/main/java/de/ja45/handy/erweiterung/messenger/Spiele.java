@@ -37,6 +37,10 @@ public final class Spiele {
         return p.aufgegeben != null || b == null || b.vorbei();
     }
 
+    static boolean gewonnen(MessengerDaten.Partie p, BrettSpiel b) {
+        return p.aufgegeben != null ? !"ich".equals(p.aufgegeben) : b.sieger() == p.ichBin;
+    }
+
     static boolean ichBinDran(MessengerDaten.Partie p, BrettSpiel b) {
         return !vorbei(p, b) && b.amZug() == p.ichBin;
     }

@@ -15,6 +15,7 @@ public final class KasseSeite implements Seite {
     private final Rollbereich rolle = new Rollbereich();
     private final Eingabe befehl = new Eingabe(80, Bezahlbefehl.STANDARD);
     private String hinweis;
+    private boolean gut;
 
     public KasseSeite() {
         befehl.setzen(Kasse.vorlage());
@@ -35,12 +36,12 @@ public final class KasseSeite implements Seite {
         rolle.klickbar(z, x, y, b, 18, this::speichern);
         y += 23;
         if (hinweis != null) {
-            y = Bausteine.absatz(z, hinweis, x + 2, y, b - 4, Bausteine.ORANGE) + 3;
+            y = Bausteine.absatz(z, hinweis, x + 2, y, b - 4, gut ? Farben.GRUEN : Bausteine.ORANGE) + 3;
         }
         y = Bausteine.absatz(z, "{name} wird zum Gewinner, {betrag} zum Einsatz. Gilt für: " + (welt.isEmpty() ? "gerade kein Server" : welt), x + 2, y, b - 4,
                 Farben.TEXT_GRAU) + 6;
         boolean bekannt = Kasse.befehlBekannt();
-        if (!welt.isEmpty()) {
+        if (!welt.isEmpty() && (hinweis == null || gut)) {
             Bausteine.statusPunkt(z, x + 2, y + 1, bekannt);
             y = Bausteine.absatz(z, bekannt ? "Der Server kennt diesen Befehl." : "Der Server nennt diesen Befehl nicht. Manche Server verstecken ihre Befehle.",
                     x + 13, y, b - 15, bekannt ? Farben.GRUEN : Bausteine.ORANGE) + 4;
@@ -56,6 +57,7 @@ public final class KasseSeite implements Seite {
         for (String s : new String[] {
                 "Beide sagen denselben Betrag zu. Erst dann gilt die Wette.",
                 "Gelost wird von beiden Handys zusammen. Jedes legt sich fest, bevor es die Zahl des anderen sieht. Keiner kann das Ergebnis lenken.",
+                "Zeigt ein Handy das Ergebnis nicht, platzt die Wette und keiner zahlt. Wie oft das bei jemandem war, steht vor der nächsten Wette dabei.",
                 "Wer verliert, dessen Handy zahlt von selbst, sobald beide auf dem Server sind.",
                 "Reicht sein Geld nicht oder benutzt er eine veränderte Mod, kann ihn niemand zwingen. Dann bleibt die Schuld stehen, und ihr könnt nicht mehr "
                         + "um Geld gegeneinander spielen, bis sie bezahlt ist.",
@@ -69,7 +71,8 @@ public final class KasseSeite implements Seite {
     private void speichern() {
         String v = befehl.text().isBlank() ? Bezahlbefehl.STANDARD : befehl.text();
         hinweis = Relay.welt().isEmpty() ? "Das geht nur auf einem Server." : Bezahlbefehl.fehler(v);
-        if (hinweis == null) {
+        gut = hinweis == null;
+        if (gut) {
             Kasse.vorlage(v);
             befehl.setzen(Kasse.vorlage());
             befehl.fokus(false);

@@ -136,7 +136,7 @@ public final class SnapEditor implements Seite {
             return;
         }
         // Schließen
-        z.kreis(z.x + 14, z.y + 22, 8f, 0x90000000);
+        z.kreis(z.x + 14, z.y + 22, 8f, 0xC02C2C31); // liegt halb auf dem schwarzen Rand, reines Schwarz sähe abgeschnitten aus
         z.textMitte("×", z.x + 14, z.y + 18, Farben.WEISS);
         z.klickbar(z.x + 4, z.y + 12, 20, 20, this::verwerfen);
         // Werkzeuge rechts

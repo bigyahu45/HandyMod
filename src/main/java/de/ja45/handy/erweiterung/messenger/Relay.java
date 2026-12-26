@@ -79,6 +79,7 @@ public final class Relay {
     private static long letztesNachsenden;
     private static volatile Zustand zustand = Zustand.AUS;
     private static volatile String fehler;
+    private static long fehlerUm;
     private static volatile String ich;
     private static int versuch;
     private static long naechsterVersuch;
@@ -238,6 +239,11 @@ public final class Relay {
 
     public static List<Freund> anfragen() {
         return anfragen;
+    }
+
+    /** Was der Server seit diesem Zeitpunkt abgelehnt hat, oder null. */
+    static String fehlerSeit(long zeit) {
+        return fehlerUm >= zeit ? fehler : null;
     }
 
     public static List<String> gesendeteAnfragen() {
@@ -844,6 +850,7 @@ public final class Relay {
             case "daten" -> datenStand(o);
             case "fehler" -> {
                 fehler = str(o, "text");
+                fehlerUm = System.currentTimeMillis();
                 Mitteilungen.hinzufuegen("Messenger", "app_messenger", "Messenger", fehler, null);
             }
             case "freunde" -> {

@@ -149,11 +149,21 @@
     if (/^\/(tiktokstudio|upload|creator)/.test(p)) return 'hochladen';
     return 'andere';
   }
-  // „Weiter mit Google/Facebook/Apple“ braucht ein zweites Fenster, das es hier nicht gibt – tote Knöpfe ausblenden
+  // „Weiter mit Google/Facebook/Apple“ braucht ein zweites Fenster, das es hier nicht gibt – tote Knöpfe ausblenden.
+  // Jedes Mal neu nachsehen: TikTok benutzt dieselben Knöpfe beim Wechsel der Ansicht mit anderem Text wieder.
   function toteKnoepfe() {
-    [].forEach.call(document.querySelectorAll('[data-e2e="channel-item"]:not([data-handy])'), function (e) {
-      e.setAttribute('data-handy', '1');
-      if (/facebook|google|apple|line|kakao|twitter|instagram/i.test(e.textContent)) e.style.setProperty('display', 'none', 'important');
+    [].forEach.call(document.querySelectorAll('[data-e2e="channel-item"]'), function (e) {
+      var tot = /\b(facebook|google|apple|line|kakao|kakaotalk|twitter|instagram)\b/i.test(e.textContent);
+      if (tot !== e.hasAttribute('data-handy-weg')) { if (tot) e.setAttribute('data-handy-weg', ''); else e.removeAttribute('data-handy-weg'); }
+    });
+  }
+  // Auf der Anmeldeseite klebt TikToks Kopfzeile ganz oben, dort sitzen Uhr und Kamera des Handys
+  function kopfzeile() {
+    if (bereich() !== 'anmelden') return;
+    [].forEach.call(document.querySelectorAll('header,#app > div,#app > div > div'), function (e) {
+      if (e.hasAttribute('data-handy-kopf')) return;
+      var r = e.getBoundingClientRect(), p = getComputedStyle(e).position;
+      if ((p === 'fixed' || p === 'sticky' || p === 'absolute') && r.top <= 1 && r.height > 20 && r.height < 110 && r.width > innerWidth * 0.8) e.setAttribute('data-handy-kopf', '');
     });
   }
 
@@ -218,6 +228,7 @@
     sucheZeigen();
     videoKnoepfe();
     toteKnoepfe();
+    kopfzeile();
     alle(anwenden);
     var b = bereich();
     var vollbild = !!q('[data-e2e="anchoring-player-column"],[data-e2e="browse-video"],article[data-e2e="recommend-list-item-container"]');
@@ -230,6 +241,7 @@
       gast: gast, da: !!q('#app') && (vollbild || gast || !!q('[data-e2e="nav-profile"]') || b === 'anmelden'),
       dialog: [].some.call(document.querySelectorAll('[role="dialog"],[data-e2e="login-modal"],[id*="captcha" i]'), sichtbar),
       ton: [].some.call(document.querySelectorAll('video,audio'), hoerbar), stumm: !!lauf && !lauf.paused && M.get.call(lauf),
+      qr: [].some.call(document.querySelectorAll('[data-e2e="channel-item"]'), function (e) { return /\bqr\b/i.test(e.textContent) && sichtbar(e); }),
       cookies: !!unten && !!unten.closest('tiktok-cookie-banner,[class*="cookie-banner"]')
     };
     var s = JSON.stringify(o);

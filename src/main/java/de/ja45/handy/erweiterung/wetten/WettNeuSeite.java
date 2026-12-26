@@ -34,7 +34,8 @@ public final class WettNeuSeite implements Seite {
         this.art = art;
         this.mit = mit;
         this.statt = statt;
-        int letzter = Wetten.daten().einsatz;
+        Wette alt = Wetten.wette(statt);
+        int letzter = alt != null ? alt.einsatz() : Wetten.daten().einsatz;
         einsatz.setzen(letzter > 0 ? String.valueOf(letzter) : "");
         einsatz.fokus(statt != null);
     }
@@ -50,7 +51,7 @@ public final class WettNeuSeite implements Seite {
         y = Bausteine.abschnitt(z, "Gegen wen?", y);
         List<Freund> freunde = Relay.freunde().stream().sorted(java.util.Comparator.comparing((Freund f) -> !f.online())).toList();
         if (freunde.isEmpty()) {
-            y = Bausteine.absatz(z, "Du hast noch keine Freunde im Messenger.", x + 2, y, b - 4, Farben.TEXT_GRAU) + 4;
+            y = Bausteine.absatz(z, Relay.angemeldet() ? "Du hast noch keine Freunde im Messenger." : "Keine Verbindung zum Messenger.", x + 2, y, b - 4, Farben.TEXT_GRAU) + 4;
         }
         for (Freund f : freunde) {
             if (rolle.sichtbar(y, 22)) {
@@ -82,6 +83,7 @@ public final class WettNeuSeite implements Seite {
             y = Bausteine.abschnitt(z, "Deine Wahl", y);
             y = wahl(z, rolle, x, y, b, wahl, w -> wahl = w);
         }
+        y = warnung(z, mit, betrag(), x, y, b);
         String nein = grund();
         if (nein != null) {
             y = Bausteine.absatz(z, nein, x + 2, y, b - 4, Bausteine.ORANGE) + 4;
@@ -93,6 +95,13 @@ public final class WettNeuSeite implements Seite {
         z.textMitte(betrag() > 0 ? "Um " + Bezahlbefehl.betrag(betrag()) + " herausfordern" : "Herausfordern", x + b / 2, y + 6, nein == null ? Farben.WEISS : Farben.TEXT_GRAU);
         rolle.klickbar(z, x, y, b, 20, this::los);
         rolle.beenden(z, y + 28);
+    }
+
+    /** Hat dieser Freund schon Wetten platzen lassen? Das soll man wissen, bevor man um Geld spielt. */
+    static int warnung(Zeichner z, String mit, int einsatz, int x, int y, int b) {
+        int n = einsatz > 0 ? Wetten.geplatzt(mit) : 0;
+        return n == 0 ? y : Bausteine.absatz(z, "Achtung: " + (n == 1 ? "Eine Wette" : n + " Wetten") + " mit " + mit + (n == 1 ? " ist" : " sind")
+                + " geplatzt, ohne dass ein Ergebnis kam.", x + 2, y, b - 4, Bausteine.ORANGE) + 4;
     }
 
     /** Schere, Stein oder Papier wählen. */
@@ -114,19 +123,14 @@ public final class WettNeuSeite implements Seite {
         return y + 48;
     }
 
-    /** Eingetippter Einsatz, −1 bei Unsinn. */
     private int betrag() {
-        String t = einsatz.text().replaceAll("[.\\s]", "");
-        if (t.isEmpty()) {
-            return 0;
-        }
-        if (!t.matches("[0-9]{1,10}") || Long.parseLong(t) > WettSpiel.MAX_EINSATZ) {
-            return -1;
-        }
-        return Integer.parseInt(t);
+        return Bezahlbefehl.lesen(einsatz.text());
     }
 
     private String grund() {
+        if (!Relay.angemeldet()) {
+            return "Keine Verbindung zum Messenger.";
+        }
         if (mit == null) {
             return "Such dir oben einen Freund aus.";
         }
@@ -134,7 +138,7 @@ public final class WettNeuSeite implements Seite {
             return "Der Einsatz muss eine ganze Zahl bis " + Bezahlbefehl.betrag(WettSpiel.MAX_EINSATZ) + " sein.";
         }
         if (art == WettArt.SSP && wahl < 0) {
-            return "Wähle Schere, Stein oder Papier. " + (mit == null ? "Der andere" : mit) + " sieht es erst am Ende.";
+            return "Wähle Schere, Stein oder Papier. " + mit + " sieht es erst am Ende.";
         }
         return Wetten.hindernis(mit, betrag(), statt);
     }

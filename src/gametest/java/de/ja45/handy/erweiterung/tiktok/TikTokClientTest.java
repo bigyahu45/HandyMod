@@ -156,6 +156,9 @@ public final class TikTokClientTest {
         ctx.takeScreenshot("tiktok_05_puzzle");
         pruefen.accept("TikTok: Puzzle lässt sich ziehen (" + zeile("puzzle=") + ")", puzzleWeg() > 100);
         pruefen.accept("TikTok: Anmelden über Google/Facebook ist ausgeblendet", hat("tot=none"));
+        pruefen.accept("TikTok: Kopfzeile der Anmeldung liegt unter der Statusleiste (" + zeile("kopf=") + ")", hat("kopf=36"));
+        pruefen.accept("TikTok: Wiederbenutzte Knöpfe werden neu geprüft (" + zeile("getauscht=") + ")", hat("getauscht=block,none"));
+        pruefen.accept("TikTok: Hinweis auf den QR-Code nur, wenn es ihn gibt", warten(5, () -> ctx.computeOnClient(mc -> TikTok.seite().zustand().qr())));
         pruefen.accept("TikTok: Anmeldefeld wird nirgends gespeichert", ctx.computeOnClient(mc -> TikTok.seite().zustand().toString()).indexOf("spieler") < 0);
     }
 
@@ -193,6 +196,25 @@ public final class TikTokClientTest {
         ctx.takeScreenshot("tiktok_08_stumm");
         ctx.getInput().pressKey(InputConstants.KEY_M);
         pruefen.accept("TikTok neu: M macht wieder so laut wie vorher", warten(5, () -> zeile("ton=").contains("hoerbar=1") && Math.abs(leise * 0.5 - lautstaerke()) < 0.02));
+
+        // Ganz nach links ziehen und wieder laut: Es gilt der Wert vor dem Ziehen, nicht einer von unterwegs
+        klickHandy(13, 23);
+        ctx.waitTicks(4);
+        ziehenHandy(100, 44, 10, 44);
+        pruefen.accept("TikTok neu: Ganz links ist stumm", warten(5, () -> zeile("ton=").contains("hoerbar=0")));
+        ctx.getInput().pressKey(InputConstants.KEY_M);
+        double wieder = ctx.computeOnClient(mc -> (double) WebAppDaten.get().lautTikTok);
+        pruefen.accept("TikTok neu: Danach wieder so laut wie vor dem Ziehen (" + wieder + " statt " + leise + ")", Math.abs(wieder - leise) < 0.01);
+
+        // App-Übersicht: TikTok ist nur als Bild zu sehen und bleibt still
+        js("window.__drang=1");
+        ctx.runOnClient(mc -> de.ja45.handy.erweiterung.ui.AppWechsel.uebersicht(HandyMod.anzeige()));
+        stille("in der App-Übersicht");
+        ctx.takeScreenshot("tiktok_09_uebersicht");
+        pruefen.accept("TikTok neu: Die App-Übersicht zeigt das letzte Bild", ctx.computeOnClient(mc -> TikTok.tab() != null));
+        js("window.__drang=0");
+        oeffnen();
+        pruefen.accept("TikTok neu: Nach der App-Übersicht läuft es weiter", warten(15, () -> zeile("ton=").contains("spielt=1 hoerbar=1")));
 
         // App verlassen, während die Seite mit aller Kraft weiterspielen will
         js("window.__drang=1");

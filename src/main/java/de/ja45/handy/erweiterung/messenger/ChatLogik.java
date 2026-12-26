@@ -94,8 +94,9 @@ public final class ChatLogik {
             return "Standort" + (n.ort.name == null || n.ort.name.isBlank() ? "" : ": " + n.ort.name);
         }
         if (n.spiel != null) {
+            var wette = de.ja45.handy.erweiterung.wetten.WettArt.von(n.spiel.art);
             BrettSpiel.Art a = BrettSpiel.Art.von(n.spiel.art);
-            return "Spiel: " + (a == null ? "unbekannt" : a.name);
+            return wette != null ? wette.name : a != null ? "Spiel: " + a.name : "Spiel aus einer neueren Version";
         }
         if (n.text != null) {
             return n.text;
@@ -106,8 +107,8 @@ public final class ChatLogik {
     static String anrufText(MessengerDaten.Nachricht n) {
         String art = n.video ? "Videoanruf" : "Anruf";
         return switch (n.anruf) {
-            case "verpasst" -> n.video ? "Verpasster Videoanruf" : "Verpasster Anruf";
-            case "keine_antwort" -> art + " · nicht angenommen";
+            case "verpasst" -> n.video ? "Video verpasst" : "Verpasster Anruf";
+            case "keine_antwort" -> n.video ? "Video · keine Antwort" : "Anruf · keine Antwort";
             default -> art + (n.dauer > 0 ? " · " + ChatZeit.dauer(n.dauer) : "");
         };
     }

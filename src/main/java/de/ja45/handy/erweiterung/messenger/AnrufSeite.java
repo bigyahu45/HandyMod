@@ -51,7 +51,11 @@ public final class AnrufSeite implements Seite {
             case VERBUNDEN -> zeit(Anrufe.dauerMs());
             default -> Anrufe.meldung() == null ? "Anruf beendet" : Anrufe.meldung();
         };
-        z.textMitte(unter, mitte, ty, 0xFFB0B8C4);
+        for (var zeile : z.umbrechen(unter, z.b - 16)) {
+            z.zeile(zeile, mitte - z.font.width(zeile) / 2, ty, 0xFFB0B8C4);
+            ty += 10;
+        }
+        ty -= 10;
         String fehler = Anrufe.tonFehler();
         if (fehler != null) {
             z.textMitte(z.gekuerzt(fehler, z.b - 12), mitte, ty + 14, 0xFFFF9F0A);

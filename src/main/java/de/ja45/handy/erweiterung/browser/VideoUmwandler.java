@@ -167,7 +167,17 @@ public final class VideoUmwandler {
         client.addLoadHandler(new CefLoadHandlerAdapter() {
             @Override
             public void onLoadStart(CefBrowser browser, CefFrame frame, CefRequest.TransitionType typ) {
+                if (frame.isMain()) {
+                    Browser.Tab.fehlerseite(browser, false);
+                }
                 frame.executeJavaScript(SHIM, frame.getURL(), 0);
+            }
+
+            @Override
+            public void onLoadError(CefBrowser browser, CefFrame frame, ErrorCode fehler, String text, String url) {
+                if (frame.isMain() && fehler != ErrorCode.ERR_ABORTED) {
+                    Browser.Tab.fehlerseite(browser, true);
+                }
             }
 
             @Override

@@ -288,15 +288,15 @@ public final class Anrufe {
     /** Ruft an; {@code mitVideo} = FaceTime-Videoanruf. */
     public static void anrufen(String name, boolean mitVideo) {
         if (zustand != Zustand.KEINER || GruppenAnruf.aktiv() || !Relay.angemeldet()) {
-            meldung = !Relay.angemeldet() ? "Nicht mit dem Messenger-Server verbunden." : "Es läuft schon ein Anruf.";
+            meldung = !Relay.angemeldet() ? "Keine Verbindung zum Messenger-Server" : "Es läuft schon ein Anruf.";
             return;
         }
         if (!Relay.serverAktuell()) {
-            meldung = "Der Messenger-Server ist zu alt für Anrufe – bitte aktualisieren.";
+            meldung = "Der Messenger-Server ist zu alt für Anrufe.";
             return;
         }
         if (mitVideo && !Relay.serverVideo()) {
-            meldung = "Der Messenger-Server kann noch keine Videoanrufe – bitte den Relay aktualisieren.";
+            meldung = "Der Messenger-Server ist zu alt für Videoanrufe.";
             return;
         }
         id = UUID.randomUUID().toString().replace("-", "").substring(0, 20);
@@ -365,11 +365,11 @@ public final class Anrufe {
                 zustand = Zustand.KLINGELT;
                 meldung = "Eingehender Anruf";
                 klingelTakt = 0;
-                klingelMitteilung = Mitteilungen.hinzufuegen("Messenger", "app_messenger", mit + (video ? " – FaceTime-Video" : " ruft an"),
-                        "Tippe, um den Anruf anzunehmen.",
-                        () -> HandyIntegration.oeffnen(new AnrufSeite()));
                 if (HandyMod.anzeige() != null && HandyMod.anzeige().offen()) {
-                    HandyIntegration.oeffnen(new AnrufSeite());
+                    HandyIntegration.oeffnen(new AnrufSeite()); // dort stehen die Knöpfe, ein Banner läge nur darüber
+                } else {
+                    klingelMitteilung = Mitteilungen.hinzufuegen("Messenger", "app_messenger", mit + (video ? " – FaceTime-Video" : " ruft an"),
+                            "Tippe zum Öffnen", () -> HandyIntegration.oeffnen(new AnrufSeite()));
                 }
             }
             case "anruf_klingelt" -> {

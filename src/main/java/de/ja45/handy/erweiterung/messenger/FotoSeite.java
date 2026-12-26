@@ -53,7 +53,7 @@ public final class FotoSeite implements Seite {
             Bilder.zeichnen(z, t, z.x, z.y, z.b, z.h, false);
         }
         // Zurück
-        z.kreis(z.x + 14, z.y + 22, 8f, 0x90000000);
+        z.kreis(z.x + 14, z.y + 22, 8f, 0xC02C2C31);
         z.textMitte("×", z.x + 14, z.y + 18, Farben.WEISS);
         z.klickbar(z.x + 4, z.y + 12, 20, 20, HandyIntegration::zurueck);
         if (!eigenes) {

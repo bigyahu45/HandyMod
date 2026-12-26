@@ -181,6 +181,7 @@ public final class Browser {
         }
         if (instanz != null) {
             Mcef.bildrate(instanz, System.currentTimeMillis() - zuletztAngezeigt > VERSTECKT_MS ? 1 : 30);
+            Mcef.leereSeiteVergessen(instanz);
             merkeVerlauf();
         }
     }
@@ -189,7 +190,7 @@ public final class Browser {
 
     private static void merkeVerlauf() {
         String u = adresse();
-        if (u.equals(gemerkt) || u.startsWith("data:") || u.equals("about:blank") || Mcef.laedt(instanz)) {
+        if (u.equals(gemerkt) || u.startsWith("data:") || u.equals("about:blank") || Mcef.laedt(instanz) || ((Tab) instanz).fehlerseite) {
             return;
         }
         gemerkt = u;
@@ -372,12 +373,8 @@ public final class Browser {
         static void verbinden(Object o, java.util.function.Supplier<String> adresse) {
             Tab t = (Tab) o;
             var cef = t.browser.getCefBrowser();
-            boolean[] erste = {true};
+            t.leereSeite = true;
             SeitenLeitung l = new SeitenLeitung(cef, n -> {
-                if (erste[0]) {
-                    erste[0] = false;
-                    t.leitung.befehl("Page.resetNavigationHistory", new com.google.gson.JsonObject()); // „Zurück“ soll nicht auf die leere Seite führen
-                }
             }, null, null);
             t.leitung = l;
             t.verbunden = false;
@@ -389,6 +386,18 @@ public final class Browser {
             }, "HandyMod-Browser");
             faden.setDaemon(true);
             faden.start();
+        }
+
+        /** „Zurück“ soll nicht auf die leere Seite führen, mit der jeder Tab anfängt, auch wenn die erste Adresse nicht erreichbar war. */
+        static void leereSeiteVergessen(Object o) {
+            Tab t = (Tab) o;
+            if (t.leereSeite && !laedt(o)) {
+                String u = url(o);
+                if (u != null && !u.isEmpty() && !u.equals("about:blank")) {
+                    t.leereSeite = false;
+                    t.leitung.befehl("Page.resetNavigationHistory", new com.google.gson.JsonObject());
+                }
+            }
         }
 
         static boolean verbunden(Object o) {
@@ -491,6 +500,9 @@ public final class Browser {
         /** Nur beim Browser: die Leitung für das Video-Skript, und ob sie steht. */
         private SeitenLeitung leitung;
         private volatile boolean verbunden = true;
+        private boolean leereSeite;
+        /** Zeigt der Tab gerade nur „Seite nicht erreichbar“? */
+        volatile boolean fehlerseite;
         /** Zeigt die Seite gerade etwas im Vollbild? */
         private volatile boolean vollbild;
         private static final java.util.Map<org.cef.browser.CefBrowser, Tab> TABS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -526,6 +538,13 @@ public final class Browser {
             this.breite = breite;
             this.hoehe = hoehe;
             TABS.put(browser.getCefBrowser(), this);
+        }
+
+        static void fehlerseite(org.cef.browser.CefBrowser b, boolean ist) {
+            Tab t = TABS.get(b);
+            if (t != null) {
+                t.fehlerseite = ist;
+            }
         }
 
         public boolean vollbild() {

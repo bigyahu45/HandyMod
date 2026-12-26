@@ -613,11 +613,12 @@ public final class GruppenAnruf {
                 klingelTakt = 0;
                 meldung = null;
                 final String g = gruppe;
-                klingelMitteilung = Mitteilungen.hinzufuegen("Messenger", "app_messenger", gruppenName,
-                        von + (video ? " startet einen Gruppen-Videoanruf" : " startet einen Gruppenanruf"),
-                        () -> HandyIntegration.oeffnen(new GruppenAnrufSeite()));
                 if (HandyMod.anzeige() != null && HandyMod.anzeige().offen()) {
                     HandyIntegration.oeffnen(new GruppenAnrufSeite());
+                } else {
+                    klingelMitteilung = Mitteilungen.hinzufuegen("Messenger", "app_messenger", gruppenName,
+                            von + (video ? " startet einen Gruppen-Videoanruf" : " startet einen Gruppenanruf"),
+                            () -> HandyIntegration.oeffnen(new GruppenAnrufSeite()));
                 }
                 if (g != null && !LAUFEND.containsKey(g)) {
                     LAUFEND.put(g, new Laufend(rid, g, video, System.currentTimeMillis(), List.of()));

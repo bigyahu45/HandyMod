@@ -21,8 +21,8 @@ public final class TonRegler {
      */
     public void zeichnen(Zeichner z, int x, int y, int b, double[] m, float wert, int farbe, Consumer<Float> setzen, Runnable fertig) {
         lautsprecher(z, x, y, wert);
-        int sx = x + 18;
-        int sb = b - 18;
+        int sx = x + 21; // so weit weg, dass der Knopf bei 0 das × nicht berührt
+        int sb = b - 21;
         if (zieht) {
             if (m == null || !MausTaste.links()) {
                 zieht = false;

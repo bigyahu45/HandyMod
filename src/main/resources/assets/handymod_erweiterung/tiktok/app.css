@@ -60,6 +60,8 @@ div:has(> #category-list-container) { left: 0 !important; width: 100% !important
 /* Andere Seiten beginnen unter der Statusleiste des Handys */
 body.handy-seite #app { padding-top: var(--handy-oben) !important; }
 
+[data-handy-kopf] { top: var(--handy-oben) !important; }
+
 /* Dasselbe für die ältere Fassung der Seite */
 [class*="DivCommentSidebarTransitionWrapper"] { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
   width: 100vw !important; height: 66vh !important; z-index: 60 !important; }

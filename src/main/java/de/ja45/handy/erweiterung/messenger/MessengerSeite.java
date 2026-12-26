@@ -90,7 +90,7 @@ public final class MessengerSeite implements Seite {
 
     @Override
     public boolean dunkleStatusleiste() {
-        return false;
+        return seite == 0 && !postModus(); // die Chatliste ist weiß
     }
 
     @Override
@@ -480,8 +480,7 @@ public final class MessengerSeite implements Seite {
             z.rund(sx, sy + 1, 6, 6, 1f, farbe);
             z.rund(sx + 1, sy + 2, 4, 4, 0.5f, Farben.WEISS);
         }
-        String zeit = letzte == null ? "" : " · " + vor(letzte.zeit);
-        z.text(z.gekuerzt(status + zeit, b - 44), sx + 9, sy, voll ? farbe : 0xFF8E8E93);
+        mitZeit(z, status, letzte, sx + 9, sy, b - 44, voll ? farbe : 0xFF8E8E93);
     }
 
     private static String schluessel(Object o) {
@@ -509,7 +508,13 @@ public final class MessengerSeite implements Seite {
         if (!neu) {
             z.rund(x + 33, sy + 2, 4, 4, 0.5f, Farben.WEISS);
         }
-        z.text(z.gekuerzt(status + (letzte == null ? "" : " · " + vor(letzte.zeit)), b - 44), x + 41, sy, neu ? farbe : 0xFF8E8E93);
+        mitZeit(z, status, letzte, x + 41, sy, b - 44, neu ? farbe : 0xFF8E8E93);
+    }
+
+    /** Gekürzt wird nur der Text, die Zeit dahinter bleibt immer lesbar. */
+    private static void mitZeit(Zeichner z, String text, MessengerDaten.Nachricht letzte, int x, int y, int breite, int farbe) {
+        String zeit = letzte == null ? "" : " · " + vor(letzte.zeit);
+        z.text(z.gekuerzt(text, breite - z.font.width(zeit)) + zeit, x, y, farbe);
     }
 
     static String vor(long zeit) {
@@ -535,7 +540,8 @@ public final class MessengerSeite implements Seite {
         }
         // oben: Empfänger
         if (empfaenger != null) {
-            String t = postModus() ? "Neuer Post" : "an " + empfaenger;
+            Relay.Gruppe gr = empfaenger.startsWith("#") ? Relay.gruppe(empfaenger.substring(1)) : null;
+            String t = postModus() ? "Neuer Post" : z.gekuerzt("an " + (gr != null ? gr.name() : empfaenger.startsWith("#") ? "Gruppe" : empfaenger), z.b - 80);
             int pb = z.font.width(t) + 20;
             z.rund(z.x + (z.b - pb) / 2f, z.y + 16, pb, 13, 6.5f, 0xB0000000);
             z.textMitte(t, z.x + z.b / 2, z.y + 19, Farben.WEISS);

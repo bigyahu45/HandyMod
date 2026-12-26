@@ -32,7 +32,7 @@ final class EmpfaengerWahl {
         int y = z.y + z.h - h - 4;
         // Tippen neben das Blatt schließt es
         z.klickbar(z.x, z.y + 30, z.b, y - z.y - 30, abbrechen);
-        z.rund(x, y, b, h, 12f, 0xF2FFFFFF);
+        z.rund(x, y, b, h, 12f, 0xFFFFFFFF);
         z.klickbar(x, y, b, h, () -> {
         });
         z.text("Senden an …", x + 10, y + 8, 0xFF16191C);
