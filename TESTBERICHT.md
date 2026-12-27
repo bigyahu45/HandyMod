@@ -1,13 +1,12 @@
 # Testbericht
 
-Drei Testebenen, alle grün (Stand 0.21.1):
+Drei Testebenen, alle grün (Stand 0.22.0):
 
-- **281 JUnit-Tests** der Mod (`./gradlew test`, einer davon übersprungen), darunter nachgestelltes gutes und schlechtes Internet für Anrufe.
+- **319 JUnit-Tests** der Mod (`./gradlew test`, einer davon übersprungen), darunter nachgestelltes gutes und schlechtes Internet für Anrufe.
 - **63 Tests des Messenger-Servers** (`./gradlew -p relay test`).
-- **518 Prüfungen im echten Minecraft-Client** (`./gradlew runClientGameTest`, mit Relay und Browser) in einer Testwelt, mit Screenshots. Ergebnis in
-  `kompiliert/ingame-testergebnis.txt`.
-
-Dazu kommen **59 Prüfungen mit einem Test-Addon** (`HANDY_NUR_ADDONS=1`, eigener Durchlauf).
+- **672 Prüfungen im echten Minecraft-Client** auf 26.3 und 671 auf 26.4 (`./gradlew runClientGameTest`, mit Relay, Browser und einem
+  Test-Addon) in einer Testwelt, mit Screenshots. Der eine Unterschied ist ein Münzwurf: Eine Prüfung gibt es nur, wenn er gewonnen wird.
+  Ergebnis in `kompiliert/ingame-testergebnis.txt`.
 
 ## Spielhalle, TikTok und schärferes Bild (0.22.0)
 
@@ -26,6 +25,8 @@ sind behoben. Die wichtigsten prüft seitdem ein eigener Durchlauf auf beiden Ve
 | TikTok: Regler, Taste M, Wert bleibt gespeichert | In-Game `tiktok_07`, `tiktok_08` | ✅ |
 | TikTok: still in der App-Übersicht, auf dem Startbildschirm, mit weggestecktem Handy und nach dem Neuladen im Hintergrund, auch wenn die Seite ständig weiterspielen will | In-Game `tiktok_09` | ✅ |
 | Glatte Schrift und doppelt so feine Kanten auf allen Seiten | In-Game, Bilder angesehen | ✅ |
+| Kosten des feinen Bildes: Radeon-Grafikchip im Prozessor, 1920×1080, Vulkan, je dreimal gemessen | von Hand | ohne Handy 240 fps, mit Handy 230, mit feinem Bild 212 (0,4 ms pro Bild) |
+| Strg+V in Webseiten setzt Text aus der Zwischenablage des Spiels ein, „Zurück“ führt nicht auf eine leere Seite | In-Game `HANDY_NUR_VIDEOAPPS=1` | ✅ |
 
 Nicht geprüft:
 

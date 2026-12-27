@@ -1,5 +1,8 @@
-In-Game-Test HandyMod-Erweiterung
+In-Game-Tests HandyMod 0.22.0
 
+######## Minecraft 26.3 (OpenGL)
+
+== Ganzer Durchlauf mit Messenger-Server
 OK      AppStore registriert
 OK      Family Link registriert
 OK      Ohne Addon keine Addon-Apps
@@ -7,6 +10,41 @@ OK      AppStore ab Werk installiert
 OK      Family Link anfangs nicht installiert
 OK      Family Link inaktiv, solange nicht installiert
 OK      Startbildschirm zeigt Erweiterungs-Apps (Mixin aktiv)
+OK      Home-Balken: schließt zuerst die Mitteilungen
+OK      Home-Balken: danach zum Startbildschirm
+OK      Weglegen schließt das Kontrollzentrum
+OK      App-Übersicht: ohne Sperrbildschirm []
+OK      Startbildschirm: Klassisch und zurück räumt nichts um ([12, 6] → [6, 12] → [12, 6])
+OK      Klassisch: Einstellungen rollen bis zur Modellwahl
+OK      Klassisch: Doppeltipp auf den Home-Knopf öffnet die App-Übersicht
+OK      Tasten: keine der Handy-Tasten ist ab Werk doppelt belegt []
+OK      Foto: Seitenverhältnis stimmt
+OK      Stoppuhr: alle Runden erreichbar
+OK      Block Blast: nach einer Taste setzt der Klick dorthin, wo die Maus ist
+OK      Block Blast: Ziehen legt das Teil ab
+OK      Minesweeper: Rechtsklick setzt eine Fahne und schließt das Spiel nicht
+OK      Minesweeper: das Spiel ist nach Home noch da
+OK      Snake: Tippen aufs Feld fährt los
+OK      Snake: in der App-Übersicht steht die Schlange
+OK      Snake: Leertaste beendet die Pause
+OK      Flatterhuhn: stürzt in der App-Übersicht nicht ab
+OK      Memory: das Spiel ist nach Home noch da
+OK      Karte: Einzelspielerwelt nach Ordner getrennt (Einzelspieler: New World / Einzelspieler: New World)
+OK      Todes-App: Countdown läuft nur in der Nähe (5958, 6000)
+OK      Rezepte: Werkbank gefunden
+OK      Radar: Rüstungsständer zählt nicht mit (0 → 0)
+OK      Inventar: Klick auf „Zurück“ trifft, auch wenn das Handy vorher schräg lag
+OK      Inventar: das Handy verdeckt das offene Rezeptbuch nicht (Handy 4–121, Buch 132–309)
+OK      Inventar: das Handy verdeckt die Effekte nicht (Handy ab 532)
+OK      Inventar: Größe und Modell wirken auch hier (267 → 160)
+OK      Eigene Zeit: Uhr und Wetter im Handy zeigen die echte (18000, Himmel 6000)
+OK      Startbildschirm: Home-Balken führt von Seite 2 zu Seite 1
+OK      2048: ein später zweiter Tipp fragt erneut, statt das Spiel zu löschen (4)
+OK      Schrittzähler: Tagesziel in glatten Schritten [1250, 1000]
+OK      Wecker: eine Mitteilung
+OK      Visuals: Combo-Zähler und Target HUD überlappen ab Werk nicht
+OK      HUD-Editor: R setzt erst nach der Rückfrage zurück
+OK      Fuchs-Zähler: vorgeschlagene Höhen liegen in der Welt (-64 bis -50)
 OK      Download läuft
 OK      Family Link installiert
 OK      Family Link nach Installation aktiv
@@ -30,7 +68,7 @@ OK      Werkzeuge installiert
 OK      Karte: Wegpunkte gespeichert
 OK      Karte: Wegpunkte in Datei
 OK      Karte: Ziel gesetzt
-OK      Rezepte: Rezeptbuch gelesen (1385)
+OK      Rezepte: Rezeptbuch gelesen (1673)
 OK      Rezepte: Suche findet Truhe (chest)
 OK      Rezepte: Fackel = 2 Zutaten → 4 Stück
 OK      Wetter: Uhrzeit vom Server (6000)
@@ -45,17 +83,16 @@ OK      Kamera: Selfie-Bild da
 OK      Kamera: Bildschirm bleibt in Ich-Perspektive
 OK      Kamera: Selfie gespeichert
 OK      Kamera: Selfie zeigt den Spieler (nicht die leere Wiese)
-OK      Musik: Schallplatten-Lieder gefunden (21)
+OK      Musik: Schallplatten-Lieder gefunden (22)
 OK      Musik: spielt
 OK      Musik: Pause
-INFO    Musik: Tonkanal vorhanden: true
 OK      Musik: bleibt nach Spielpause pausiert
 OK      Musik: läuft nach erneutem Antippen weiter
 OK      Musik: keine Hintergrundmusik dazwischen
 OK      Mitteilungen: gespeichert
 OK      Taschenlampe: Blocklicht 0 → 12
 OK      Taschenlampe: wieder aus
-OK      Startbildschirm: 32 Apps auf 2 Seiten, Mausrad blättert
+OK      Startbildschirm: 45 Apps auf 3 Seiten, Mausrad blättert
 OK      Bearbeiten: Kamera (Systemapp) lässt sich nicht entfernen
 OK      Bearbeiten: Rechner entfernt
 OK      Bearbeiten: Rechner wieder installierbar
@@ -68,7 +105,6 @@ OK      Widgets: ausblendbar
 OK      Banner: erscheint bei neuer Mitteilung
 OK      Banner: verschwindet nach ein paar Sekunden
 OK      Sperrbildschirm: zeigt Mitteilungen
-INFO    Spotify-Quelle: Teststand
 OK      Spotify: zeigt aktuelles Lied
 OK      Relay verbunden (für Family Link)
 OK      Messenger: mit Relay verbunden
@@ -82,7 +118,6 @@ OK      Messenger: „tippt …“ und „Geöffnet“
 OK      Snap-Kamera: vor dem Foto keine Sticker-, Text- oder Info-Knöpfe (1 Knopf rechts)
 OK      Snap: nach dem Foto öffnet sich „Bearbeiten“
 OK      Snap: noch nicht fertig – nichts in der Galerie
-INFO    Bearbeiten: 3 Werkzeug-Knöpfe
 OK      Bearbeiten: Werkzeuge T, Sticker, Infos da
 OK      Bearbeiten: Sticker per Maus eingefügt
 OK      Bearbeiten: Sticker mit der Maus verschoben (0.50,0.45 → 0.26,0.54)
@@ -101,9 +136,7 @@ OK      Flammen: Snap hin und zurück zählt heute als Tag (1)
 OK      Flammen: 12 Tage am Stück
 OK      Flammen: um 22:30 ohne Snaps von heute läuft sie ab (Sanduhr)
 OK      Flammen: Mitteilung „Flamme erlischt bald“
-INFO    Snap 325×662, Pixel rot 255 blau 116
 OK      Messenger: Nether-Filter steckt im gespeicherten Foto (rot > blau)
-INFO    Snap Textbalken-Pixel Helligkeit 765
 OK      Messenger: Max auf der Karte
 OK      Messenger: eigener Standort nach Freigabe beim Freund
 OK      Messenger: Geistmodus versteckt den Standort
@@ -125,9 +158,8 @@ OK      Anruf: Mitteilungszentrale zeigt den Anruf, Antippen führt zurück
 OK      Anruf: aufgelegt
 OK      FaceTime: Videoanruf klingelt
 OK      FaceTime: Bild vom Freund kommt an (10)
-OK      FaceTime: eigenes Kamerabild geht als JPEG zum Freund (Mitte #ff8b4d38)
+OK      FaceTime: eigenes Kamerabild geht als JPEG zum Freund (Mitte #ff8c4e39)
 OK      FaceTime: Bildgröße „Normal“ 270×480 (270×480)
-INFO    FaceTime: gesendet 20 Bilder/s (Software-Grafik im Test), verworfen 0
 OK      FaceTime: eigenes Bild ist Selfie-Kamera
 OK      FaceTime: kleines Bild antippen macht dich groß
 OK      FaceTime: nochmal antippen tauscht zurück
@@ -138,7 +170,6 @@ OK      FaceTime: danach wieder normale Kamera (keine Selfie-Reste)
 OK      Gruppenanruf: klingelt bei dir (Bauteam, von Max)
 OK      Gruppenanruf: per Maus angenommen
 OK      Gruppenanruf: Server meldet 2 Teilnehmer
-INFO    Gruppenanruf: 28 gemischte Blöcke abgespielt, Spitzenpegel 1.00
 OK      Gruppenanruf: Stimmen von Max und Lena werden gemischt abgespielt
 OK      Gruppenanruf: 2 andere Teilnehmer
 OK      Gruppenanruf: Videobilder von Max und Lena kommen an
@@ -156,14 +187,7 @@ OK      Family Link: eigener Name kommt vom Messenger-Server
 OK      Family Link: Protokollzeile kommt über den Relay an
 OK      Messenger: Kamera drehen per Mausklick
 OK      Messenger: Kamera zurückdrehen per Mausklick
-OK      Messenger: Kamera drehen trifft auch, solange das Handy noch schräg liegt (schräg 0.35)
-INFO    Knöpfe kamera: 19 Flächen, ohne Wirkung: #1(161,204 11x11) #6(134,183 15x9) #13(147,249 38x19)
-INFO    Knöpfe chats: 16 Flächen, ohne Wirkung: #9(109,249 38x19)
-INFO    Knöpfe karte: 11 Flächen, ohne Wirkung: #0(201,27 10x9) #1(211,27 10x9) #6(186,249 38x19)
-INFO    Knöpfe chat_max: 25 Flächen, ohne Wirkung: #10(119,172 86x12) #12(119,198 86x12)
-INFO    Knöpfe freunde: 10 Flächen, ohne Wirkung: #1(113,62 77x12) #2(113,62 77x12)
-INFO    Knöpfe einstellungen: 14 Flächen, ohne Wirkung: #1(113,62 107x12) #2(113,62 107x12) #3(113,77 107x12) #5(113,189 107x15) #6(116,262 33x8)
-INFO    Knöpfe galerie: 6 Flächen, ohne Wirkung: keine
+OK      Messenger: Kamera drehen trifft auch, solange das Handy noch schräg liegt (schräg 0.34)
 OK      Server-Neustart ohne Daten: Kontakt Max bleibt (wartet auf Max)
 OK      Server-Neustart ohne Daten: Nachrichten bleiben (9)
 OK      Server-Neustart ohne Daten: 1 Gruppe(n) bleiben mit derselben Id
@@ -197,11 +221,9 @@ OK      Zähler: Umbenennen
 OK      Zähler: drei Zellen, neue starten bei 0
 OK      Visuals: App registriert
 OK      Visuals: Schalter mit der Maus schaltet Jump Circles (true → false)
-INFO    Visuals: Stil 0 → 3
 OK      Visuals: Auswahl mit der Maus ändert den Stil
 OK      Visuals: Trainings-Dummy erscheint (nur im Client)
 OK      Visuals: Server kennt den Dummy nicht
-INFO    Visuals: Dummy 20.0 → 7.4406404 HP, Combo 2, Schadenszahlen 1
 OK      Visuals: Treffer auf Dummy machen Schaden
 OK      Visuals: Combo-Zähler zählt
 OK      Visuals: Schadenszahlen erscheinen
@@ -210,31 +232,24 @@ OK      Visuals: Ziel erkannt (Target HUD/Render)
 OK      Visuals: Kill wird erkannt und gezählt
 OK      Visuals: Sprung erzeugt Jump Circle
 OK      Visuals: Trail zeichnet Punkte auf
-INFO    Visuals: Watermark x 0.005 → 0.317
 OK      Visuals: HUD-Element mit der Maus verschoben
 OK      Visuals: Mausrad vergrößert HUD-Element
-INFO    Visuals: Client-Zeit 13000, Regen 1.0, Server regnet: false
 OK      Visuals: Eigene Zeit (19 Uhr = 13000)
 OK      Visuals: Eigenes Wetter nur im Client
 OK      Visuals: Dummy wieder weg
 OK      Fuchs-Zähler: App registriert
-INFO    Fuchs-Zähler: ganze Höhe 3 (rot 2, Schnee 1)
 OK      Fuchs-Zähler: zählt 3 Füchse im Chunk, nicht den im Nachbar-Chunk
 OK      Fuchs-Zähler: rot und Schnee getrennt
-INFO    Fuchs-Zähler: Y -62–-55: 2, Y -50–-40: 1
 OK      Fuchs-Zähler: Höhenbereich unten (vertauschte Grenzen) zählt 2
 OK      Fuchs-Zähler: Höhenbereich oben zählt nur den Schneefuchs
 OK      Fuchs-Zähler: Hotbar-Anzeige per Maus ausgeschaltet
 OK      Fuchs-Zähler: „+“ erhöht „Von Y“ (-50 → -49)
 OK      Server-Info: Spielerliste klappt per Maus auf
-INFO    Server-Info: Spieler [Tester (du)]
 OK      Server-Info: Liste enthält dich
 OK      Server-Info: Spielerliste klappt wieder zu
 OK      Audio: Zeile „Audio & Mikrofon“ in den Handy-Einstellungen öffnet die Seite
-INFO    Audio: Mikrofon-Pegel 100 % = 0.35, 200 % = 0.71
 OK      Audio: „Mikrofon testen“ per Maus zeigt Pegel
 OK      Audio: Mikrofon-Lautstärke 200 % macht lauter
-INFO    Audio: 0 Audiogeräte im Test-System gefunden (ohne Soundkarte meist 0)
 OK      Audio: Mikrofontest stoppt, wenn die Seite zu ist
 OK      Würfel: Werte 1 bis 6
 OK      Orakel: antwortet
@@ -252,7 +267,7 @@ OK      Suche: Enter öffnet den ersten Treffer
 OK      Snake: Pfeiltaste startet und lenkt
 OK      Snake: gegen die Wand ist vorbei
 OK      Flatterhuhn: Leertaste fliegt los, Spieler springt nicht
-OK      2048: Tasten schieben (380 Punkte) und Stand gespeichert
+OK      2048: Tasten schieben (296 Punkte) und Stand gespeichert
 OK      Ziel: gesetzt
 OK      Ziel: angekommen → Mitteilung, Ziel erledigt
 OK      Was ist neu: Mitteilung nach dem Update
@@ -271,43 +286,112 @@ OK      Vier gewinnt: mein Zug 2 kommt an
 OK      Vier gewinnt: mein Zug 3 kommt an
 OK      Vier gewinnt: nicht zweimal hintereinander ziehen
 OK      Vier gewinnt: vier in einer Reihe gewinnt
+OK      Vier gewinnt: schnelle Klicks auf „Nochmal spielen“ geben das neue Spiel nicht auf
 OK      Tic-Tac-Toe: Mitteilung „du bist dran“
 OK      Anruf klingelt
 OK      Verpasster Anruf steht im Chat und zählt als ungelesen
 OK      Nachricht nach Verbindungsabbruch kommt trotzdem an
+OK      Spielhalle: Freund ist online
+OK      Spielhalle: App liegt nach dem Update auf dem Handy
+OK      Spielhalle: Um Geld geht nicht, wenn der Freund woanders spielt: Nele ist nicht auf diesem Server.
+OK      Spielhalle: Um Geld geht, wenn beide auf dem Server sind
+OK      Spielhalle: Unbekannter Bezahlbefehl fällt auf: Dieser Server kennt /geldsenden nicht. Stell in der Kasse den richtigen Befehl ein.
+OK      Spielhalle: Münzwurf: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Münzwurf: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Münzwurf: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Münzwurf: genau einmal [Nele 25]
+OK      Spielhalle: Münzwurf: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Münzwurf: gewonnen, ich zahle nichts
+OK      Spielhalle: Münzwurf: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Münzwurf: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Würfelduell: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Würfelduell: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Würfelduell: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Würfelduell: genau einmal [Nele 25]
+OK      Spielhalle: Würfelduell: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Würfelduell: gewonnen, ich zahle nichts
+OK      Spielhalle: Würfelduell: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Würfelduell: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Höhere Karte: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Höhere Karte: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Höhere Karte: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Höhere Karte: genau einmal [Nele 25]
+OK      Spielhalle: Höhere Karte: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Höhere Karte: gewonnen, ich zahle nichts
+OK      Spielhalle: Höhere Karte: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Höhere Karte: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Glücksrad: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Glücksrad: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Glücksrad: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Glücksrad: genau einmal [Nele 25]
+OK      Spielhalle: Glücksrad: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Glücksrad: gewonnen, ich zahle nichts
+OK      Spielhalle: Glücksrad: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Glücksrad: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Schere, Stein, Papier: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Schere, Stein, Papier: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Schere, Stein, Papier: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Schere, Stein, Papier: genau einmal [Nele 25]
+OK      Spielhalle: Schere, Stein, Papier: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Schere, Stein, Papier: gewonnen, ich zahle nichts
+OK      Spielhalle: Schere, Stein, Papier: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Schere, Stein, Papier: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Tic-Tac-Toe: Mitteilung über die Herausforderung
+OK      Spielhalle: Tic-Tac-Toe: Annehmen
+OK      Spielhalle: Tic-Tac-Toe: mein Zug 1
+OK      Spielhalle: Tic-Tac-Toe: mein Zug 2
+OK      Spielhalle: Tic-Tac-Toe: mein Zug 3
+OK      Spielhalle: Tic-Tac-Toe: gewonnen
+OK      Spielhalle: Vier gewinnt: Aufgeben kostet den Einsatz []
+OK      Spielhalle: Betrug: Wette ohne meine Zustimmung wird ignoriert
+OK      Spielhalle: Betrug: Nele kann nicht für mich annehmen
+OK      Spielhalle: Betrug: anderes Geheimnis als versprochen wird abgelehnt
+OK      Spielhalle: Betrug: Solange Nele nicht aufdeckt, gibt es keine neue Wette um Geld
+OK      Spielhalle: Betrug: Vor dem Auslosen gibt es nichts aufzugeben und nichts zu bezahlen
+OK      Spielhalle: Betrug: Zieht Nele zurück, nachdem sie das Ergebnis kennt, platzt die Wette und das fällt auf
+OK      Spielhalle: Betrug: Bis hier wurde nichts gezahlt []
+OK      Spielhalle: Betrug: Das richtige Geheimnis beendet die Wette
+OK      Spielhalle: Betrug: Falsche Behauptungen kosten nichts
+OK      Spielhalle: Betrug: Neues Angebot geht raus
+OK      Spielhalle: Betrug: Ein zurückgezogenes Angebot lässt sich später nicht mehr annehmen
+OK      Spielhalle: Betrug: „Bezahlt“ zählt nur einmal
+OK      Spielhalle: Betrug: „Nicht angekommen“ wirkt danach
+OK      Spielhalle: Zu wenig Geld: Handy merkt die Absage des Servers
+OK      Spielhalle: Zu wenig Geld: Schuld bleibt, es wird nicht von selbst nochmal versucht (Du hast nicht genug Geld.)
+OK      Spielhalle: Zu wenig Geld: Keine neue Wette um Geld: Du schuldest Nele noch 200 aus der letzten Wette.
+OK      Spielhalle: Zu wenig Geld: Später auf Knopfdruck zahlen
+OK      Spielhalle: Zu wenig Geld: Nicht zweimal
+OK      Spielhalle: Nele sagt, es kam nicht an: Schuld ist wieder offen
+OK      Spielhalle: Nele sagt, es kam nicht an: Es wird nie von selbst nochmal gezahlt
+OK      Spielhalle: Nele sagt, es ist erledigt: Weiter geht's
 OK      0.17 Anrufe: befreundet
 OK      0.17 Anrufe: Videoanruf klingelt bei Finn
-OK      0.17 Anrufe: Server meldet neue Technik ({"t":"anruf_verbunden","id":"076c428a73594437b1a3","mit":"Tester","kann":9})
+OK      0.17 Anrufe: Server meldet neue Technik ({"t":"anruf_verbunden","id":"fec274371ecd4fea95a4","mit":"Tester","kann":9})
 OK      0.17 Anrufe: direkt verbunden
-INFO    0.17 Anrufe: 98 Bilder in 21366 ms
 OK      0.17 Anrufe: Extrabild der Kamera ohne Fehler
-INFO    Videoanruf direkt: Finn sieht 6.7 Bilder/s (288×512), Kamera 6.7/s, Minecraft 8 fps, erlaubt 1883 kbit/s, Wahl[stufe=2, fps=10], 57 ms je Mio Pixel, Vollbilder 2, bei dir 7 fps
 OK      0.17 Anrufe: Finn sieht dich scharf (288×512)
 OK      0.17 Anrufe: du siehst Finn
 OK      0.17 Anrufe: Qualitätsanzeige zeigt beim Antippen Einzelheiten
-OK      0.17 Anrufe: Stimme von Finn kommt an (43 Blöcke, Pegel 0.8032275)
-OK      0.17 Anrufe: dein Mikrofon kommt bei Finn an (98 Blöcke)
-OK      0.17 Anrufe: Kamera läuft mit geschlossenem Handy weiter (37 Bilder)
-INFO    Videoanruf Rückkamera: Finn sieht 9.1 Bilder/s (288×512), Kamera 9.1/s, Minecraft 9 fps, erlaubt 1883 kbit/s, Wahl[stufe=2, fps=10], 70 ms je Mio Pixel, Vollbilder 2, bei dir 9 fps
+OK      0.17 Anrufe: Stimme von Finn kommt an (35 Blöcke, Pegel 0.7991128)
+OK      0.17 Anrufe: dein Mikrofon kommt bei Finn an (99 Blöcke)
+OK      0.17 Anrufe: Kamera läuft mit geschlossenem Handy weiter (31 Bilder)
 OK      0.18 Teilen: erst nach der Rückfrage
 OK      0.18 Teilen: läuft
-INFO    Videoanruf Bildschirm: Finn sieht 5.9 Bilder/s (768×432), Kamera 5.9/s, Minecraft 8 fps, erlaubt 2460 kbit/s, Wahl[stufe=3, fps=10], 113 ms je Mio Pixel, Vollbilder 5, bei dir 7 fps
-OK      0.18 Teilen: Finn sieht Querformat (768×432)
+OK      0.18 Teilen: Finn sieht Querformat (1024×576)
 OK      0.18 Teilen: groß neben dem schräg gehaltenen Handy ([5, 40, 394, 222] von 640)
 OK      0.18 Teilen: läuft mit offenem Inventar und geschlossenem Handy weiter
 OK      0.18 Teilen: beendet, Kamera wieder im Hochformat (288×512)
-INFO    Videoanruf Server: Finn sieht 6.6 Bilder/s (288×512), Kamera 6.6/s, Minecraft 6 fps, erlaubt 683 kbit/s, Wahl[stufe=2, fps=10], 74 ms je Mio Pixel, Vollbilder 15, bei dir 7 fps
-OK      0.17 Anrufe: Ausfall des direkten Wegs – der Server übernimmt (169 Bilder über den Server)
+OK      0.17 Anrufe: Ausfall des direkten Wegs – der Server übernimmt (124 Bilder über den Server)
 OK      0.18 Datenbremse: kein Bild mehr über den Server (0)
 OK      0.17 Anrufe: aufgelegt, Kamera frei
 OK      0.18 Protokoll: Verlauf da, ohne Namen und Adressen
-OK      0.18 Sprachanruf: Bildschirm dazugeschaltet (768×432, {"t":"video_status","id":"c0a2f1b5b7644154b6a2","an":true})
+OK      0.18 Sprachanruf: Bildschirm dazugeschaltet (1024×576, {"t":"video_status","id":"22e5ae322c0445908fc9","an":true})
 OK      0.18 Sprachanruf: Bild von Finn ist zu sehen
 OK      0.18 Sprachanruf: aufgelegt, nichts wird mehr geteilt
 OK      0.18 Gruppe: Finn sieht deinen Bildschirm (768×432)
 OK      0.18 Gruppe: verlassen, nichts wird mehr geteilt
 OK      Selfie-Foto arm_foto_01_links
-OK      Selfie: Arm streckt sich zur Kamera (Drehung[x=-1.69142, y=-1.0683155, dehnung=1.3583305])
+OK      Selfie: Arm streckt sich zur Kamera (Drehung[x=-1.6914198, y=-1.0683154, dehnung=1.3583305])
 OK      Selfie-Foto arm_foto_02_blick_runter
 OK      Selfie-Foto arm_foto_03_blick_hoch
 OK      Selfie-Foto arm_foto_05_gezogen
@@ -318,38 +402,178 @@ OK      Selfie-Foto arm_foto_08_schleichen
 OK      F5: Figur hält das Handy
 OK      F5: Handy weg = Arm wieder normal
 OK      Browser: App registriert und installiert
-INFO    Browser: Chromium-Stand: null
+OK      TikTok: App liegt nach dem Update von selbst auf dem Handy
+OK      Videos: YouTube und Twitch liegen nach dem Update von selbst auf dem Handy
+OK      Inventar: Handy neben dem Inventar
+OK      Inventar: Maus bedient das Handy (RechnerSeite → YouTubeSeite)
+OK      Inventar bleibt offen
+OK      Hand: standardmäßig an
+OK      Hand: linke Hand zeigt kein Item, solange sie das Handy hält
+OK      Hand: Handy liegt schräg in der Hand
+OK      Hand: beim Bedienen flach
+OK      Hand: /handyhand aus
+OK      Hand: Einstellung gespeichert
+OK      Hand: /handyhand an
+OK      /fam erstellt einen Code (Client-Befehl, Server sieht ihn nicht)
+OK      Einladungscode erzeugt
+OK      Einladungscode zeitlich begrenzt
+OK      Berechtigung ändern
+OK      Maske enthält Essen
+OK      Abbauen gesperrt
+OK      Kämpfen gesperrt
+OK      Bauen erlaubt
+OK      startDestroyBlock wird blockiert
+OK      Bauen wird blockiert (FAIL)
+OK      Block wurde nicht gesetzt
+OK      Nach Pause: Abbauen erlaubt
+OK      Nach Pause: Bauen erlaubt
+OK      Nach Pause: Bauen klappt (Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=3 minecraft:dirt]])
+OK      Nach Pause: Block steht (BlockPos{x=7, y=-61, z=0}; Server: (5.6, -60.0, 0.5), SURVIVAL, Hand 3 minecraft:dirt, Feld Block{minecraft:dirt}, Boden Block{minecraft:grass_block}[snowy=false], Wesen [])
+OK      Family-Link-Nachricht im Chat versteckt
+OK      Normale Nachricht sichtbar
+OK      Gefälschte Nachricht hat nichts verändert
+OK      apps.json enthält familylink
+OK      familylink.json enthält Verbindungen
+OK      Deinstalliert
+OK      Nach Deinstallation nichts gesperrt
+OK      Neu installiert: Daten noch da
+OK      Neu installiert: Sperren wieder aktiv
+
+== Pixelgram
+OK      Pixelgram: App registriert
+OK      Pixelgram: nach dem Update von selbst installiert
+OK      Pixelgram: Relay kann Pixelgram
+OK      Pixelgram: Feed zeigt Posts von allen (ohne Freundschaft)
+OK      Pixelgram: Like kommt beim Autor als Mitteilung an
+OK      Pixelgram: Kommentar kommt beim Autor an
+OK      Pixelgram: Beitrag zeigt alle Kommentare
+OK      Pixelgram: eigener Post kommt bei anderen an
+OK      Pixelgram: eigene Beschreibung gespeichert
+OK      Pixelgram: Profil von Max mit Beschreibung
+OK      Messenger-Foto nach Pixelgram: „Senden an“, nicht „Neuer Beitrag“
+OK      Zoom 4x: Gold 0.0069 -> 0.1104 (etwa 16-fache Fläche)
+OK      Zoom: Mausrad stufenlos, zwischen 1x und 8x
+OK      Pixelgram-Foto führt weiter zu „Neuer Beitrag“
+OK      Kamera-App: Mausrad zoomt
+
+== Browser
 OK      Browser: Chromium startet
 OK      Browser: lokale Seite geladen
-OK      Browser: Tippen auf einen Link öffnet ihn (http://127.0.0.1:40197/geklickt)
-OK      Browser: Tastatur schreibt in die Webseite (http://127.0.0.1:40197/gesucht?q=hallo)
-INFO    Browser-Codecs: http://127.0.0.1:40197/ergebnis?h264=probably/mse&aac=probably/mse&hevc=probably/-&vp9=probably/mse&av1=probably/mse&opus=probably/mse
-OK      Browser: H.264-Video spielt nach Umwandlung (http://127.0.0.1:40197/ergebnis?spielt=1.6&b=360&cpt=probably)
-OK      Browser: Seite glaubt, MP4/H.264 geht (http://127.0.0.1:40197/ergebnis?spielt=1.6&b=360&cpt=probably)
-OK      Browser: Livestream in Stücken spielt (http://127.0.0.1:40197/ergebnis?stuecke=3&nochmal=0&start=1.50&zeit=5.72&puffer=0.00-6.00&stuecke_im_puffer=1)
+OK      Browser: Tippen auf einen Link öffnet ihn (http://127.0.0.1:39551/geklickt)
+OK      Browser: Tastatur schreibt in die Webseite (http://127.0.0.1:39551/gesucht?q=hallo)
+OK      Browser: H.264-Video spielt nach Umwandlung (http://127.0.0.1:39551/ergebnis?spielt=1.6&b=360&cpt=probably)
+OK      Browser: Seite glaubt, MP4/H.264 geht (http://127.0.0.1:39551/ergebnis?spielt=1.6&b=360&cpt=probably)
+OK      Browser: Livestream in Stücken spielt (http://127.0.0.1:39551/ergebnis?stuecke=3&nochmal=0&start=0.43&zeit=5.72&puffer=0.00-6.00&stuecke_im_puffer=1)
 OK      Browser: kein Stück muss doppelt geladen werden
 OK      Browser: Livestream kommt ohne Lücke bis zum Ende an
-OK      Browser: Same-Origin-Schutz aktiv (http://127.0.0.1:40197/ergebnis?blockiert)
-OK      Browser: Adressleiste öffnet eingetippte Adresse (http://127.0.0.1:40197/geklickt)
-OK      TikTok: App liegt nach dem Update von selbst auf dem Handy
-INFO    TikTok: Vorstart von Chromium nicht geprüft (geht nur mit PRUEFSTAND_JCEF und einem frischen Ordner)
+OK      Browser: Same-Origin-Schutz aktiv (http://127.0.0.1:39551/ergebnis?blockiert)
+OK      Browser: Adressleiste öffnet eingetippte Adresse (http://127.0.0.1:39551/geklickt)
+
+== YouTube und Twitch
+OK      Videos: Chromium startet
+OK      Videos: Seite öffnet sich
+OK      Videos: Handy-Ansicht mit Touchscreen und dunklem Aussehen (ansicht= b=360 h=749 dpr=0.64 touch=5 dunkel=true ua=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Mobile Safari/537.36 HandyMod/0.22.0+mc26.3)
+OK      Videos: Knopf „App öffnen“ ist ausgeblendet
+OK      Videos: Schrift ist scharf: ein Bildpunkt der Seite ist einer auf dem Monitor (genau 230×478 auf 230×477)
+OK      Videos: Antippen startet das Video
+OK      Videos: Es kommt als Berührung an
+OK      Videos: Ton läuft, Lautstärke stimmt
+OK      Videos: Minecraft wird leiser
+OK      Videos: Ziehen rollt die Seite (gerollt=205)
+OK      Videos: Dabei wird nichts angetippt
+OK      Videos: Mausrad rollt die Seite
+OK      Videos: Text eintippen und abschicken (suche=creeper @ home)
+OK      Videos: Einfügen mit Strg+V (text=creeper @ home)
+OK      Videos: Auswahlliste lässt sich bedienen (sprache=fr)
+OK      Videos: Leertaste hält an
+OK      Videos: Leertaste lässt weiterlaufen
+OK      Videos: Vollbild-Knopf der Seite geht
+OK      Videos: Handy dreht sich auf die lange Seite
+OK      Videos: Die Seite bekommt das Querformat (groesse=810x360 dpr=0.70)
+OK      Videos: Quer ist scharf (genau 571×254 auf 571×254)
+OK      Videos: Modell notch liegt quer und ist scharf (173,84 294×136, genau 571×254 auf 571×254)
+OK      Videos: Modell klassisch liegt quer und ist scharf (173,78 294×147, genau 458×275 auf 458×275)
+OK      Videos: Modell gross liegt quer und ist scharf (173,84 294×136, genau 571×254 auf 571×254)
+OK      Videos: Modell mini liegt quer und ist scharf (173,84 294×136, genau 571×254 auf 571×254)
+OK      Videos: Ziehen schiebt es bis oben links (0,0 294×136)
+OK      Videos: … und bis unten rechts (346,224 294×136)
+OK      Videos: Verschieben tippt nichts an
+OK      Videos: Mausrad macht es größer (294.4 → 385.89838)
+OK      Videos: Es bleibt immer ganz im Bild (13,39 627×289)
+OK      Videos: Mausrad macht es kleiner (140.8)
+OK      Videos: Auf der Zeitleiste spult Ziehen (gespult=0.56)
+OK      Videos: … und das Handy bleibt liegen
+OK      Videos: Antippen hält das Video an
+OK      Videos: Bleibt beim Spielen an seinem Platz
+OK      Videos: Rechtsklick beendet das Vollbild
+OK      Videos: Handy steht wieder hochkant
+OK      Videos: Seite ist wieder schmal (groesse=360x749 dpr=0.64)
+OK      Videos: Ein Video im Hochformat füllt das Handy hochkant
+OK      Videos: Handy weggesteckt: Das Video läuft klein weiter
+OK      Videos: … und spielt wirklich (5.34 → 8.34 s)
+OK      Videos: Minecraft bleibt leiser
+OK      Videos: Bedien-Taste gibt die Maus fürs kleine Fenster frei
+OK      Videos: Kleines Fenster lässt sich verschieben (468,260 166×94 → 338,180 166×94)
+OK      Videos: Mausrad ändert die Größe (226.38536)
+OK      Videos: Pause im kleinen Fenster
+OK      Videos: Bei Pause wird Minecraft wieder lauter
+OK      Videos: Weiter im kleinen Fenster
+OK      Videos: Knopf holt das Video zurück ins Handy
+OK      Videos: Es läuft ohne Unterbrechung weiter
+OK      Videos: Kleines Fenster verschwindet, wenn das Video von der Seite rutscht
+OK      Videos: … und kommt mit dem nächsten Video wieder
+OK      Videos: Kommt keins mehr, geht es nach ein paar Sekunden ganz zu
+OK      Videos: Auch auf dem Startbildschirm läuft es klein weiter
+OK      Videos: X schließt das kleine Fenster und hält an
+OK      Videos: Beim Öffnen läuft das Video weiter, und man kann es anhalten
+OK      Videos: Ein angehaltenes Video macht kein kleines Fenster auf
+OK      Videos: Im Inventar lässt es sich auch verschieben (308,163 226×128 → 288,103 226×128)
+OK      Videos: Der Gegenstand an der Maus bleibt dabei an der Maus
+OK      Videos: Klick aufs Handy wirft im Inventar nichts weg
+OK      Videos: Menü geht auf
+OK      Videos: Lautstärkeregler wirkt nur auf den Ton (zeit=0.00 laeuft=false laut=1.00 seite=1)
+OK      Videos: PC-Ansicht zeigt die breite Seite (ansicht= b=360 h=749 dpr=0.64 touch=0 dunkel=true ua=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) MCEF-Modern/0 Safari/537.36 groesse=1100x488 dpr=0.60)
+OK      Videos: … und das Handy liegt quer
+OK      Videos: Zurückdrehen führt zur Handy-Ansicht
+OK      Videos: Nach „Neu laden“ darf das Video mit Ton starten (beruehrt=true)
+OK      Videos: Eigene Links bleiben in der App
+OK      Videos: Rechtsklick geht auf der Seite zurück (seite=/watch?v=1)
+OK      Videos: Fremde Links öffnet der Browser des Handys
+OK      Videos: Neue Fenster auch
+OK      Videos: Mausrad wischt zum nächsten Short
+OK      Videos: Pfeiltaste auch
+OK      Videos: Wischen nach unten geht zurück
+OK      Videos: YouTube hält an, wenn Twitch aufgeht
+OK      Videos: Umwandler ist da (BEREIT)
+OK      Videos: Player glaubt an H.264 und AAC
+OK      Videos: Livestream spielt (spielt b=854 h=480 dauer=Infinity)
+OK      Videos: Bild und Ton umgewandelt (spielt b=854 h=480 dauer=Infinity)
+OK      Videos: … und läuft flüssig weiter (1.28 → 9.28 s)
+OK      Videos: Kein Fehler im Puffer
+OK      Videos: „Open the app“ ist ausgeblendet
+OK      Videos: Ein Sprung in die Twitch-App führt nicht auf eine Fehlerseite
+OK      Videos: Stream im Vollbild legt das Handy quer
+OK      Videos: Stream läuft klein weiter
+OK      Videos: … auch das flüssig (19.28 → 23.28 s)
+OK      Videos: Weggewischte Apps schließen ihren Tab
+OK      Videos: Danach ist Minecraft wieder normal laut
+OK      Videos: Einstellungen sind gespeichert
+OK      Videos: Livestream auch im Browser (nichts gemeldet)
+OK      Videos: … und läuft weiter (-1.0 → 5.78 s)
+OK      Videos: „Zurück“ führt nicht auf eine leere Seite
+
+== TikTok
 OK      TikTok: Chromium startet
 OK      TikTok: erstes Video spielt
-INFO    TikTok: spielt=0 nach 1100 ms, Länge 40.0 s
-OK      TikTok: Video füllt den Schirm, Seitenleiste ist weg (aussehen= b=392 h=797 leiste=0)
+OK      TikTok: Video füllt den Schirm, Seitenleiste ist weg (aussehen= b=392 h=797 voll=true leiste=0)
 OK      TikTok: Freigabe geht genau an diese Seite
 OK      TikTok: Wischen zeigt Video 1
-INFO    TikTok: spielt=1 nach 20 ms, Länge 40.0 s
 OK      TikTok: Wischen zeigt Video 2
-INFO    TikTok: spielt=2 nach 1 ms, Länge 40.0 s
 OK      TikTok: Wischen zeigt Video 3
-INFO    TikTok: spielt=3 nach 12 ms, Länge 40.0 s
 OK      TikTok: Wischen nach unten geht zurück
-INFO    TikTok: Meldungen bis hier: spielt=0 nach 1100 ms, Länge 40.0 s | aussehen= b=392 h=797 leiste=0 | spielt=1 nach 20 ms, Länge 40.0 s | spielt=2 nach 1 ms, Länge 40.0 s | spielt=3 nach 12 ms, Länge 40.0 s | spielt=2 nach 1 ms, Länge 40.0 s
 OK      TikTok: Tippen pausiert
 OK      TikTok: Noch ein Tipp spielt weiter
 OK      TikTok: Doppeltipp gibt ein Herz
-INFO    TikTok: Meldungen bis hier: pause | pause | weiter | weiter | pause | pause | weiter | herz=true | weiter
 OK      TikTok: Pfeil nach unten geht weiter
 OK      TikTok: Leertaste pausiert
 OK      TikTok: Pause beim Verlassen der App
@@ -359,32 +583,44 @@ OK      TikTok: E-Mail lässt sich eintippen (nichts gemeldet)
 OK      TikTok: Tasten gehen beim Tippen an die Seite
 OK      TikTok: Puzzle lässt sich ziehen (puzzle=160)
 OK      TikTok: Anmelden über Google/Facebook ist ausgeblendet
+OK      TikTok: Kopfzeile der Anmeldung liegt unter der Statusleiste (kopf=36)
+OK      TikTok: Wiederbenutzte Knöpfe werden neu geprüft (getauscht=block,none)
+OK      TikTok: Hinweis auf den QR-Code nur, wenn es ihn gibt
 OK      TikTok: Anmeldefeld wird nirgends gespeichert
+OK      TikTok Ton: Video spielt mit Ton
+OK      TikTok Ton: Keine Seitenleiste, Video ab dem linken Rand und so breit wie das Handy (daneben= x=0 b=392 voll=true leiste=0 herz=true)
+OK      TikTok Ton: Das Video ist wirklich zu sehen, nicht nur eine weiße Fläche
+OK      TikTok Ton: Herz und Kommentare liegen auf dem Bild
+OK      TikTok Ton: Lautstärke gilt (halbe Seite mal 80 % = 0.40): ton= spielt=1 hoerbar=1 v=0.40 stumm=false
+OK      TikTok Ton: Regler ziehen macht leiser (ton= spielt=1 hoerbar=1 v=0.07 stumm=false)
+OK      TikTok Ton: Eingestellte Lautstärke ist gemerkt (0.14444445073604584)
+OK      TikTok Ton: M schaltet stumm
+OK      TikTok Ton: M macht wieder so laut wie vorher
+OK      TikTok Ton: Ganz links ist stumm
+OK      TikTok Ton: Danach wieder so laut wie vor dem Ziehen (0.14444445073604584 statt 0.14444445073604584)
+OK      TikTok Ton: Kein Ton in der App-Übersicht
+OK      TikTok Ton: Die App-Übersicht zeigt das letzte Bild
+OK      TikTok Ton: Nach der App-Übersicht läuft es weiter
+OK      TikTok Ton: Kein Ton auf dem Startbildschirm
+OK      TikTok Ton: Auch nach dem Neuladen im Hintergrund kein Ton (ton= spielt=0 hoerbar=0 v=0.07 stumm=true)
+OK      TikTok Ton: Beim Zurückkommen ist der Ton wieder da
+OK      TikTok Ton: Kein Ton bei eingestecktem Handy
 OK      TikTok neu: erstes Video spielt
-INFO    TikTok neu: spielt=0 nach 2220 ms
-INFO    TikTok neu, tiktok_neu_01_start: 0.24–1.34 s #ff1800 passt; (keine Antwort, noch einmal) 8.27–8.94 s #000efd passt; 10.45–10.77 s #ff27fd passt; 11.68–11.96 s #00e5fe passt; 0.79–1.13 s #ff1800 passt;
 OK      TikTok neu: Bild läuft vom ersten Moment an mit
 OK      TikTok neu: Video füllt den Schirm, Knöpfe sind im Bild (aussehen= x=0 b=392 h=797 leiste=0 knopf=true)
 OK      TikTok neu: gleich die ganze Datei statt Häppchen
 OK      TikTok neu: kein HEVC versprochen (codecs= h264=probably hevc=nein, hevc=spielt nicht)
 OK      TikTok neu: Wischen zeigt Video 1
-INFO    TikTok neu: spielt=1 nach 14 ms
-INFO    TikTok neu, tiktok_neu_02_video1: 1.05–1.50 s #000efd passt; 2.43–2.75 s #fff102 passt; 3.68–3.99 s #ff27fd passt;
 OK      TikTok neu: Bild von Video 1 läuft mit
 OK      TikTok neu: Wischen zeigt Video 2
-INFO    TikTok neu: spielt=2 nach 9 ms
-INFO    TikTok neu, tiktok_neu_02_video2: 0.97–1.25 s #000efd passt; 2.15–2.43 s #ff27fd passt; 3.33–3.62 s #00e5fe passt;
 OK      TikTok neu: Bild von Video 2 läuft mit
 OK      TikTok neu: Wischen zeigt Video 3
-INFO    TikTok neu: spielt=3 nach 1 ms
-INFO    TikTok neu, tiktok_neu_02_video3: 0.97–1.30 s #fff102 passt; (keine Antwort, noch einmal) (keine Antwort, noch einmal) 8.75–9.09 s #00e5fe passt; 10.77–11.08 s #00d701 passt;
 OK      TikTok neu: Bild von Video 3 läuft mit
 OK      TikTok neu: Kommentare öffnen sich
 OK      TikTok neu: Kommentare kommen als Blatt von unten (kommentare= x=0 b=392 unten=-1 oben=271)
 OK      TikTok neu: Kommentare lassen sich rollen (gerollt=200)
 OK      TikTok neu: Pause beim Verlassen der App
 OK      TikTok neu: Läuft beim Zurückkommen weiter
-INFO    TikTok neu, tiktok_neu_04_zurueck: 6.82–7.11 s #fff102 passt; 8.06–8.35 s #00e5fe passt; 9.26–9.54 s #ff1800 passt;
 OK      TikTok neu: Bild läuft danach mit
 OK      TikTok neu: Die Lupe führt zu Entdecken
 OK      TikTok neu: Suchfeld ist gleich aktiv
@@ -393,13 +629,537 @@ OK      TikTok neu: Suche schickt den Text ab (seite=/search suche=minecraft hä
 OK      TikTok neu: Handy in der Tasche lädt nichts
 OK      TikTok neu: Handy in der Hand lädt TikTok schon
 OK      TikTok neu: Im Voraus geladen spielt nichts
-OK      TikTok neu: Beim Antippen läuft das Video sofort (1202 ms)
-INFO    TikTok neu, tiktok_neu_07_vorab: 1.25–1.56 s #00d701 passt; 2.47–2.76 s #000efd passt; 3.66–3.96 s #fff102 passt;
+OK      TikTok neu: Beim Antippen läuft das Video sofort (1199 ms)
 OK      TikTok neu: auch dann mit Bild
+
+== Addons
+OK      Addon geladen (Einstiegspunkt „handymod-addon“)
+OK      Addon-App liegt von selbst auf dem Startbildschirm
+OK      Kaputtes Addon: Seite bleibt offen, nichts stürzt ab
+OK      Knopf auf der Startseite
+OK      Knopf fragt erst nach
+OK      … und führt dann aus
+OK      Profil wechseln
+OK      Schalter auf der Startseite
+OK      Die Zeile bleibt stehen, solange die Seite offen ist
+OK      Name öffnet das Modul
+OK      „Alle zeigen“ öffnet die ganze Liste
+OK      Schalter in der Kategorie
+OK      Modul einschalten
+OK      Favorit ausschalten
+OK      Taste belegen
+OK      Maus-Seitentaste belegen
+OK      Esc bricht ab
+OK      Entf löscht die Taste
+OK      Schalter
+OK      Regler nach rechts (10)
+OK      Regler übernimmt erst beim Loslassen (0.5 → 0.96)
+OK      Zahl eintippen, auch über den Regler hinaus
+OK      Auswahl blättern
+OK      Auswahl zurückblättern
+OK      Lange Auswahl öffnet eine Liste
+OK      Eintrag wählen
+OK      Zurück zum Modul
+OK      Zusatztaste allein belegen (225)
+OK      Kombination belegen (AddonTaste[maus=false, code=16, zusatz=2])
+OK      Die Bedien-Taste gehört nicht zur Kombination (AddonTaste[maus=false, code=13, zusatz=0])
+OK      Falscher Text wird abgelehnt
+OK      Text eingeben
+OK      Farbseite
+OK      Farbe aus der Palette, Deckkraft bleibt (8030d158)
+OK      Blockliste
+OK      Block dazu
+OK      Block weg
+OK      Nur Gewählte (11 Flächen)
+OK      Suchen und wählen
+OK      Knopf
+OK      Fehler beim Tippen stürzt nicht ab
+OK      Zurücksetzen fragt nach
+OK      Zurücksetzen
+OK      Unterseite
+OK      Löschen führt zurück
+OK      Eingabetaste öffnet den ersten Treffer
+OK      Handy-Suche findet Module [Testaddon: Regler und Wahl]
+OK      … aber nicht, solange die App gesperrt ist
+OK      Gesperrt: nur Zurück und der Knopf (6 Flächen)
+OK      Entsperren
+OK      AppStore zeigt die Addon-App
+OK      Änderungen werden gespeichert
+
+672 von 672 bestanden
+
+######## Minecraft 26.4 (Vulkan)
+
+== Ganzer Durchlauf mit Messenger-Server
+OK      AppStore registriert
+OK      Family Link registriert
+OK      Ohne Addon keine Addon-Apps
+OK      AppStore ab Werk installiert
+OK      Family Link anfangs nicht installiert
+OK      Family Link inaktiv, solange nicht installiert
+OK      Startbildschirm zeigt Erweiterungs-Apps (Mixin aktiv)
+OK      Home-Balken: schließt zuerst die Mitteilungen
+OK      Home-Balken: danach zum Startbildschirm
+OK      Weglegen schließt das Kontrollzentrum
+OK      App-Übersicht: ohne Sperrbildschirm []
+OK      Startbildschirm: Klassisch und zurück räumt nichts um ([12, 6] → [6, 12] → [12, 6])
+OK      Klassisch: Einstellungen rollen bis zur Modellwahl
+OK      Klassisch: Doppeltipp auf den Home-Knopf öffnet die App-Übersicht
+OK      Tasten: keine der Handy-Tasten ist ab Werk doppelt belegt []
+OK      Foto: Seitenverhältnis stimmt
+OK      Stoppuhr: alle Runden erreichbar
+OK      Block Blast: nach einer Taste setzt der Klick dorthin, wo die Maus ist
+OK      Block Blast: Ziehen legt das Teil ab
+OK      Minesweeper: Rechtsklick setzt eine Fahne und schließt das Spiel nicht
+OK      Minesweeper: das Spiel ist nach Home noch da
+OK      Snake: Tippen aufs Feld fährt los
+OK      Snake: in der App-Übersicht steht die Schlange
+OK      Snake: Leertaste beendet die Pause
+OK      Flatterhuhn: stürzt in der App-Übersicht nicht ab
+OK      Memory: das Spiel ist nach Home noch da
+OK      Karte: Einzelspielerwelt nach Ordner getrennt (Einzelspieler: New World / Einzelspieler: New World)
+OK      Todes-App: Countdown läuft nur in der Nähe (5958, 6000)
+OK      Rezepte: Werkbank gefunden
+OK      Radar: Rüstungsständer zählt nicht mit (0 → 0)
+OK      Inventar: Klick auf „Zurück“ trifft, auch wenn das Handy vorher schräg lag
+OK      Inventar: das Handy verdeckt das offene Rezeptbuch nicht (Handy 4–121, Buch 132–309)
+OK      Inventar: das Handy verdeckt die Effekte nicht (Handy ab 532)
+OK      Inventar: Größe und Modell wirken auch hier (267 → 160)
+OK      Eigene Zeit: Uhr und Wetter im Handy zeigen die echte (18000, Himmel 6000)
+OK      Startbildschirm: Home-Balken führt von Seite 2 zu Seite 1
+OK      2048: ein später zweiter Tipp fragt erneut, statt das Spiel zu löschen (4)
+OK      Schrittzähler: Tagesziel in glatten Schritten [1250, 1000]
+OK      Wecker: eine Mitteilung
+OK      Visuals: Combo-Zähler und Target HUD überlappen ab Werk nicht
+OK      HUD-Editor: R setzt erst nach der Rückfrage zurück
+OK      Fuchs-Zähler: vorgeschlagene Höhen liegen in der Welt (-64 bis -50)
+OK      Download läuft
+OK      Family Link installiert
+OK      Family Link nach Installation aktiv
+OK      Block Blast installiert
+OK      Block Blast: Teile setzen (9 Züge)
+OK      Block Blast: Punkte gezählt
+OK      Block Blast: Spielstand gespeichert
+OK      Block Blast: Zeile und Spalte gleichzeitig geleert
+OK      Block Blast: Spielende erkannt
+OK      Spiele installiert
+OK      Flatterhuhn: Spiel läuft und zählt Säulen (3)
+OK      Flatterhuhn: Absturz erkannt
+OK      Flatterhuhn: Rekord gespeichert
+OK      Memory: ein Paar gefunden
+OK      Memory: alle Paare gefunden
+OK      Memory: Bestwert gespeichert
+OK      Minesweeper: erster Tipp sicher
+OK      Minesweeper: Fahne gesetzt
+OK      Minesweeper: Mine = verloren
+OK      Werkzeuge installiert
+OK      Karte: Wegpunkte gespeichert
+OK      Karte: Wegpunkte in Datei
+OK      Karte: Ziel gesetzt
+OK      Rezepte: Rezeptbuch gelesen (1725)
+OK      Rezepte: Suche findet Truhe (chest)
+OK      Rezepte: Fackel = 2 Zutaten → 4 Stück
+OK      Wetter: Uhrzeit vom Server (6000)
+OK      Wetter: Mittag erkannt
+OK      Wetter: Gewitter erkannt
+OK      Rechner: 27×64+100 = 1.828
+OK      Rechner: Division durch 0 = Fehler
+OK      Kamera: Live-Bild im Sucher
+OK      Kamera: Foto gespeichert
+OK      Kamera: Foto zeigt die Bildmitte (Goldblock)
+OK      Kamera: Selfie-Bild da
+OK      Kamera: Bildschirm bleibt in Ich-Perspektive
+OK      Kamera: Selfie gespeichert
+OK      Kamera: Selfie zeigt den Spieler (nicht die leere Wiese)
+OK      Musik: Schallplatten-Lieder gefunden (23)
+OK      Musik: spielt
+OK      Musik: Pause
+OK      Musik: bleibt nach Spielpause pausiert
+OK      Musik: läuft nach erneutem Antippen weiter
+OK      Musik: keine Hintergrundmusik dazwischen
+OK      Mitteilungen: gespeichert
+OK      Taschenlampe: Blocklicht 0 → 12
+OK      Taschenlampe: wieder aus
+OK      Startbildschirm: 45 Apps auf 3 Seiten, Mausrad blättert
+OK      Bearbeiten: Kamera (Systemapp) lässt sich nicht entfernen
+OK      Bearbeiten: Rechner entfernt
+OK      Bearbeiten: Rechner wieder installierbar
+OK      Uhr: App auf dem Startbildschirm
+OK      Uhr: Timer abgelaufen → Mitteilung
+OK      Uhr: Wecker angelegt
+OK      Uhr: Spielzeit-Wecker klingelt bei 18:00
+OK      Umsortieren: Uhr steht vorne
+OK      Widgets: ausblendbar
+OK      Banner: erscheint bei neuer Mitteilung
+OK      Banner: verschwindet nach ein paar Sekunden
+OK      Sperrbildschirm: zeigt Mitteilungen
+OK      Spotify: zeigt aktuelles Lied
+OK      Relay verbunden (für Family Link)
+OK      Messenger: mit Relay verbunden
+OK      Messenger: Freundschaftsanfrage kommt an
+OK      Messenger: Freundschaft beim Test-Freund bestätigt
+OK      Messenger: Nachricht und Snap empfangen
+OK      Messenger: Story von Max sichtbar
+OK      Messenger: „Geöffnet“ geht an den Absender
+OK      Messenger: eigene Nachricht kommt beim Freund an
+OK      Messenger: „tippt …“ und „Geöffnet“
+OK      Snap-Kamera: vor dem Foto keine Sticker-, Text- oder Info-Knöpfe (1 Knopf rechts)
+OK      Snap: nach dem Foto öffnet sich „Bearbeiten“
+OK      Snap: noch nicht fertig – nichts in der Galerie
+OK      Bearbeiten: Werkzeuge T, Sticker, Infos da
+OK      Bearbeiten: Sticker per Maus eingefügt
+OK      Bearbeiten: Sticker mit der Maus verschoben (0.50,0.45 → 0.26,0.54)
+OK      Bearbeiten: Sticker am Griff vergrößert (1.00 → 1.93)
+OK      Bearbeiten: Mausrad macht kleiner
+OK      Bearbeiten: auf den Mülleimer ziehen löscht
+OK      Bearbeiten: × am Element löscht
+OK      Bearbeiten: Sticker und Text bleiben
+OK      Snap gesendet: Bearbeiten/Kamera zu, zurück in der Chatliste
+OK      Snap gesendet: Kreisel „wird gesendet …“ dreht sich
+OK      Messenger: Snap kommt beim Freund an
+OK      Messenger: eigene Story gepostet
+OK      Snap gesendet: danach „Gesendet ✓“
+OK      Messenger: fertiger Snap in der Galerie gespeichert
+OK      Flammen: Snap hin und zurück zählt heute als Tag (1)
+OK      Flammen: 12 Tage am Stück
+OK      Flammen: um 22:30 ohne Snaps von heute läuft sie ab (Sanduhr)
+OK      Flammen: Mitteilung „Flamme erlischt bald“
+OK      Messenger: Nether-Filter steckt im gespeicherten Foto (rot > blau)
+OK      Messenger: Max auf der Karte
+OK      Messenger: eigener Standort nach Freigabe beim Freund
+OK      Messenger: Geistmodus versteckt den Standort
+OK      Messenger: Story-Zuschauer gemeldet
+OK      Messenger: ersetzt die Nachrichten-App
+OK      Gruppe: angelegt und beim Freund angekommen
+OK      Gruppe: Nachrichten von beiden Freunden
+OK      Gruppe: eigene Nachricht kommt bei allen an
+OK      Sprachnachricht: empfangen und abgespielt (33 Blöcke, Pegel 0.80)
+OK      Sprachnachricht: eigene kommt beim Freund an
+OK      Anruf: klingelt
+OK      Anruf: verbunden
+OK      Anruf: Stimme vom Freund kommt an (17 Blöcke)
+OK      Anruf: eigenes Mikrofon geht zum Freund
+OK      Anruf: grüne Pille führt zurück in die Anruf-Ansicht
+OK      Anruf: Ansicht wie vorher (Messenger darunter, Zurück funktioniert)
+OK      Anruf: Sperrbildschirm zeigt den Anruf, Antippen führt zurück
+OK      Anruf: Mitteilungszentrale zeigt den Anruf, Antippen führt zurück
+OK      Anruf: aufgelegt
+OK      FaceTime: Videoanruf klingelt
+OK      FaceTime: Bild vom Freund kommt an (10)
+OK      FaceTime: eigenes Kamerabild geht als JPEG zum Freund (Mitte #ff8c4e39)
+OK      FaceTime: Bildgröße „Normal“ 270×480 (270×480)
+OK      FaceTime: eigenes Bild ist Selfie-Kamera
+OK      FaceTime: kleines Bild antippen macht dich groß
+OK      FaceTime: nochmal antippen tauscht zurück
+OK      FaceTime: Kamera aus wird dem Freund gemeldet
+OK      FaceTime: Kamera des Freundes aus wird angezeigt
+OK      FaceTime: Auflegen
+OK      FaceTime: danach wieder normale Kamera (keine Selfie-Reste)
+OK      Gruppenanruf: klingelt bei dir (Bauteam, von Max)
+OK      Gruppenanruf: per Maus angenommen
+OK      Gruppenanruf: Server meldet 2 Teilnehmer
+OK      Gruppenanruf: Stimmen von Max und Lena werden gemischt abgespielt
+OK      Gruppenanruf: 2 andere Teilnehmer
+OK      Gruppenanruf: Videobilder von Max und Lena kommen an
+OK      Gruppenanruf: dein Mikrofon geht an die anderen
+OK      Gruppenanruf: dein Kamerabild geht an die anderen
+OK      Gruppenanruf: Lena ist stumm (wird angezeigt)
+OK      Gruppenanruf: Kachel antippen holt sie groß (Max, 3 Kacheln)
+OK      Gruppenanruf: Max auf 0 % ist bei dir stumm (Pegel 0.000)
+OK      Gruppenanruf: deine Kamera aus wird allen gemeldet
+OK      Gruppenanruf: nach dem Verlassen läuft er für die anderen weiter (Beitreten im Chat)
+OK      Gruppenanruf: „Beitreten“ im Gruppenchat per Maus
+OK      Gruppenanruf: wieder 3 Teilnehmer
+OK      Gruppenanruf: vorbei, wenn alle weg sind
+OK      Family Link: eigener Name kommt vom Messenger-Server
+OK      Family Link: Protokollzeile kommt über den Relay an
+OK      Messenger: Kamera drehen per Mausklick
+OK      Messenger: Kamera zurückdrehen per Mausklick
+OK      Messenger: Kamera drehen trifft auch, solange das Handy noch schräg liegt (schräg 0.33)
+OK      Server-Neustart ohne Daten: Kontakt Max bleibt (wartet auf Max)
+OK      Server-Neustart ohne Daten: Nachrichten bleiben (9)
+OK      Server-Neustart ohne Daten: 1 Gruppe(n) bleiben mit derselben Id
+OK      Server-Neustart ohne Daten: Freundschaft mit Max ist wiederhergestellt
+OK      Server-Neustart ohne Daten: Max ist wieder in der Gruppe
+OK      Server-Neustart ohne Daten: neue Nachricht kommt an, alte sind noch da
+OK      Bauliste: Glas im Inventar wird automatisch abgehakt
+OK      Farm-Rechner: Messung (5 in 1 Min ≈ 300/h, gemessen 294)
+OK      Todes-App: Tod gespeichert, Timer läuft (Bereich geladen)
+OK      Todes-App: als Ziel auf der Karte
+OK      Notizen: Text aus dem Buch in der Hand
+OK      Notizen: gespeichert
+OK      Server-Info: TPS bekannt
+OK      Server-Info: TPS-Schätzung aus Zeitpaketen (20 Ticks/s)
+OK      Pop-up: bei geschlossenem Handy oben rechts sichtbar (2)
+OK      Pop-up: verschwindet, wenn das Handy offen ist
+OK      Pop-up: nicht bei „Nicht stören“
+OK      Startseiten: „+ Seite“ legt eine neue Seite an (3 → 4)
+OK      Startseiten: es wird zur neuen Seite gewechselt
+OK      Startseiten: App im Bearbeiten-Modus antippen wählt sie aus (app_uhr)
+OK      Startseiten: App auf die neue Seite verschoben
+OK      Startseiten: Seite mit App bleibt nach „Fertig“
+OK      Startseiten: leere Seite verschwindet wieder
+OK      App-Übersicht: Knopf neben dem Home-Balken
+OK      App-Übersicht: öffnet sich und zeigt beide Apps (2)
+OK      App-Übersicht: Karte antippen öffnet genau dieselbe Zähler-Seite wieder
+OK      App-Übersicht: Wechsel zum Rechner
+OK      App-Übersicht: ✕ schließt eine App (2 → 1)
+OK      Zähler: + mit der Maus zählt hoch (3 Klicks → 3)
+OK      Zähler: Umbenennen
+OK      Zähler: drei Zellen, neue starten bei 0
+OK      Visuals: App registriert
+OK      Visuals: Schalter mit der Maus schaltet Jump Circles (true → false)
+OK      Visuals: Auswahl mit der Maus ändert den Stil
+OK      Visuals: Trainings-Dummy erscheint (nur im Client)
+OK      Visuals: Server kennt den Dummy nicht
+OK      Visuals: Treffer auf Dummy machen Schaden
+OK      Visuals: Combo-Zähler zählt
+OK      Visuals: Schadenszahlen erscheinen
+OK      Visuals: Statistik zählt Treffer
+OK      Visuals: Ziel erkannt (Target HUD/Render)
+OK      Visuals: Kill wird erkannt und gezählt
+OK      Visuals: Sprung erzeugt Jump Circle
+OK      Visuals: Trail zeichnet Punkte auf
+OK      Visuals: HUD-Element mit der Maus verschoben
+OK      Visuals: Mausrad vergrößert HUD-Element
+OK      Visuals: Eigene Zeit (19 Uhr = 13000)
+OK      Visuals: Eigenes Wetter nur im Client
+OK      Visuals: Dummy wieder weg
+OK      Fuchs-Zähler: App registriert
+OK      Fuchs-Zähler: zählt 3 Füchse im Chunk, nicht den im Nachbar-Chunk
+OK      Fuchs-Zähler: rot und Schnee getrennt
+OK      Fuchs-Zähler: Höhenbereich unten (vertauschte Grenzen) zählt 2
+OK      Fuchs-Zähler: Höhenbereich oben zählt nur den Schneefuchs
+OK      Fuchs-Zähler: Hotbar-Anzeige per Maus ausgeschaltet
+OK      Fuchs-Zähler: „+“ erhöht „Von Y“ (-50 → -49)
+OK      Server-Info: Spielerliste klappt per Maus auf
+OK      Server-Info: Liste enthält dich
+OK      Server-Info: Spielerliste klappt wieder zu
+OK      Audio: Zeile „Audio & Mikrofon“ in den Handy-Einstellungen öffnet die Seite
+OK      Audio: „Mikrofon testen“ per Maus zeigt Pegel
+OK      Audio: Mikrofon-Lautstärke 200 % macht lauter
+OK      Audio: Mikrofontest stoppt, wenn die Seite zu ist
+OK      Würfel: Werte 1 bis 6
+OK      Orakel: antwortet
+OK      Haustier: Füttern macht satt
+OK      Keks-Klicker: Oma gekauft, backt
+OK      Mob-Radar: Zombie und Schwein gefunden
+OK      Schrittzähler: zählt gelaufene Blöcke (+5.5)
+OK      Snake und 2048 sind nach dem Update von selbst da
+OK      AppStore: jede App ist in einem Abschnitt
+OK      Startbildschirm: Lupe gefunden
+OK      Startbildschirm: Lupe öffnet die Suche
+OK      Suche: App, Notiz und Wegpunkt per Tastatur gefunden [Apps: Karte, Notizen: Kartoffelfarm, Wegpunkte: Kartenraum]
+OK      Suche rechnet [Rechnen: = 197]
+OK      Suche: Enter öffnet den ersten Treffer
+OK      Snake: Pfeiltaste startet und lenkt
+OK      Snake: gegen die Wand ist vorbei
+OK      Flatterhuhn: Leertaste fliegt los, Spieler springt nicht
+OK      2048: Tasten schieben (360 Punkte) und Stand gespeichert
+OK      Ziel: gesetzt
+OK      Ziel: angekommen → Mitteilung, Ziel erledigt
+OK      Was ist neu: Mitteilung nach dem Update
+OK      Stumm: kein Banner, steht aber in der Liste
+OK      0.15 Messenger: Server kann alles Neue
+OK      Antwort: kommt mit Zitat an
+OK      Reaktion: kommt beim Freund an
+OK      Reaktion: vom Freund sichtbar
+OK      Zugestellt erst nach Bestätigung
+OK      Standort: kommt mit Koordinaten und lesbarem Text an
+OK      Löschen: Freund löscht seine Nachricht
+OK      Löschen: eigene Nachricht verschwindet beim Freund
+OK      Vier gewinnt: Einladung kommt an
+OK      Vier gewinnt: mein Zug 1 kommt an
+OK      Vier gewinnt: mein Zug 2 kommt an
+OK      Vier gewinnt: mein Zug 3 kommt an
+OK      Vier gewinnt: nicht zweimal hintereinander ziehen
+OK      Vier gewinnt: vier in einer Reihe gewinnt
+OK      Vier gewinnt: schnelle Klicks auf „Nochmal spielen“ geben das neue Spiel nicht auf
+OK      Tic-Tac-Toe: Mitteilung „du bist dran“
+OK      Anruf klingelt
+OK      Verpasster Anruf steht im Chat und zählt als ungelesen
+OK      Nachricht nach Verbindungsabbruch kommt trotzdem an
+OK      Spielhalle: Freund ist online
+OK      Spielhalle: App liegt nach dem Update auf dem Handy
+OK      Spielhalle: Um Geld geht nicht, wenn der Freund woanders spielt: Nele ist nicht auf diesem Server.
+OK      Spielhalle: Um Geld geht, wenn beide auf dem Server sind
+OK      Spielhalle: Unbekannter Bezahlbefehl fällt auf: Dieser Server kennt /geldsenden nicht. Stell in der Kasse den richtigen Befehl ein.
+OK      Spielhalle: Münzwurf: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Münzwurf: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Münzwurf: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Münzwurf: genau einmal [Nele 25]
+OK      Spielhalle: Münzwurf: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Münzwurf: gewonnen, ich zahle nichts
+OK      Spielhalle: Münzwurf: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Münzwurf: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Würfelduell: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Würfelduell: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Würfelduell: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Würfelduell: genau einmal [Nele 25]
+OK      Spielhalle: Würfelduell: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Würfelduell: gewonnen, ich zahle nichts
+OK      Spielhalle: Würfelduell: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Würfelduell: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Höhere Karte: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Höhere Karte: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Höhere Karte: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Höhere Karte: genau einmal [Nele 25]
+OK      Spielhalle: Höhere Karte: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Höhere Karte: gewonnen, ich zahle nichts
+OK      Spielhalle: Höhere Karte: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Höhere Karte: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Glücksrad: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Glücksrad: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Glücksrad: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Glücksrad: genau einmal [Nele 25]
+OK      Spielhalle: Glücksrad: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Glücksrad: gewonnen, ich zahle nichts
+OK      Spielhalle: Glücksrad: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Glücksrad: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Schere, Stein, Papier: Angebot kommt an, mein Geheimnis ist nicht dabei
+OK      Spielhalle: Schere, Stein, Papier: Nele rechnet dasselbe Ergebnis aus
+OK      Spielhalle: Schere, Stein, Papier: verloren, Handy zahlt von selbst []
+OK      Spielhalle: Schere, Stein, Papier: genau einmal [Nele 25]
+OK      Spielhalle: Schere, Stein, Papier: Nele erfährt, dass bezahlt ist
+OK      Spielhalle: Schere, Stein, Papier: gewonnen, ich zahle nichts
+OK      Spielhalle: Schere, Stein, Papier: Solange Nele schuldet, geht keine neue Wette um Geld: Nele schuldet dir noch 25 aus der letzten Wette.
+OK      Spielhalle: Schere, Stein, Papier: Nele hat bezahlt, es geht weiter
+OK      Spielhalle: Tic-Tac-Toe: Mitteilung über die Herausforderung
+OK      Spielhalle: Tic-Tac-Toe: Annehmen
+OK      Spielhalle: Tic-Tac-Toe: mein Zug 1
+OK      Spielhalle: Tic-Tac-Toe: mein Zug 2
+OK      Spielhalle: Tic-Tac-Toe: mein Zug 3
+OK      Spielhalle: Tic-Tac-Toe: gewonnen
+OK      Spielhalle: Vier gewinnt: Aufgeben kostet den Einsatz []
+OK      Spielhalle: Betrug: Wette ohne meine Zustimmung wird ignoriert
+OK      Spielhalle: Betrug: Nele kann nicht für mich annehmen
+OK      Spielhalle: Betrug: anderes Geheimnis als versprochen wird abgelehnt
+OK      Spielhalle: Betrug: Solange Nele nicht aufdeckt, gibt es keine neue Wette um Geld
+OK      Spielhalle: Betrug: Vor dem Auslosen gibt es nichts aufzugeben und nichts zu bezahlen
+OK      Spielhalle: Betrug: Zieht Nele zurück, nachdem sie das Ergebnis kennt, platzt die Wette und das fällt auf
+OK      Spielhalle: Betrug: Bis hier wurde nichts gezahlt []
+OK      Spielhalle: Betrug: Das richtige Geheimnis beendet die Wette
+OK      Spielhalle: Betrug: Neues Angebot geht raus
+OK      Spielhalle: Betrug: Ein zurückgezogenes Angebot lässt sich später nicht mehr annehmen
+OK      Spielhalle: Betrug: „Bezahlt“ zählt nur einmal
+OK      Spielhalle: Betrug: „Nicht angekommen“ wirkt danach
+OK      Spielhalle: Zu wenig Geld: Handy merkt die Absage des Servers
+OK      Spielhalle: Zu wenig Geld: Schuld bleibt, es wird nicht von selbst nochmal versucht (Du hast nicht genug Geld.)
+OK      Spielhalle: Zu wenig Geld: Keine neue Wette um Geld: Du schuldest Nele noch 200 aus der letzten Wette.
+OK      Spielhalle: Zu wenig Geld: Später auf Knopfdruck zahlen
+OK      Spielhalle: Zu wenig Geld: Nicht zweimal
+OK      Spielhalle: Nele sagt, es kam nicht an: Schuld ist wieder offen
+OK      Spielhalle: Nele sagt, es kam nicht an: Es wird nie von selbst nochmal gezahlt
+OK      Spielhalle: Nele sagt, es ist erledigt: Weiter geht's
+OK      0.17 Anrufe: befreundet
+OK      0.17 Anrufe: Videoanruf klingelt bei Finn
+OK      0.17 Anrufe: Server meldet neue Technik ({"t":"anruf_verbunden","id":"9fc44a01e98b4b43ac90","mit":"Tester","kann":9})
+OK      0.17 Anrufe: direkt verbunden
+OK      0.17 Anrufe: Extrabild der Kamera ohne Fehler
+OK      0.17 Anrufe: Finn sieht dich scharf (288×512)
+OK      0.17 Anrufe: du siehst Finn
+OK      0.17 Anrufe: Qualitätsanzeige zeigt beim Antippen Einzelheiten
+OK      0.17 Anrufe: Stimme von Finn kommt an (35 Blöcke, Pegel 0.7990852)
+OK      0.17 Anrufe: dein Mikrofon kommt bei Finn an (99 Blöcke)
+OK      0.17 Anrufe: Kamera läuft mit geschlossenem Handy weiter (30 Bilder)
+OK      0.18 Teilen: erst nach der Rückfrage
+OK      0.18 Teilen: läuft
+OK      0.18 Teilen: Finn sieht Querformat (1024×576)
+OK      0.18 Teilen: groß neben dem schräg gehaltenen Handy ([5, 40, 394, 222] von 640)
+OK      0.18 Teilen: läuft mit offenem Inventar und geschlossenem Handy weiter
+OK      0.18 Teilen: beendet, Kamera wieder im Hochformat (288×512)
+OK      0.17 Anrufe: Ausfall des direkten Wegs – der Server übernimmt (126 Bilder über den Server)
+OK      0.18 Datenbremse: kein Bild mehr über den Server (0)
+OK      0.17 Anrufe: aufgelegt, Kamera frei
+OK      0.18 Protokoll: Verlauf da, ohne Namen und Adressen
+OK      0.18 Sprachanruf: Bildschirm dazugeschaltet (1024×576, {"t":"video_status","id":"fc9557975bf34e5fb741","an":true})
+OK      0.18 Sprachanruf: Bild von Finn ist zu sehen
+OK      0.18 Sprachanruf: aufgelegt, nichts wird mehr geteilt
+OK      0.18 Gruppe: Finn sieht deinen Bildschirm (768×432)
+OK      0.18 Gruppe: verlassen, nichts wird mehr geteilt
+OK      Selfie-Foto arm_foto_01_links
+OK      Selfie: Arm streckt sich zur Kamera (Drehung[x=-1.6914198, y=-1.0683154, dehnung=1.3583305])
+OK      Selfie-Foto arm_foto_02_blick_runter
+OK      Selfie-Foto arm_foto_03_blick_hoch
+OK      Selfie-Foto arm_foto_05_gezogen
+OK      Selfie: Ziehen im Sucher bewegt das Handy (-11.0 -> 31.7)
+OK      Selfie-Foto arm_foto_06_ruestung_links
+OK      Selfie-Foto arm_foto_07_ruestung_rechts
+OK      Selfie-Foto arm_foto_08_schleichen
+OK      F5: Figur hält das Handy
+OK      F5: Handy weg = Arm wieder normal
+OK      Browser: App registriert und installiert
+OK      TikTok: App liegt nach dem Update von selbst auf dem Handy
 OK      Videos: YouTube und Twitch liegen nach dem Update von selbst auf dem Handy
+OK      Inventar: Handy neben dem Inventar
+OK      Inventar: Maus bedient das Handy (RechnerSeite → YouTubeSeite)
+OK      Inventar bleibt offen
+OK      Hand: standardmäßig an
+OK      Hand: linke Hand zeigt kein Item, solange sie das Handy hält
+OK      Hand: Handy liegt schräg in der Hand
+OK      Hand: beim Bedienen flach
+OK      Hand: /handyhand aus
+OK      Hand: Einstellung gespeichert
+OK      Hand: /handyhand an
+OK      /fam erstellt einen Code (Client-Befehl, Server sieht ihn nicht)
+OK      Einladungscode erzeugt
+OK      Einladungscode zeitlich begrenzt
+OK      Berechtigung ändern
+OK      Maske enthält Essen
+OK      Abbauen gesperrt
+OK      Kämpfen gesperrt
+OK      Bauen erlaubt
+OK      startDestroyBlock wird blockiert
+OK      Bauen wird blockiert (FAIL)
+OK      Block wurde nicht gesetzt
+OK      Nach Pause: Abbauen erlaubt
+OK      Nach Pause: Bauen erlaubt
+OK      Nach Pause: Bauen klappt (Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=3 minecraft:dirt]])
+OK      Nach Pause: Block steht (BlockPos{x=7, y=-61, z=0}; Server: (5.6, -60.0, 0.5), SURVIVAL, Hand 3 minecraft:dirt, Feld Block{minecraft:dirt}, Boden Block{minecraft:grass_block}[snowy=false], Wesen [])
+OK      Family-Link-Nachricht im Chat versteckt
+OK      Normale Nachricht sichtbar
+OK      Gefälschte Nachricht hat nichts verändert
+OK      apps.json enthält familylink
+OK      familylink.json enthält Verbindungen
+OK      Deinstalliert
+OK      Nach Deinstallation nichts gesperrt
+OK      Neu installiert: Daten noch da
+OK      Neu installiert: Sperren wieder aktiv
+
+== Pixelgram
+OK      Pixelgram: App registriert
+OK      Pixelgram: nach dem Update von selbst installiert
+OK      Pixelgram: Relay kann Pixelgram
+OK      Pixelgram: Feed zeigt Posts von allen (ohne Freundschaft)
+OK      Pixelgram: Like kommt beim Autor als Mitteilung an
+OK      Pixelgram: Kommentar kommt beim Autor an
+OK      Pixelgram: Beitrag zeigt alle Kommentare
+OK      Pixelgram: eigener Post kommt bei anderen an
+OK      Pixelgram: eigene Beschreibung gespeichert
+OK      Pixelgram: Profil von Max mit Beschreibung
+OK      Messenger-Foto nach Pixelgram: „Senden an“, nicht „Neuer Beitrag“
+OK      Zoom 4x: Gold 0.0069 -> 0.1107 (etwa 16-fache Fläche)
+OK      Zoom: Mausrad stufenlos, zwischen 1x und 8x
+OK      Pixelgram-Foto führt weiter zu „Neuer Beitrag“
+OK      Kamera-App: Mausrad zoomt
+
+== Browser
+OK      Browser: Chromium startet
+OK      Browser: lokale Seite geladen
+OK      Browser: Tippen auf einen Link öffnet ihn (http://127.0.0.1:40095/geklickt)
+OK      Browser: Tastatur schreibt in die Webseite (http://127.0.0.1:40095/gesucht?q=hallo)
+OK      Browser: H.264-Video spielt nach Umwandlung (http://127.0.0.1:40095/ergebnis?spielt=1.6&b=360&cpt=probably)
+OK      Browser: Seite glaubt, MP4/H.264 geht (http://127.0.0.1:40095/ergebnis?spielt=1.6&b=360&cpt=probably)
+OK      Browser: Livestream in Stücken spielt (http://127.0.0.1:40095/ergebnis?stuecke=3&nochmal=0&start=0.58&zeit=5.72&puffer=0.00-6.00&stuecke_im_puffer=1)
+OK      Browser: kein Stück muss doppelt geladen werden
+OK      Browser: Livestream kommt ohne Lücke bis zum Ende an
+OK      Browser: Same-Origin-Schutz aktiv (http://127.0.0.1:40095/ergebnis?blockiert)
+OK      Browser: Adressleiste öffnet eingetippte Adresse (http://127.0.0.1:40095/geklickt)
+
+== YouTube und Twitch
 OK      Videos: Chromium startet
 OK      Videos: Seite öffnet sich
-OK      Videos: Handy-Ansicht mit Touchscreen und dunklem Aussehen (ansicht= b=360 h=749 dpr=0.64 touch=5 dunkel=true ua=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Mobile Safari/537.36 HandyMod/1.4.0)
+OK      Videos: Handy-Ansicht mit Touchscreen und dunklem Aussehen (ansicht= b=360 h=749 dpr=0.64 touch=5 dunkel=true ua=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Mobile Safari/537.36 HandyMod/0.22.0+mc26.4)
 OK      Videos: Knopf „App öffnen“ ist ausgeblendet
 OK      Videos: Schrift ist scharf: ein Bildpunkt der Seite ist einer auf dem Monitor (genau 230×478 auf 230×477)
 OK      Videos: Antippen startet das Video
@@ -437,28 +1197,32 @@ OK      Videos: Handy steht wieder hochkant
 OK      Videos: Seite ist wieder schmal (groesse=360x749 dpr=0.64)
 OK      Videos: Ein Video im Hochformat füllt das Handy hochkant
 OK      Videos: Handy weggesteckt: Das Video läuft klein weiter
-OK      Videos: … und spielt wirklich (5.82 → 8.82 s)
+OK      Videos: … und spielt wirklich (5.33 → 8.33 s)
 OK      Videos: Minecraft bleibt leiser
 OK      Videos: Bedien-Taste gibt die Maus fürs kleine Fenster frei
-OK      Videos: Kleines Fenster lässt sich verschieben (6,24 166×94 → 136,104 166×94)
+OK      Videos: Kleines Fenster lässt sich verschieben (468,260 166×94 → 338,180 166×94)
 OK      Videos: Mausrad ändert die Größe (226.38536)
 OK      Videos: Pause im kleinen Fenster
 OK      Videos: Bei Pause wird Minecraft wieder lauter
 OK      Videos: Weiter im kleinen Fenster
 OK      Videos: Knopf holt das Video zurück ins Handy
 OK      Videos: Es läuft ohne Unterbrechung weiter
+OK      Videos: Kleines Fenster verschwindet, wenn das Video von der Seite rutscht
+OK      Videos: … und kommt mit dem nächsten Video wieder
+OK      Videos: Kommt keins mehr, geht es nach ein paar Sekunden ganz zu
 OK      Videos: Auch auf dem Startbildschirm läuft es klein weiter
 OK      Videos: X schließt das kleine Fenster und hält an
 OK      Videos: Beim Öffnen läuft das Video weiter, und man kann es anhalten
 OK      Videos: Ein angehaltenes Video macht kein kleines Fenster auf
-OK      Videos: Im Inventar lässt es sich auch verschieben (106,87 226×128 → 86,27 226×128)
+OK      Videos: Im Inventar lässt es sich auch verschieben (308,163 226×128 → 288,103 226×128)
 OK      Videos: Der Gegenstand an der Maus bleibt dabei an der Maus
 OK      Videos: Klick aufs Handy wirft im Inventar nichts weg
 OK      Videos: Menü geht auf
-OK      Videos: Lautstärkeregler wirkt nur auf den Ton (zeit=0.00 laeuft=false laut=0.40 seite=1)
+OK      Videos: Lautstärkeregler wirkt nur auf den Ton (zeit=0.00 laeuft=false laut=1.00 seite=1)
 OK      Videos: PC-Ansicht zeigt die breite Seite (ansicht= b=360 h=749 dpr=0.64 touch=0 dunkel=true ua=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) MCEF-Modern/0 Safari/537.36 groesse=1100x488 dpr=0.60)
 OK      Videos: … und das Handy liegt quer
 OK      Videos: Zurückdrehen führt zur Handy-Ansicht
+OK      Videos: Nach „Neu laden“ darf das Video mit Ton starten (beruehrt=true)
 OK      Videos: Eigene Links bleiben in der App
 OK      Videos: Rechtsklick geht auf der Seite zurück (seite=/watch?v=1)
 OK      Videos: Fremde Links öffnet der Browser des Handys
@@ -470,53 +1234,143 @@ OK      Videos: YouTube hält an, wenn Twitch aufgeht
 OK      Videos: Umwandler ist da (BEREIT)
 OK      Videos: Player glaubt an H.264 und AAC
 OK      Videos: Livestream spielt (spielt b=854 h=480 dauer=Infinity)
-INFO    Videos: Livestream nach 2990 ms: spielt b=854 h=480 dauer=Infinity
 OK      Videos: Bild und Ton umgewandelt (spielt b=854 h=480 dauer=Infinity)
-OK      Videos: … und läuft flüssig weiter (1.84 → 10.34 s)
+OK      Videos: … und läuft flüssig weiter (1.28 → 9.28 s)
 OK      Videos: Kein Fehler im Puffer
+OK      Videos: „Open the app“ ist ausgeblendet
+OK      Videos: Ein Sprung in die Twitch-App führt nicht auf eine Fehlerseite
 OK      Videos: Stream im Vollbild legt das Handy quer
 OK      Videos: Stream läuft klein weiter
-OK      Videos: … auch das flüssig (17.34 → 21.84 s)
+OK      Videos: … auch das flüssig (19.28 → 23.28 s)
 OK      Videos: Weggewischte Apps schließen ihren Tab
 OK      Videos: Danach ist Minecraft wieder normal laut
 OK      Videos: Einstellungen sind gespeichert
 OK      Videos: Livestream auch im Browser (nichts gemeldet)
-OK      Videos: … und läuft weiter (0.0 → 6.74 s)
+OK      Videos: … und läuft weiter (-1.0 → 5.8 s)
 OK      Videos: „Zurück“ führt nicht auf eine leere Seite
-INFO    Videos: letzte Meldungen: seite=/testkanal | typ=true | stuecke=90 | zeit=0.00 laeuft=true puffer=0 | spielt b=854 h=480 dauer=Infinity | zeit=0.25 laeuft=true puffer=1.0 | zeit=0.74 laeuft=true puffer=3.0 | zeit=1.25 laeuft=true puffer=4.0 | zeit=1.75 laeuft=true puffer=5.0 | zeit=2.25 laeuft=true puffer=5.0 | zeit=2.75 laeuft=true puffer=6.0 | zeit=3.25 laeuft=true puffer=7.0 | zeit=3.75 laeuft=true puffer=7.0 | zeit=4.24 laeuft=true puffer=8.0 | zeit=4.74 laeuft=true puffer=8.0 | zeit=5.25 laeuft=true puffer=9.0 | zeit=5.75 laeuft=true puffer=9.0 | zeit=6.24 laeuft=true puffer=10.0 | zeit=6.74 laeuft=true puffer=10.0
-OK      Inventar: Handy neben dem Inventar
-OK      Inventar: Maus bedient das Handy (RechnerSeite → BrowserSeite)
-OK      Inventar bleibt offen
-OK      Hand: standardmäßig an
-OK      Hand: linke Hand zeigt kein Item, solange sie das Handy hält
-OK      Hand: Handy liegt schräg in der Hand
-OK      Hand: beim Bedienen flach
-OK      Hand: /handyhand aus
-OK      Hand: Einstellung gespeichert
-OK      Hand: /handyhand an
-OK      /fam erstellt einen Code (Client-Befehl, Server sieht ihn nicht)
-OK      Einladungscode erzeugt
-OK      Einladungscode zeitlich begrenzt
-OK      Berechtigung ändern
-OK      Maske enthält Essen
-OK      Abbauen gesperrt
-OK      Kämpfen gesperrt
-OK      Bauen erlaubt
-OK      startDestroyBlock wird blockiert
-OK      Bauen wird blockiert (FAIL)
-OK      Block wurde nicht gesetzt
-OK      Nach Pause: Abbauen erlaubt
-OK      Nach Pause: Bauen erlaubt
-OK      Nach Pause: Bauen klappt (Success[swingSource=CLIENT, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]])
-OK      Nach Pause: Block steht (BlockPos{x=17, y=-61, z=-4}; Server: (15.6, -60.0, -3.5), SURVIVAL, Hand 3 minecraft:dirt, Feld Block{minecraft:dirt}, Boden Block{minecraft:grass_block}[snowy=false], Wesen [])
-OK      Family-Link-Nachricht im Chat versteckt
-OK      Normale Nachricht sichtbar
-OK      Gefälschte Nachricht hat nichts verändert
-OK      apps.json enthält familylink
-OK      familylink.json enthält Verbindungen
-OK      Deinstalliert
-OK      Nach Deinstallation nichts gesperrt
-OK      Neu installiert: Daten noch da
-OK      Neu installiert: Sperren wieder aktiv
 
-518 von 518 bestanden
+== TikTok
+OK      TikTok: Chromium startet
+OK      TikTok: erstes Video spielt
+OK      TikTok: Video füllt den Schirm, Seitenleiste ist weg (aussehen= b=392 h=797 voll=true leiste=0)
+OK      TikTok: Freigabe geht genau an diese Seite
+OK      TikTok: Wischen zeigt Video 1
+OK      TikTok: Wischen zeigt Video 2
+OK      TikTok: Wischen zeigt Video 3
+OK      TikTok: Wischen nach unten geht zurück
+OK      TikTok: Tippen pausiert
+OK      TikTok: Noch ein Tipp spielt weiter
+OK      TikTok: Doppeltipp gibt ein Herz
+OK      TikTok: Pfeil nach unten geht weiter
+OK      TikTok: Leertaste pausiert
+OK      TikTok: Pause beim Verlassen der App
+OK      TikTok: Läuft beim Zurückkommen weiter
+OK      TikTok: Reiter Profil führt ohne Konto zur Anmeldung
+OK      TikTok: E-Mail lässt sich eintippen (nichts gemeldet)
+OK      TikTok: Tasten gehen beim Tippen an die Seite
+OK      TikTok: Puzzle lässt sich ziehen (puzzle=160)
+OK      TikTok: Anmelden über Google/Facebook ist ausgeblendet
+OK      TikTok: Kopfzeile der Anmeldung liegt unter der Statusleiste (kopf=36)
+OK      TikTok: Wiederbenutzte Knöpfe werden neu geprüft (getauscht=block,none)
+OK      TikTok: Hinweis auf den QR-Code nur, wenn es ihn gibt
+OK      TikTok: Anmeldefeld wird nirgends gespeichert
+OK      TikTok Ton: Video spielt mit Ton
+OK      TikTok Ton: Keine Seitenleiste, Video ab dem linken Rand und so breit wie das Handy (daneben= x=0 b=392 voll=true leiste=0 herz=true)
+OK      TikTok Ton: Das Video ist wirklich zu sehen, nicht nur eine weiße Fläche
+OK      TikTok Ton: Herz und Kommentare liegen auf dem Bild
+OK      TikTok Ton: Lautstärke gilt (halbe Seite mal 80 % = 0.40): ton= spielt=1 hoerbar=1 v=0.40 stumm=false
+OK      TikTok Ton: Regler ziehen macht leiser (ton= spielt=1 hoerbar=1 v=0.07 stumm=false)
+OK      TikTok Ton: Eingestellte Lautstärke ist gemerkt (0.14444445073604584)
+OK      TikTok Ton: M schaltet stumm
+OK      TikTok Ton: M macht wieder so laut wie vorher
+OK      TikTok Ton: Ganz links ist stumm
+OK      TikTok Ton: Danach wieder so laut wie vor dem Ziehen (0.14444445073604584 statt 0.14444445073604584)
+OK      TikTok Ton: Kein Ton in der App-Übersicht
+OK      TikTok Ton: Die App-Übersicht zeigt das letzte Bild
+OK      TikTok Ton: Nach der App-Übersicht läuft es weiter
+OK      TikTok Ton: Kein Ton auf dem Startbildschirm
+OK      TikTok Ton: Auch nach dem Neuladen im Hintergrund kein Ton (ton= spielt=0 hoerbar=0 v=0.07 stumm=true)
+OK      TikTok Ton: Beim Zurückkommen ist der Ton wieder da
+OK      TikTok Ton: Kein Ton bei eingestecktem Handy
+OK      TikTok neu: erstes Video spielt
+OK      TikTok neu: Bild läuft vom ersten Moment an mit
+OK      TikTok neu: Video füllt den Schirm, Knöpfe sind im Bild (aussehen= x=0 b=392 h=797 leiste=0 knopf=true)
+OK      TikTok neu: gleich die ganze Datei statt Häppchen
+OK      TikTok neu: kein HEVC versprochen (codecs= h264=probably hevc=nein, hevc=spielt nicht)
+OK      TikTok neu: Wischen zeigt Video 1
+OK      TikTok neu: Bild von Video 1 läuft mit
+OK      TikTok neu: Wischen zeigt Video 2
+OK      TikTok neu: Bild von Video 2 läuft mit
+OK      TikTok neu: Wischen zeigt Video 3
+OK      TikTok neu: Bild von Video 3 läuft mit
+OK      TikTok neu: Kommentare öffnen sich
+OK      TikTok neu: Kommentare kommen als Blatt von unten (kommentare= x=0 b=392 unten=-1 oben=271)
+OK      TikTok neu: Kommentare lassen sich rollen (gerollt=200)
+OK      TikTok neu: Pause beim Verlassen der App
+OK      TikTok neu: Läuft beim Zurückkommen weiter
+OK      TikTok neu: Bild läuft danach mit
+OK      TikTok neu: Die Lupe führt zu Entdecken
+OK      TikTok neu: Suchfeld ist gleich aktiv
+OK      TikTok neu: Entdecken passt aufs Handy (entdecken= x=0 b=392 leiste=0 suchleiste=84 darunter=true dunkel=true)
+OK      TikTok neu: Suche schickt den Text ab (seite=/search suche=minecraft häuser)
+OK      TikTok neu: Handy in der Tasche lädt nichts
+OK      TikTok neu: Handy in der Hand lädt TikTok schon
+OK      TikTok neu: Im Voraus geladen spielt nichts
+OK      TikTok neu: Beim Antippen läuft das Video sofort (1199 ms)
+OK      TikTok neu: auch dann mit Bild
+
+== Addons
+OK      Addon geladen (Einstiegspunkt „handymod-addon“)
+OK      Addon-App liegt von selbst auf dem Startbildschirm
+OK      Kaputtes Addon: Seite bleibt offen, nichts stürzt ab
+OK      Knopf auf der Startseite
+OK      Knopf fragt erst nach
+OK      … und führt dann aus
+OK      Profil wechseln
+OK      Schalter auf der Startseite
+OK      Die Zeile bleibt stehen, solange die Seite offen ist
+OK      Name öffnet das Modul
+OK      „Alle zeigen“ öffnet die ganze Liste
+OK      Schalter in der Kategorie
+OK      Modul einschalten
+OK      Favorit ausschalten
+OK      Taste belegen
+OK      Maus-Seitentaste belegen
+OK      Esc bricht ab
+OK      Entf löscht die Taste
+OK      Schalter
+OK      Regler nach rechts (10)
+OK      Regler übernimmt erst beim Loslassen (0.5 → 0.96)
+OK      Zahl eintippen, auch über den Regler hinaus
+OK      Auswahl blättern
+OK      Auswahl zurückblättern
+OK      Lange Auswahl öffnet eine Liste
+OK      Eintrag wählen
+OK      Zurück zum Modul
+OK      Zusatztaste allein belegen (225)
+OK      Kombination belegen (AddonTaste[maus=false, code=16, zusatz=2])
+OK      Die Bedien-Taste gehört nicht zur Kombination (AddonTaste[maus=false, code=13, zusatz=0])
+OK      Falscher Text wird abgelehnt
+OK      Text eingeben
+OK      Farbseite
+OK      Farbe aus der Palette, Deckkraft bleibt (8030d158)
+OK      Blockliste
+OK      Block dazu
+OK      Block weg
+OK      Nur Gewählte (11 Flächen)
+OK      Suchen und wählen
+OK      Knopf
+OK      Fehler beim Tippen stürzt nicht ab
+OK      Zurücksetzen fragt nach
+OK      Zurücksetzen
+OK      Unterseite
+OK      Löschen führt zurück
+OK      Eingabetaste öffnet den ersten Treffer
+OK      Handy-Suche findet Module [Testaddon: Regler und Wahl]
+OK      … aber nicht, solange die App gesperrt ist
+OK      Gesperrt: nur Zurück und der Knopf (6 Flächen)
+OK      Entsperren
+OK      AppStore zeigt die Addon-App
+OK      Änderungen werden gespeichert
+
+671 von 671 bestanden
