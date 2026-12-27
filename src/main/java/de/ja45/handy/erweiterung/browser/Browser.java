@@ -482,6 +482,15 @@ public final class Browser {
                 if (u != null && !u.isEmpty() && !u.equals("about:blank")) {
                     t.leereSeite = false;
                     t.leitung.befehl("Page.resetNavigationHistory", new com.google.gson.JsonObject());
+                    t.geleert = System.currentTimeMillis();
+                    t.geleertBei = u;
+                }
+            } else if (t.geleert != 0 && System.currentTimeMillis() - t.geleert > 500 && !laedt(o)) {
+                // Ob es zurückgeht, meldet Chromium nur beim Laden und Wechseln der Seite. War sie schon vor dem Vergessen fertig,
+                // bliebe der Knopf an und täte nichts: Einmal dieselbe Adresse eintragen, dann kommt die Meldung.
+                t.geleert = 0;
+                if (t.browser.getCefBrowser().canGoBack() && t.geleertBei.equals(url(o))) {
+                    t.leitung.auswerten("history.replaceState(history.state,'')");
                 }
             }
         }
@@ -587,6 +596,9 @@ public final class Browser {
         private SeitenLeitung leitung;
         private volatile boolean verbunden = true;
         private boolean leereSeite;
+        /** Wann die leere Seite vergessen wurde (0 = erledigt) und welche Seite da zu sehen war. */
+        private long geleert;
+        private String geleertBei = "";
         /** Zeigt der Tab gerade nur „Seite nicht erreichbar“? */
         volatile boolean fehlerseite;
         /** Zeigt die Seite gerade etwas im Vollbild? */
