@@ -48,7 +48,7 @@ article[data-e2e="recommend-list-item-container"] section:not([data-e2e]):has([d
 
 /* Kommentare als Blatt von unten, das Video bleibt darüber sichtbar */
 aside:has([data-e2e="comment-sidebar"]) { position: fixed !important; inset: auto 0 0 0 !important; width: 100vw !important; max-width: none !important; height: 66vh !important; margin: 0 !important; z-index: 60 !important; }
-aside:has([data-e2e="comment-sidebar"]) > div { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; }
+aside:has([data-e2e="comment-sidebar"]) > div:not([class*="comment-sidebar-transition"]) { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; }
 [data-e2e="comment-sidebar"] { position: relative !important; inset: auto !important; width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; margin: 0 !important;
   border-radius: 16px 16px 0 0 !important; box-sizing: border-box !important; }
 
