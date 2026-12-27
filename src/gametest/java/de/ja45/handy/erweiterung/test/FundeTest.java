@@ -498,6 +498,15 @@ final class FundeTest {
         ctx.takeScreenshot("funde_35_menge");
         welt.getServer().runCommand("clear @a minecraft:egg");
 
+        // Karte: weit draußen passen die Koordinaten in die Zeile (nur für ein Bild dort, der Server merkt davon nichts)
+        double[] ort = ctx.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ()});
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new KarteSeite()));
+        ctx.waitTicks(4);
+        ctx.runOnClient(mc -> mc.player.setPos(-29_999_983.5, 319, -29_999_983.5));
+        ctx.takeScreenshot("funde_36b_karte_weit");
+        ctx.runOnClient(mc -> mc.player.setPos(ort[0], ort[1], ort[2]));
+        ctx.waitTicks(4);
+
         // Notizen: „Löschen“ liegt frei über Home-Balken und App-Übersicht
         Notizen.Notiz notiz = ctx.computeOnClient(mc -> {
             Notizen.Notiz n = Notizen.neu("Turm", "Einkaufsliste");
@@ -831,7 +840,7 @@ final class FundeTest {
     }
 
     /** Aktion der Tippfläche, die am weitesten unten liegt (ohne Home-Balken und App-Übersicht). */
-    private static Runnable untersteFlaeche() {
+    static Runnable untersteFlaeche() {
         return ((HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$ziele().stream().filter(z -> z.y() + z.h() < 368)
                 .max(java.util.Comparator.comparingInt(z -> z.y() + z.h())).orElseThrow().aktion();
     }

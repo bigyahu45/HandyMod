@@ -1145,6 +1145,10 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> HandyIntegration.oeffnen(new BeitretenSeite().vorbelegen("Anna", "K7M2-QX9P")));
             ctx.waitTicks(10);
             ctx.takeScreenshot("08_code_eingeben");
+            // Klappt es nicht, steht der Grund auf der Seite, auch auf einem kurzen Handy sichtbar
+            ctx.runOnClient(mc -> FundeTest.untersteFlaeche().run());
+            ctx.waitTicks(10);
+            ctx.takeScreenshot("08b_code_fehler");
             ctx.runOnClient(mc -> HandyIntegration.zurueck());
 
             // 9) Beispiel-Verbindungen für die Oberfläche (zwei echte Clients: siehe JUnit-Simulation)
@@ -2689,6 +2693,16 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             return pa != null && de.ja45.handy.erweiterung.messenger.Spiele.brett(pa).sieger() == 1;
         }));
         ctx.takeScreenshot("neu15_25_vier_gewonnen");
+        // Schnell weiterklicken: „Nochmal spielen“ zählt einmal, „Aufgeben“ an derselben Stelle nicht
+        ctx.runOnClient(mc -> FundeTest.untersteFlaeche().run());
+        for (int i = 0; i < 4; i++) {
+            ctx.waitTicks(2);
+            ctx.runOnClient(mc -> FundeTest.untersteFlaeche().run());
+        }
+        pruefen("Vier gewinnt: schnelle Klicks auf „Nochmal spielen“ geben das neue Spiel nicht auf", ctx.computeOnClient(mc -> {
+            var neu = ((de.ja45.handy.erweiterung.messenger.SpielSeite) HandyMod.anzeige().aktuelle()).sid();
+            return !neu.equals(sid) && de.ja45.handy.erweiterung.messenger.Spiele.partie(neu).aufgegeben == null;
+        }));
         // Nele lädt zu Tic-Tac-Toe ein und zieht, während das Spiel zu ist
         nele.senden("{\"t\":\"nachricht\",\"an\":\"" + ich + "\",\"id\":\"n5\",\"text\":\"Tic-Tac-Toe – spiel mit!\",\"spiel\":{\"sid\":\"tttnele00001\",\"art\":\"ttt\"}}");
         ctx.waitTicks(10);
