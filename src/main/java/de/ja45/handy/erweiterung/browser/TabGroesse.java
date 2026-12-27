@@ -1,31 +1,44 @@
 package de.ja45.handy.erweiterung.browser;
 
+import de.ja45.handy.mod.ui.Zeichner;
+
 /**
- * Entscheidet, wann ein Tab eine neue Größe bekommt. Ändert sie sich laufend (Mausrad, Fenster wird gezogen), erst danach:
- * Jede neue Größe lässt Chromium die ganze Seite neu zeichnen.
+ * Hält einen Tab auf der Größe seiner Fläche: Jeder Bildpunkt der Seite soll genau einer auf dem Monitor sein, dann ist sie so
+ * scharf wie in einem normalen Browser. Ändert sich die Größe gerade laufend (Mausrad), zeichnet Chromium erst danach neu.
  */
 public final class TabGroesse {
-    private static final long RUHE_MS = 180;
+    private static final long RUHE_MS = 150;
+    /** Mehr Bildpunkte in der Breite bringen bei Videos nichts und kosten nur Leistung. */
+    private static final int MAX_PIXEL = 1920;
+
     private int breite;
     private int hoehe;
     private float skala;
     private long seit;
 
+    /**
+     * Bildpunkte pro Seiten-Pixel, wenn die Seite {@code css} Pixel breit ist und auf dem Handy {@code b} Einheiten. Es zählt der Monitor:
+     * Die Leinwand des Handys kann doppelt so fein sein, für eine Webseite wäre das nur verschenkte Leistung.
+     */
+    public static float skala(Zeichner z, int b, int css) {
+        return TabFlaeche.skala((float) (Math.min(b * z.sichtbar(), MAX_PIXEL) / css));
+    }
+
     /** Ein neuer Tab hat diese Größe schon. */
-    public void gesetzt(int b, int h, float s) {
-        breite = b;
-        hoehe = h;
+    public void gesetzt(int css, int cssH, float s) {
+        breite = css;
+        hoehe = cssH;
         skala = s;
         seit = 0;
     }
 
     /** Jedes Bild aufrufen, solange der Tab zu sehen ist. */
-    public void wuenschen(Browser.Tab tab, int b, int h, float s) {
+    public void setzen(Browser.Tab tab, int css, int cssH, float s) {
         long jetzt = System.currentTimeMillis();
-        if (b != breite || h != hoehe || s != skala) {
+        if (css != breite || cssH != hoehe || s != skala) {
             boolean ruhig = jetzt - seit > 500;
-            breite = b;
-            hoehe = h;
+            breite = css;
+            hoehe = cssH;
             skala = s;
             seit = jetzt;
             if (!ruhig) {
@@ -34,6 +47,6 @@ public final class TabGroesse {
         } else if (jetzt - seit < RUHE_MS) {
             return;
         }
-        Browser.tabGroesse(tab, b, h, s);
+        Browser.tabGroesse(tab, css, cssH, s);
     }
 }

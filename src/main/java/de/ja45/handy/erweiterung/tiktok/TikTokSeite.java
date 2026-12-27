@@ -20,7 +20,9 @@ import com.mojang.blaze3d.platform.InputConstants;
  */
 public final class TikTokSeite implements TastenSpiel {
     private static final int UNTEN = 35;
-    private static final int CSS_BREITE = 390;
+    static final int CSS_BREITE = 390;
+    /** Höhe der Seite im hochkanten Handy. Beim Öffnen wird sie genau angepasst. */
+    static final int CSS_HOEHE = 785;
     /** TikToks Seite zum Hochladen gibt es nur in Breit. */
     private static final int CSS_HOCHLADEN = 1000;
     private static final int WISCH_WEG = 22;
@@ -85,11 +87,11 @@ public final class TikTokSeite implements TastenSpiel {
         } else {
             TikTokTab.Zustand s = zustand();
             int css = s.bereich().equals("hochladen") ? CSS_HOCHLADEN : CSS_BREITE;
-            Browser.Tab t = TikTok.holen(css, Math.max(1, Math.round(css * bh / (float) z.b)), z.b * z.sichtbar());
+            Browser.Tab t = TikTok.holen(z, css, bh);
             if (t != null) {
                 seite(z, t, s, bh);
             } else {
-                laden(z, bh, "TikTok wird geöffnet …");
+                laden(z, bh, null);
             }
             String fremd = TikTok.seite() == null ? null : TikTok.seite().fremdeAdresse();
             if (fremd != null) {
@@ -111,7 +113,7 @@ public final class TikTokSeite implements TastenSpiel {
         z.klickbar(z.x, z.y, z.b, bh, () -> anfassen(t));
         if (s.video() && !s.dialog() && (s.bereich().equals("start") || s.bereich().equals("folge"))) {
             obenFeed(z, s);
-        } else if (s.da() && !s.dialog() && t.browser.getCefBrowser().canGoBack() && !s.bereich().equals("start")) {
+        } else if (s.da() && !s.dialog() && !s.suche() && t.browser.getCefBrowser().canGoBack() && !s.bereich().equals("start")) {
             z.kreis(z.x + 12, z.y + 24, 7, 0x80000000);
             for (int i = 0; i < 4; i++) { // Pfeil nach links
                 z.rechteck(z.x + 9 + i, z.y + 24 - i, 1, 1 + 2 * i > 5 ? 2 : 1, Farben.WEISS);
@@ -147,7 +149,11 @@ public final class TikTokSeite implements TastenSpiel {
         z.klickbar(m - 8 - z.font.width("Folge ich"), y - 3, z.font.width("Folge ich") + 6, 16, () -> gehe("folge"));
         z.klickbar(m + 2, y - 3, z.font.width("Für dich") + 8, 16, () -> gehe("start"));
         lupe(z, z.x + z.b - 14, y + 3, Farben.WEISS, 0);
-        z.klickbar(z.x + z.b - 24, y - 4, 22, 18, () -> gehe("suche"));
+        z.klickbar(z.x + z.b - 24, y - 4, 22, 18, () -> {
+            gehe("suche");
+            fokus = true; // gleich lostippen
+            TikTok.tab().browser.setFocus(true);
+        });
     }
 
     /** Lautsprecher oben links (im Feed) oder rechts, darunter klappt der Regler auf. */
@@ -221,6 +227,10 @@ public final class TikTokSeite implements TastenSpiel {
 
     private void einrichten(Zeichner z, String stand, int bh) {
         boolean fehler = Browser.fehlgeschlagen() || !Browser.verfuegbar();
+        if (!fehler && Browser.eingerichtet()) {
+            laden(z, bh, null); // Chromium ist schon da und startet nur
+            return;
+        }
         int y = z.y + bh / 2 - 40;
         if (!fehler) {
             laden(z, bh - 90, null);

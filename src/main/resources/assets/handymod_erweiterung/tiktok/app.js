@@ -15,27 +15,42 @@
     holen('__HANDY_POST__?' + encodeURIComponent(JSON.stringify(o)), { cache: 'no-store', credentials: 'omit' }).catch(function () { });
   }
 
-  // MP4/H.264 wandelt die HandyMod um; Media Source bleibt ehrlich auf „nein“, damit TikTok ganze Dateien lädt
+  // MP4 mit H.264 wandelt die HandyMod um. Bei HEVC und TikToks eigenen Formaten bleibt es beim „nein“ von Chromium,
+  // sonst schickt TikTok Fassungen, die viel länger zum Umwandeln brauchen oder gar kein Bild haben.
   try {
     var alt = HTMLMediaElement.prototype.canPlayType;
     HTMLMediaElement.prototype.canPlayType = function (t) {
       var r = alt.call(this, t);
-      return !r && /^(video|audio)\/(mp4|quicktime|x-m4v)/i.test(t || '') ? 'probably' : r;
+      return !r && /^(video|audio)\/(mp4|quicktime|x-m4v)/i.test(t || '') && !/hvc|hev1|bvc|dvh|vvc/i.test(t) ? 'probably' : r;
     };
     window.__handyShim = 1;
   } catch (e) { /* Seite läuft auch so */ }
+  // Mit Media Source holt TikTok das Video erst in Häppchen, scheitert am fehlenden H.264 und lädt dann alles noch einmal als
+  // ganze Datei. Ohne nimmt es gleich die ganze Datei: Das spart bei jedem Video über eine Sekunde.
+  ['MediaSource', 'ManagedMediaSource', 'WebKitMediaSource', 'SourceBuffer', 'ManagedSourceBuffer'].forEach(function (n) {
+    try { delete window[n]; } catch (e) { /* bleibt */ }
+  });
+
+  // ---------------------------------------------------------------- Anhalten und Lautstärke
+  // Ist die App zu oder die Seite nur im Voraus geladen, darf nichts spielen. Das gilt auch für die Musik unter Fotos, die TikTok
+  // nicht in die Seite hängt; darum hier mitzählen, was gerade läuft. Wie laut es ist, bestimmt der Regler des Handys.
+  var P = HTMLMediaElement.prototype, abspielen = P.play;
+  var V = Object.getOwnPropertyDescriptor(P, 'volume'), M = Object.getOwnPropertyDescriptor(P, 'muted');
+  var angehalten = document.visibilityState === 'hidden', laeuft = new Set(), gleich = new Set();
+  var laut = 1;                                      // 0 bis 1
+  var wLaut = new WeakMap(), wStumm = new WeakMap(); // was die Seite eingestellt hat
+  var FEED = 'article[data-e2e="recommend-list-item-container"],[data-e2e="feed-video"],[data-e2e="anchoring-player-column"],[data-e2e="browse-video"]';
 
   function q(s, w) { return (w || document).querySelector(s); }
 
-  // ---------------------------------------------------------------- Ton: Lautstärke des Handys, und Stille, sobald die App zu ist
-  var P = HTMLMediaElement.prototype;
-  var V = Object.getOwnPropertyDescriptor(P, 'volume'), M = Object.getOwnPropertyDescriptor(P, 'muted'), starten = P.play, halten = P.pause;
-  var laut = window.__handyLaut >= 0 ? +window.__handyLaut : 1; // 0 bis 1
-  var weg = false;                 // App nicht offen: nichts darf spielen
-  var wLaut = new WeakMap(), wStumm = new WeakMap(); // was die Seite eingestellt hat
-  var bekannt = new Set();         // alles, was je gespielt hat, auch ohne Platz auf der Seite
-  var wartend = [];                // play() während die App zu ist: erst beim Zurückkommen
-  var FEED = 'article[data-e2e="recommend-list-item-container"],[data-e2e="feed-video"],[data-e2e="anchoring-player-column"],[data-e2e="browse-video"]';
+  function merken(e) {
+    laeuft.add(e);
+    if (e.handyMerkt) return;
+    e.handyMerkt = 1;
+    e.addEventListener('play', function () { laeuft.add(e); });
+    ['pause', 'ended', 'emptied'].forEach(function (n) { e.addEventListener(n, function () { laeuft.delete(e); }); });
+  }
+  function anhalten(e) { gleich.add(e); anwenden(e); e.pause(); }
 
   /** Im Feed entscheidet allein der Regler des Handys. Vorschauen in Listen bleiben stumm, wenn TikTok das so will. */
   function regiert(e) {
@@ -46,17 +61,20 @@
     try {
       V.set.call(e, Math.max(0, Math.min(1, (wLaut.has(e) ? wLaut.get(e) : 1) * laut)));
       if (!wStumm.has(e)) wStumm.set(e, M.get.call(e));
-      var s = weg || laut <= 0 || (wStumm.get(e) && !regiert(e));
+      var s = angehalten || laut <= 0 || (wStumm.get(e) && !regiert(e));
       if (M.get.call(e) !== s) M.set.call(e, s);
     } catch (x) { /* egal */ }
   }
-  function alle(f) {
-    [].forEach.call(document.querySelectorAll('video,audio'), function (e) { bekannt.add(e); });
-    bekannt.forEach(function (e) { f(e); if (!e.isConnected && e.paused) bekannt.delete(e); });
+  function alleAnwenden() {
+    [].forEach.call(document.querySelectorAll('video,audio'), anwenden);
+    laeuft.forEach(anwenden);
   }
+  function hoerbar(e) { return !e.paused && !e.ended && !M.get.call(e) && V.get.call(e) > 0; }
+
+  // Die Seite merkt nichts vom Regler des Handys: Sie liest immer, was sie selbst eingestellt hat
   Object.defineProperty(P, 'volume', {
     configurable: true, enumerable: true,
-    get: function () { return wLaut.has(this) ? wLaut.get(this) : 1; }, // die Seite merkt nichts vom Regler des Handys
+    get: function () { return wLaut.has(this) ? wLaut.get(this) : 1; },
     set: function (v) {
       v = +v;
       if (!(v >= 0 && v <= 1)) { V.set.call(this, v); return; } // wirft den üblichen Fehler
@@ -69,23 +87,35 @@
     get: function () { return wStumm.has(this) ? wStumm.get(this) : M.get.call(this); },
     set: function (v) { wStumm.set(this, !!v); anwenden(this); }
   });
+
+  // Was mit autoplay in die Seite kommt, liefe sonst einen Moment, bevor es angehalten wird
+  var neues = new MutationObserver(function (liste) {
+    liste.forEach(function (m) {
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        [n].concat(Array.from(n.querySelectorAll('video,audio'))).forEach(function (e) {
+          if (e instanceof HTMLMediaElement && e.autoplay) { e.autoplay = false; merken(e); anhalten(e); }
+        });
+      });
+    });
+  });
   P.play = function () {
-    var e = this;
-    bekannt.add(e);
-    anwenden(e);
-    if (!weg) return starten.call(e);
-    return new Promise(function (ja, nein) { wartend.push({ e: e, ja: ja, nein: nein }); });
+    merken(this);
+    anwenden(this);
+    var p = abspielen.apply(this, arguments);
+    if (angehalten) anhalten(this);
+    return p;
   };
-  ['play', 'playing', 'loadedmetadata', 'volumechange'].forEach(function (n) {
+  ['play', 'loadedmetadata'].forEach(function (n) {
     document.addEventListener(n, function (ev) {
       var e = ev.target;
       if (!(e instanceof HTMLMediaElement)) return;
-      bekannt.add(e);
-      if (n !== 'volumechange') anwenden(e);
-      if (weg && !e.paused) halten.call(e); // z. B. autoplay im HTML
+      if (n === 'play') merken(e);
+      anwenden(e);
+      if (n === 'play' && angehalten) anhalten(e);
     }, true);
   });
-  function hoerbar(e) { return !e.paused && !e.ended && !M.get.call(e) && V.get.call(e) > 0; }
+
   function sichtbar(e) { if (!e) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
 
   // ---------------------------------------------------------------- Aussehen
@@ -135,6 +165,80 @@
       || (e.tagName === 'INPUT' && !/^(button|submit|checkbox|radio|range|file|image|reset|color)$/i.test(e.type)));
   }
 
+  // ---------------------------------------------------------------- Seitenleiste
+  // Der Stil blendet sie aus. Baut TikTok die Seite wieder um, greift er vielleicht nicht mehr: dann hier den Kasten suchen,
+  // in dem das Menü steckt, aber nicht der Inhalt.
+  var INHALT = 'main,[id^="main-content"],[data-e2e="user-page"],#grid-main,video,[role="dialog"]';
+  function seitenleiste() {
+    var e = q('[data-e2e="nav-foryou"]') || q('[data-e2e="nav-explore"]') || q('[data-e2e="nav-profile"]') || q('[data-e2e="tiktok-logo"]');
+    if (!sichtbar(e) || e.closest('[role="dialog"]') || e.closest('[data-handy-weg]')) return;
+    while (e.parentElement && e.parentElement.id !== 'app' && e.parentElement !== document.body && !q(INHALT, e.parentElement)) e = e.parentElement;
+    if (!q(INHALT, e)) e.setAttribute('data-handy-weg', '');
+  }
+
+  // ---------------------------------------------------------------- Suche: TikToks Suchfeld steckt in der Seitenleiste
+  var suche = null;
+  function sucheBauen() {
+    if (suche && suche.isConnected) return suche;
+    var f = document.createElement('form'), zurueck = document.createElement('button'), feld = document.createElement('input'), los = document.createElement('button');
+    f.id = 'handy-suche';
+    zurueck.type = 'button'; zurueck.className = 'zurueck'; zurueck.textContent = '\u2039';
+    zurueck.addEventListener('click', function () { history.back(); });
+    feld.type = 'text'; feld.placeholder = 'Suchen'; feld.autocomplete = 'off'; feld.spellcheck = false;
+    los.type = 'submit'; los.textContent = 'Suchen';
+    f.append(zurueck, feld, los);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var t = feld.value.trim();
+      if (t) location.href = '/search?q=' + encodeURIComponent(t);
+    });
+    document.body.appendChild(f);
+    return suche = f;
+  }
+  function sucheZeigen(an) {
+    if (!document.body) return;
+    document.body.classList.toggle('handy-mit-suche', an);
+    if (!an) { if (suche) suche.remove(); return; }
+    var neu = !suche || !suche.isConnected;
+    var f = sucheBauen(), feld = q('input', f), treffer = /^\/search/.test(location.pathname);
+    f.classList.toggle('mit-zurueck', treffer);
+    if (neu) feld.value = treffer && new URLSearchParams(location.search).get('q') || '';
+    if (sucheGleich()) { sucheGleich(false); feld.focus(); }
+  }
+  // Von der Lupe her soll man sofort lostippen können, auch wenn TikTok dafür eine neue Seite lädt
+  function sucheGleich(an) {
+    try {
+      if (an === undefined) return sessionStorage.getItem('handy-suche') === '1';
+      if (an) sessionStorage.setItem('handy-suche', '1'); else sessionStorage.removeItem('handy-suche');
+    } catch (e) { /* dann eben einmal tippen */ }
+    return false;
+  }
+
+  // ---------------------------------------------------------------- Läuft der Ton, aber das Bild steht?
+  // Sollte nie vorkommen. Falls doch: erst an derselben Stelle neu ansetzen, dann das Video neu umwandeln lassen.
+  var wacht = { v: null, src: '', bilder: 0, zeit: 0, stufe: 0 };
+  function bildPruefen() {
+    var v = aktivesVideo();
+    if (!v || v.paused || v.seeking || v.readyState < 3 || !v.videoWidth || document.visibilityState !== 'visible') { wacht.v = null; return; }
+    var n = v.getVideoPlaybackQuality().totalVideoFrames, src = v.currentSrc.replace(/#.*$/, '');
+    if (v !== wacht.v || src !== wacht.src || n !== wacht.bilder || v.currentTime < wacht.zeit) {
+      wacht = { v: v, src: src, bilder: n, zeit: v.currentTime, stufe: src === wacht.src ? wacht.stufe : 0 };
+      return;
+    }
+    if (v.currentTime - wacht.zeit < 1.2 || wacht.stufe > 1) return;
+    wacht.stufe++;
+    wacht.v = null;
+    melde({ t: 'haengt', src: src, stufe: wacht.stufe, zeit: Math.round(v.currentTime * 10) / 10, bilder: n, breite: v.videoWidth });
+    if (wacht.stufe === 1) v.currentTime = v.currentTime; else setTimeout(function () { neuLaden(v, src); }, 200);
+  }
+  // Mit src fragt Chromium wirklich neu an: Eine bekannte Adresse nimmt es minutenlang aus seinem eigenen Speicher
+  function neuLaden(v, src) {
+    var stelle = v.currentTime, lief = !v.paused;
+    if (src) v.src = src + '#' + Date.now(); else v.load();
+    if (stelle > 1) v.addEventListener('loadedmetadata', function () { v.currentTime = stelle; }, { once: true });
+    if (lief) v.play().catch(function () { });
+  }
+
   // ---------------------------------------------------------------- Zustand melden (nur bei Änderung)
   var letzter = '';
   var unterMaus = 'liste';
@@ -167,39 +271,6 @@
     });
   }
 
-  // TikToks eigene Leiste links verschiebt sonst das Bild, unten ist schon die des Handys. Erkannt wird sie am Aufbau (schmal, enthält
-  // die Menüpunkte, aber nicht den Inhalt), weil sich die Klassennamen der Seite oft ändern. Unsichtbar lässt sie sich weiter bedienen.
-  function leisteWeg() {
-    var e = q('[data-e2e="nav-foryou"]') || q('[data-e2e="nav-explore"]') || q('[data-e2e="nav-profile"]'), rand = null;
-    if (!e || e.closest('[data-handy-weg]')) return;
-    for (var p = e; p && p !== document.body && p.id !== 'app'; p = p.parentElement) {
-      if (q('main,[id^="main-content"],video', p) || p.getBoundingClientRect().width > innerWidth * 0.45) break;
-      rand = p;
-    }
-    if (rand) rand.setAttribute('data-handy-weg', '');
-  }
-  // Die Suche ist ein Teil der Leiste. Ist sie aufgeklappt, bleibt von der Leiste nur sie übrig.
-  var suche = null;
-  function sucheZeigen() {
-    var l = q('[data-handy-weg]:has([data-e2e="nav-search"])'), e = l && q('[data-e2e="search-user-input"]', l);
-    if (suche === e) return;
-    [].forEach.call(document.querySelectorAll('[data-handy-suche],[data-handy-pfad],[data-handy-schublade],[data-handy-zu]'), function (x) {
-      ['suche', 'pfad', 'schublade', 'zu'].forEach(function (n) { x.removeAttribute('data-handy-' + n); });
-    });
-    suche = e;
-    if (!e) return;
-    l.setAttribute('data-handy-suche', '');
-    var lade = null;
-    for (var p = e.parentElement; p && p !== l; p = p.parentElement) if (getComputedStyle(p).position === 'fixed' && !q('[data-e2e="nav-foryou"]', p)) lade = p;
-    if (!lade) lade = e.closest('form') || e;
-    lade.setAttribute('data-handy-schublade', '');
-    for (var k = lade; k && k !== l; k = k.parentElement) {
-      k.setAttribute('data-handy-pfad', '');
-      [].forEach.call(k.parentElement.children, function (g) { if (g !== k) g.setAttribute('data-handy-zu', ''); });
-    }
-    e.focus();
-    setTimeout(function () { if (suche === e) e.focus(); }, 350); // nach dem Aufklappen, vorher nimmt TikTok den Fokus wieder weg
-  }
   // Knöpfe oben im Video: Ton regelt das Handy selbst, der Rest rückt unter dessen Kopfzeile. Beschreibung nicht unter die Knöpfe rechts.
   function videoKnoepfe() {
     [].forEach.call(document.querySelectorAll('article [data-e2e="more-menu-icon"]:not([data-handy])'), function (m) {
@@ -224,23 +295,25 @@
 
   function zustand() {
     aussehen();
-    leisteWeg();
-    sucheZeigen();
     videoKnoepfe();
     toteKnoepfe();
     kopfzeile();
-    alle(anwenden);
+    seitenleiste();
+    alleAnwenden();
     var b = bereich();
     var vollbild = !!q('[data-e2e="anchoring-player-column"],[data-e2e="browse-video"],article[data-e2e="recommend-list-item-container"]');
     if (document.body) document.body.classList.toggle('handy-seite', !vollbild && b !== 'hochladen');
     var lauf = aktivesVideo();
+    var mitSuche = !vollbild && /^\/(explore|search)/.test(location.pathname);
+    sucheZeigen(mitSuche);
     var gast = !!q('[data-e2e="top-login-button"],#header-login-button,#top-right-login-button');
     var unten = document.elementFromPoint(innerWidth / 2, innerHeight - 50); // das Cookie-Fenster steckt in einem eigenen Element
     var o = {
       t: 'zustand', art: unterMaus, bereich: b, video: vollbild, tippt: schreibfeld(document.activeElement),
       gast: gast, da: !!q('#app') && (vollbild || gast || !!q('[data-e2e="nav-profile"]') || b === 'anmelden'),
+      suche: mitSuche, angehalten: angehalten,
       dialog: [].some.call(document.querySelectorAll('[role="dialog"],[data-e2e="login-modal"],[id*="captcha" i]'), sichtbar),
-      ton: [].some.call(document.querySelectorAll('video,audio'), hoerbar), stumm: !!lauf && !lauf.paused && M.get.call(lauf),
+      ton: Array.from(laeuft).some(hoerbar), stumm: !!lauf && !lauf.paused && M.get.call(lauf),
       qr: [].some.call(document.querySelectorAll('[data-e2e="channel-item"]'), function (e) { return /\bqr\b/i.test(e.textContent) && sichtbar(e); }),
       cookies: !!unten && !!unten.closest('tiktok-cookie-banner,[class*="cookie-banner"]')
     };
@@ -267,12 +340,9 @@
     if (v.handyVon !== v.currentSrc) { v.handyVon = v.currentSrc; v.handyMal = 0; }
     if (v.handyMal++ >= 2) return;
     ev.stopImmediatePropagation();
-    var stelle = v.currentTime, lief = !v.paused;
-    v.load();
-    if (stelle > 1) v.addEventListener('loadedmetadata', function () { v.currentTime = stelle; }, { once: true });
-    if (lief) v.play().catch(function () { });
+    neuLaden(v);
   }, true);
-  setInterval(zustand, 400);
+  setInterval(function () { zustand(); bildPruefen(); }, 400);
 
   // Neue Tabs gibt es im Handy nicht: TikTok-Seiten hier öffnen, fremde im Browser des Handys
   document.addEventListener('click', function (ev) {
@@ -299,7 +369,6 @@
     });
     return best;
   }
-  var pausiert = null;
   window.__handyTikTok = {
     weiter: function (richtung) {
       if (richtung > 0 ? druecke('[data-e2e="feed-navigation-next"],[data-e2e="arrow-right"]')
@@ -316,30 +385,32 @@
     gehe: function (ziel) {
       var n = { start: 'nav-foryou', folge: 'nav-following', entdecken: 'nav-explore', postfach: 'nav-messages', profil: 'nav-profile' }[ziel];
       if (n && druecke('[data-e2e="' + n + '"]')) return;
-      if (ziel === 'suche' && druecke('[data-e2e="nav-search"]')) return;
-      var u = { hochladen: '/tiktokstudio/upload?from=webapp', start: '/foryou', folge: '/following', entdecken: '/explore', postfach: '/messages', profil: '/profile', suche: '/search' }[ziel];
+      if (ziel === 'suche') { sucheGleich(true); if (!druecke('[data-e2e="nav-explore"]')) location.href = '/explore'; return; }
+      var u = { hochladen: '/tiktokstudio/upload?from=webapp', start: '/foryou', folge: '/following', entdecken: '/explore', postfach: '/messages', profil: '/profile' }[ziel];
       if (u) location.href = u;
     },
     pausieren: function () { var v = aktivesVideo(); if (v) { if (v.paused) v.play().catch(function () { }); else v.pause(); } },
     /** App zu: alles anhalten und stumm, und nichts darf von selbst wieder anfangen. */
     pause: function () {
-      if (!weg) { var v = aktivesVideo(); pausiert = v && !v.paused ? v : null; }
-      weg = true;
-      alle(function (e) { anwenden(e); halten.call(e); });
+      angehalten = true;
+      Array.from(laeuft).forEach(anhalten);
+      alleAnwenden();
+      neues.observe(document, { childList: true, subtree: true });
+      zustand();
     },
     spiel: function () {
-      weg = false;
-      alle(anwenden);
-      var v = aktivesVideo(), l = wartend;
-      wartend = [];
-      l.forEach(function (w) {
-        if (w.e.isConnected && w.e === v) starten.call(w.e).then(w.ja, w.nein);
-        else w.nein(new DOMException('', 'AbortError'));
+      angehalten = false;
+      neues.disconnect();
+      alleAnwenden();
+      var l = Array.from(gleich), v = aktivesVideo();
+      gleich.clear();
+      l.forEach(function (e) {
+        if (e instanceof HTMLVideoElement && e !== v && l.indexOf(v) >= 0) return; // zwei Videos zugleich gibt es nicht
+        if (e.isConnected || e instanceof HTMLAudioElement) e.play().catch(function () { });
       });
-      if (pausiert && pausiert.isConnected && pausiert.paused) starten.call(pausiert).catch(function () { });
-      pausiert = null;
+      zustand();
     },
-    laut: function (v) { laut = v; alle(anwenden); zustand(); }
+    laut: function (v) { laut = v; alleAnwenden(); zustand(); }
   };
   melde({ t: 'start' });
   // Die Leiste soll gar nicht erst aufblitzen: beim Laden bei jeder Änderung nachsehen, später reicht der Takt von oben
@@ -347,7 +418,7 @@
   var frueh = new MutationObserver(function () {
     if (geplant) return;
     geplant = true;
-    requestAnimationFrame(function () { geplant = false; aussehen(); leisteWeg(); videoKnoepfe(); });
+    requestAnimationFrame(function () { geplant = false; aussehen(); seitenleiste(); videoKnoepfe(); });
   });
   frueh.observe(document, { childList: true, subtree: true });
   setTimeout(function () { frueh.disconnect(); }, 20000);

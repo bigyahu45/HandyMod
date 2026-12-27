@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html><head><title>Nachbau, neues Layout</title><style>
-/* Wie TikTok seit Ende 2026: keine sprechenden Klassen, links die Leiste, die Knöpfe rechts neben dem Video */
+<html><head><title>Nachbau, Knöpfe daneben</title><style>
+/* Auch das liefert TikTok seit Ende 2026 aus: keine sprechenden Klassen, die Knöpfe stehen rechts neben dem Video */
 body{margin:0;background:#000;color:#fff;font:15px sans-serif}
 .x1{display:flex;width:100vw;height:100vh}.x2{flex:0 0 72px;width:72px;background:#333}.x2 a{display:block;padding:14px}
 main{flex:1;min-width:320px;position:relative}
@@ -27,7 +27,7 @@ for(var n=0;n<3;n++){var a=document.createElement('article');a.setAttribute('dat
   +'<section class="x5"><button data-e2e="like-icon" aria-pressed="false">♥</button><button data-e2e="comment-icon">K</button></section></div>';liste.appendChild(a);teile.push(a);}
 function v(n){return teile[n]&&teile[n].querySelector('video');}
 function zeige(n){if(n<0||n>2)return;v(i).pause();i=n;teile.forEach(function(a,k){a.style.transform='translateY('+(k-i)*100+'vh)'});
- var e=v(i);if(!e.src)e.src='http://localhost:__PORT__/video/tos/t/b/v'+i+'.mp4?a='+Date.now();e.volume=0.5;e.play().catch(function(x){melde('fehler='+x)});}
+ var e=v(i);if(!e.src)e.src='http://localhost:__PORT__/video/tos/t/__PORT__/v'+i+'.mp4?a='+Date.now();e.volume=0.5;e.play().catch(function(x){melde('fehler='+x)});}
 document.querySelector('[data-e2e=feed-navigation-next]').onclick=function(){zeige(i+1)};
 document.querySelector('[data-e2e=feed-navigation-prev]').onclick=function(){zeige(i-1)};
 var letzte='',spielte={};
@@ -40,6 +40,6 @@ setInterval(function(){
  if(t!==letzte){letzte=t;melde(t);}
 },200);
 setTimeout(function(){var r=v(i).getBoundingClientRect(),l=document.querySelector('.x2').getBoundingClientRect(),h=teile[i].querySelector('[data-e2e=like-icon]').getBoundingClientRect();
- melde('neu= x='+Math.round(r.left)+' b='+Math.round(r.width)+' voll='+(Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<2)+' leiste='+Math.round(l.width)+' herz='+(h.left>200&&h.right<=innerWidth&&h.top>0&&h.bottom<=innerHeight));},2500);
+ melde('daneben= x='+Math.round(r.left)+' b='+Math.round(r.width)+' voll='+(Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<2)+' leiste='+Math.round(l.width)+' herz='+(h.left>200&&h.right<=innerWidth&&h.top>0&&h.bottom<=innerHeight));},2500);
 zeige(0);
 </script></body></html>

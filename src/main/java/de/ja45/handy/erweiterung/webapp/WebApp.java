@@ -3,7 +3,6 @@ package de.ja45.handy.erweiterung.webapp;
 import de.ja45.handy.erweiterung.HandyErweiterung;
 import de.ja45.handy.erweiterung.browser.Browser;
 import de.ja45.handy.erweiterung.browser.Ffmpeg;
-import de.ja45.handy.erweiterung.browser.TabFlaeche;
 import de.ja45.handy.erweiterung.browser.TabGroesse;
 import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Zeichner;
@@ -25,8 +24,6 @@ public final class WebApp {
     static final int CSS_PC = 1100;
     /** So lange bleibt die App im Hintergrund offen (angehalten), danach wird der Tab geschlossen. */
     private static final long BEHALTEN_MS = 10 * 60_000L;
-    /** Mehr Bildpunkte in der Breite bringen bei Videos nichts und kosten nur Leistung. */
-    private static final int MAX_PIXEL = 1920;
 
     public final String id;
     public final String name;
@@ -51,7 +48,6 @@ public final class WebApp {
     private long wegSeit;
     private boolean pc;
     private boolean gedreht;
-    // zuletzt gewünschte Größe
     private final TabGroesse groesse = new TabGroesse();
     /** Wo das Video zuletzt im Handy zu sehen war (x, y, Breite, Höhe in GUI-Einheiten), oder null. */
     private float[] videoOrt;
@@ -126,8 +122,8 @@ public final class WebApp {
 
     /** Der Tab, passend zu einer Fläche auf dem Handy, oder null, solange Chromium noch startet. */
     Browser.Tab holen(Zeichner z, int b, int h, int css) {
-        double nativ = z.sichtbar();
-        float skala = TabFlaeche.skala((float) (Math.min(b * nativ, MAX_PIXEL) / css));
+        Browser.benutzt();
+        float skala = TabGroesse.skala(z, b, css);
         int cssH = Math.max(1, (int) Math.ceil(css * (double) h / b - 0.01));
         if (tab != null && tab.abgestuerzt()) {
             HandyErweiterung.LOG.warn("[HandyErweiterung] {}-Tab wird neu geöffnet", name);
@@ -138,7 +134,6 @@ public final class WebApp {
             if (tab == null) {
                 return null;
             }
-            tab.browser.getCefBrowser().setWindowlessFrameRate(BILDRATE);
             Browser.tabGroesse(tab, css, cssH, skala);
             seit = System.currentTimeMillis();
             aktiv = true;
@@ -157,7 +152,7 @@ public final class WebApp {
 
     void groesse(int css, int cssH, float skala) {
         if (tab != null) {
-            groesse.wuenschen(tab, css, cssH, skala);
+            groesse.setzen(tab, css, cssH, skala);
         }
     }
 
@@ -329,8 +324,7 @@ public final class WebApp {
     private void fortsetzen() {
         if (!aktiv) {
             aktiv = true;
-            tab.browser.getCefBrowser().setWindowVisibility(true);
-            tab.browser.getCefBrowser().setWindowlessFrameRate(BILDRATE);
+            Browser.Tab.bildrate(tab.browser.getCefBrowser(), true);
             seite.weiter();
         }
     }
@@ -341,8 +335,7 @@ public final class WebApp {
             wegSeit = System.currentTimeMillis();
             seite.pause();
             tab.browser.setFocus(false);
-            tab.browser.getCefBrowser().setWindowVisibility(false);
-            tab.browser.getCefBrowser().setWindowlessFrameRate(1); // unsichtbar zeichnet Chromium sonst einfach weiter
+            Browser.Tab.bildrate(tab.browser.getCefBrowser(), false);
             WebAppTab.sichern();
         }
     }
