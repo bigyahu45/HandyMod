@@ -17,7 +17,8 @@ public final class VisualsStart {
     public static void starten(Path ordner) {
         Visuals.initialisieren(ordner);
         WeltEreignisse.registrieren();
-        Fassung.hudOben(Identifier.fromNamespaceAndPath("handymod_erweiterung", "visuals_hud"), VisualsHud::zeichnen);
+        // unter dem Chat und damit auch unter dem Handy, das später an dieselbe Stelle kommt
+        Fassung.hudVor(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("handymod_erweiterung", "visuals_hud"), VisualsHud::zeichnen);
         Fassung.hudErsetzen(VanillaHudElements.CROSSHAIR, (g, alt) -> {
             if (!sicher(() -> VisualsHud.fadenkreuz(g))) {
                 alt.run();

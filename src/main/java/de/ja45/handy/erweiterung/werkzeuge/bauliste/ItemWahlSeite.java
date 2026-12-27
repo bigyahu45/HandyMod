@@ -94,6 +94,12 @@ public final class ItemWahlSeite implements Seite {
         rolle.beenden(z, y);
     }
 
+    /** Für Tests: als hättest du das Item angetippt. */
+    public ItemWahlSeite testWaehlen(Item i) {
+        waehlen(i);
+        return this;
+    }
+
     private void waehlen(Item i) {
         if (mitMenge) {
             gewaehlt = i;
@@ -128,11 +134,14 @@ public final class ItemWahlSeite implements Seite {
         y += 22;
         int stack = s.getMaxStackSize();
         int[] vorgaben = {stack, stack * 9, stack * 27};
-        String[] namen = {"1 Stack", "Truhenreihe", "1 Shulker"};
-        int px = x;
+        String[] namen = {"1 Stack", "9 Stacks", "1 Shulker"};
+        int vb = (b - 2 * 3) / 3;
         for (int i = 0; i < 3; i++) {
             final int v = vorgaben[i];
-            px += Bausteine.pille(z, px, y, namen[i], Farben.FLAECHE, Farben.TEXT, () -> menge = v) + 4;
+            int px = x + i * (vb + 3);
+            Bausteine.karte(z, px, y, vb, 16, menge == v ? Farben.FLAECHE_HELL : Farben.FLAECHE);
+            z.textMitte(namen[i], px + vb / 2, y + 4, Farben.TEXT);
+            z.klickbar(px, y, vb, 16, () -> menge = v);
         }
         y += 22;
         Bausteine.karte(z, x, y, b, 18, Farben.BLAU);

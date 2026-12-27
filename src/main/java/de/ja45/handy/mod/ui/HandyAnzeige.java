@@ -192,6 +192,11 @@ public final class HandyAnzeige {
       this.aktuelle().zeichen(c, this);
    }
 
+   /** Höhe des Handys nach Modell und eingestellter Größe, bei {@code sh} GUI-Einheiten Bildschirmhöhe. */
+   public static int hoehe(int sh, ModEinstellungen e) {
+      return Math.min(sh - 8, Math.max(120, Math.round(sh * 0.74F * e.groesse * Gehaeuse.faktor(e.modell))));
+   }
+
    public void zeichnenHud(GuiGraphicsExtractor g) {
       Minecraft mc = Minecraft.getInstance();
       this.tastenPruefen();
@@ -203,7 +208,7 @@ public final class HandyAnzeige {
          int sw = g.guiWidth();
          int sh = g.guiHeight();
          float verh = Gehaeuse.verhaeltnis(e.modell);
-         int h = Math.min(sh - 8, Math.max(120, Math.round(sh * 0.74F * e.groesse * Gehaeuse.faktor(e.modell))));
+         int h = hoehe(sh, e);
          int b = Math.round(h / verh);
          h = Math.round(b * verh);
 

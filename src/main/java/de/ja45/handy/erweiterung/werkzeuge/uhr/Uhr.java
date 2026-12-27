@@ -60,7 +60,7 @@ public final class Uhr {
         }
         // Spielzeit-Wecker
         if (mc.level != null) {
-            long t = mc.level.getOverworldClockTime();
+            long t = de.ja45.handy.erweiterung.visuals.Visuals.weltZeit(mc.level);
             if (letzterTick >= 0) {
                 for (Wecker w : daten.wecker) {
                     if (w.an && w.spielzeit && Wecker.ueberschritten(letzterTick, t, w.tick())) {

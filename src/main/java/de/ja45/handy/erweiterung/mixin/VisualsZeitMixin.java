@@ -1,6 +1,5 @@
 package de.ja45.handy.erweiterung.mixin;
 
-import de.ja45.handy.erweiterung.visuals.Modul;
 import de.ja45.handy.erweiterung.visuals.Visuals;
 import net.minecraft.client.ClientClockManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,9 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class VisualsZeitMixin {
     @Inject(method = "totalTicks", at = @At("HEAD"), cancellable = true)
     private void handyErweiterung$zeit(CallbackInfoReturnable<Long> cir) {
-        Modul m = Visuals.modul("zeit");
-        if (m.an()) {
-            cir.setReturnValue(Visuals.tickFuerStunde(m.zahl("stunde")));
+        if (Visuals.eigeneZeit()) {
+            cir.setReturnValue(Visuals.tickFuerStunde(Visuals.modul("zeit").zahl("stunde")));
         }
     }
 }

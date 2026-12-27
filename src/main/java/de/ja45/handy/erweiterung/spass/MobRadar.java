@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
@@ -33,7 +34,7 @@ public final class MobRadar implements Seite {
             return l;
         }
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e == p || !(e instanceof LivingEntity le) || !le.isAlive()) {
+            if (e == p || !(e instanceof LivingEntity le) || !le.isAlive() || e instanceof ArmorStand) {
                 continue;
             }
             double dx = e.getX() - p.getX();

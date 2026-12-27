@@ -31,7 +31,7 @@ public final class WetterSeite implements Seite {
         int y = scroll.beginnen(z, y0);
         String dim = level.dimension().identifier().toString();
         boolean oberwelt = !level.dimensionType().hasFixedTime();
-        SpielZeit zeit = new SpielZeit(level.getOverworldClockTime());
+        SpielZeit zeit = new SpielZeit(de.ja45.handy.erweiterung.visuals.Visuals.weltZeit(level));
         boolean regen = level.isRaining();
         boolean gewitter = level.isThundering();
 

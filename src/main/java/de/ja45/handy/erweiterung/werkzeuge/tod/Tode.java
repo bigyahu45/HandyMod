@@ -12,11 +12,10 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 
 /**
  * Merkt sich, wo du gestorben bist. Liegengebliebene Items verschwinden nach 5 Minuten (6000 Ticks) – aber nur,
- * solange der Bereich geladen ist. Deshalb läuft der Countdown nur, wenn der Ort in deiner Nähe geladen ist.
+ * solange der Server den Ort simuliert. Deshalb läuft der Countdown nur, wenn du nah genug bist, und nicht in der Pause.
  */
 public final class Tode {
     public static final int DESPAWN_TICKS = 6000;
@@ -67,10 +66,9 @@ public final class Tode {
 
     /** Alle Tode in dieser Welt, neuester zuerst. */
     public static List<Tod> tode() {
-        String w = Karte.welt();
         List<Tod> l = new ArrayList<>();
         for (Tod t : daten.tode) {
-            if (t.welt.equals(w)) {
+            if (Karte.hier(t.welt, t.zeit)) {
                 l.add(t);
             }
         }
@@ -100,12 +98,12 @@ public final class Tode {
             merken(p);
         }
         warTot = tot;
-        // Countdown nur, solange der Ort geladen ist
-        String dim = Karte.dimension();
-        String w = Karte.welt();
+        if (mc.isPaused()) {
+            return;
+        }
         boolean geaendert = false;
         for (Tod t : daten.tode) {
-            if (t.restTicks > 0 && t.welt.equals(w) && t.dimension.equals(dim) && mc.level.hasChunkAt(new BlockPos(t.x, t.y, t.z))) {
+            if (t.restTicks > 0 && Karte.hier(t.welt, t.zeit) && laeuft(t)) {
                 t.restTicks--;
                 geaendert = true;
             }
@@ -113,6 +111,19 @@ public final class Tode {
         if (geaendert && ++speicherTakt % 200 == 0) {
             speichern();
         }
+    }
+
+    /** Altern die Items dort gerade? Nur in geladenen Chunks innerhalb der Simulationsdistanz. */
+    static boolean laeuft(Tod t) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || !t.dimension.equals(Karte.dimension())) {
+            return false;
+        }
+        int cx = t.x >> 4;
+        int cz = t.z >> 4;
+        int weg = Math.max(Math.abs((mc.player.getBlockX() >> 4) - cx), Math.abs((mc.player.getBlockZ() >> 4) - cz));
+        // hasChunk sagt auf dem Client immer ja, deshalb den Chunk selbst holen
+        return weg <= mc.level.getServerSimulationDistance() && mc.level.getChunkSource().getChunk(cx, cz, false) != null;
     }
 
     static void merken(LocalPlayer p) {

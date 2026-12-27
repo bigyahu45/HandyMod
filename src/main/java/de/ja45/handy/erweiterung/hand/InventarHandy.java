@@ -2,6 +2,7 @@ package de.ja45.handy.erweiterung.hand;
 
 import de.ja45.handy.mod.Fassung;
 import com.mojang.blaze3d.platform.InputConstants;
+import de.ja45.handy.erweiterung.mixin.RezeptbuchZugriff;
 import de.ja45.handy.erweiterung.ui.Maus;
 import de.ja45.handy.erweiterung.webapp.KleinesFenster;
 import de.ja45.handy.erweiterung.webapp.QuerHandy;
@@ -15,12 +16,15 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 
 /**
  * Das Handy im Inventar (und in Truhen, Werkbank, Öfen …): Es steht flach neben dem Inventar und lässt sich
  * mit der Maus bedienen. Die Handy-Taste öffnet und schließt es auch hier.
  */
 public final class InventarHandy {
+    /** So weit ragt das aufgeklappte Rezeptbuch samt Reitern links über das Inventar hinaus. */
+    private static final int REZEPTBUCH = 147 + 37;
     private static int x;
     private static int y;
     private static int b;
@@ -140,23 +144,41 @@ public final class InventarHandy {
         return gezeichnet && mx >= x && mx < x + b && my >= y && my < y + h;
     }
 
-    /** Größe und Ort: in der breiteren freien Seite neben dem Inventar, so groß wie in den Einstellungen erlaubt. */
+    /**
+     * Größe wie in der Hand, soweit neben dem Inventar Platz ist. Es steht auf der eingestellten Seite, außer dort ist es zu eng
+     * und auf der anderen nicht; aufgeklapptes Rezeptbuch und Effekte bleiben frei.
+     */
     private static void platz(Screen s) {
         AbstractContainerScreen<?> c = (AbstractContainerScreen<?>) s;
         int links = ((ContainerZugriff) c).handyErweiterung$links();
         int breite = ((ContainerZugriff) c).handyErweiterung$breite();
-        int freiLinks = links;
-        int freiRechts = s.width - (links + breite);
+        int rechtsAb = links + breite + effekte(c, s.width - links - breite);
+        int freiLinks = c instanceof AbstractRecipeBookScreen<?> r && ((RezeptbuchZugriff) r).handyErweiterung$buch().isVisible() ? links - REZEPTBUCH : links;
+        int freiRechts = s.width - rechtsAb;
         ModEinstellungen e = HandyMod.einstellungen();
         float verhaeltnis = Gehaeuse.verhaeltnis(e.modell);
-        boolean rechts = "rechts".equals(e.position) ? freiRechts >= 60 || freiRechts >= freiLinks : freiLinks < 60 && freiRechts > freiLinks;
+        int wunsch = Math.round(HandyAnzeige.hoehe(s.height, e) / verhaeltnis);
+        int genug = Math.min(wunsch, 100) + 8;
+        boolean rechts = "rechts".equals(e.position) ? freiRechts >= genug || freiRechts >= freiLinks : freiLinks < genug && freiRechts > freiLinks;
         int frei = rechts ? freiRechts : freiLinks;
-        int maxB = Math.round((s.height - 16) / verhaeltnis);
-        b = Math.max(60, Math.min(Math.min(frei - 16, maxB), 140));
+        b = Math.max(60, Math.min(frei - 8, wunsch));
         h = Math.round(b * verhaeltnis);
-        x = rechts ? links + breite + (freiRechts - b) / 2 : (freiLinks - b) / 2;
+        x = rechts ? rechtsAb + (freiRechts - b) / 2 : (freiLinks - b) / 2;
         x = Math.max(4, Math.min(s.width - b - 4, x));
         y = (s.height - h) / 2;
+    }
+
+    /** So viel Platz nimmt die Liste der Effekte rechts neben dem Inventar ein (wie Minecraft sie dort aufteilt). */
+    private static int effekte(AbstractContainerScreen<?> c, int frei) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!c.showsActiveEffects() || mc.player == null || mc.player.getActiveEffects().isEmpty() || frei < 34) {
+            return 0;
+        }
+        if (frei < 122) {
+            return 36; // nur die Symbole
+        }
+        int text = mc.player.getActiveEffects().stream().mapToInt(w -> mc.font.width(w.getEffect().value().getDisplayName())).max().orElse(0);
+        return Math.max(120, text + 56);
     }
 
     /** Zugriff auf leftPos/imageWidth (Mixin-Accessor). */

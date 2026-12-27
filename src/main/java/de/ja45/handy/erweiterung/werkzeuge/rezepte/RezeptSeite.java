@@ -41,8 +41,9 @@ public final class RezeptSeite implements Seite {
         int gx = x + (b - (gitterB + zelle + 18 + zelle)) / 2;
         Bausteine.karte(z, x, y, b, gitterB + 16);
         int gy = y + 8;
-        int ox = gx + (3 - r.breite()) * zelle / 2;
-        int oy = gy + (3 - r.hoehe()) * zelle / 2;
+        // Ganze Kästchen: Ein 2×2-Rezept liegt oben links, sonst lägen die Zutaten auf den Fugen
+        int ox = gx + (3 - r.breite()) / 2 * zelle;
+        int oy = gy + (3 - r.hoehe()) / 2 * zelle;
         if (r.art() == RezeptEintrag.Art.GEFORMT || r.art() == RezeptEintrag.Art.FORMLOS) {
             for (int row = 0; row < 3; row++) {
                 for (int col = 0; col < 3; col++) {
@@ -127,7 +128,7 @@ public final class RezeptSeite implements Seite {
             ItemZeichnen.item(z, s, x + 5, zy + 3, 16);
             String name = s.getHoverName().getString() + (p.schluessel().endsWith("*") ? " (o. ä.)" : "");
             z.text(z.gekuerzt(name, b - 90), x + 26, zy + 7, Farben.TEXT);
-            z.textRechts(Bedarf.menge(p.anzahl()), x + b - 6, zy + 7, Farben.TEXT_GRAU);
+            z.textRechts(Bedarf.menge(p.anzahl(), s.getMaxStackSize()), x + b - 6, zy + 7, Farben.TEXT_GRAU);
         }
         y += Math.max(1, posten.size()) * h + 6;
         if (r.art() == RezeptEintrag.Art.OFEN) {

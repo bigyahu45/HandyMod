@@ -48,8 +48,8 @@ public final class FuchsZaehlerSeite implements Seite {
         Zeilen.schalter(z, rolle, x, y, b, "fuchs.hoehe", "Höhe begrenzen", d.hoeheBegrenzt, () -> {
             d.hoeheBegrenzt = !d.hoeheBegrenzt;
             if (d.hoeheBegrenzt && d.von == 60 && d.bis == 100) {
-                d.von = meinY - 10;
-                d.bis = meinY + 10;
+                d.von = Math.max(weltMin, meinY - 10);
+                d.bis = Math.min(weltMax, meinY + 10);
             }
             FuchsZaehler.speichern();
         }, null, 8);

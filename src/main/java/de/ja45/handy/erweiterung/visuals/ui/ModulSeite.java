@@ -62,7 +62,7 @@ public final class ModulSeite implements Seite {
         }
         if (modul.hud) {
             Zeilen.gruppe(z, x, y, b, 1);
-            Zeilen.link(z, rolle, x, y, b, 0xFF0A84FF, "✥", "Auf dem Bildschirm verschieben", null, HudEditor::oeffnen);
+            Zeilen.link(z, rolle, x, y, b, 0xFF0A84FF, "✥", "Position ändern", null, HudEditor::oeffnen);
             y += Zeilen.H + 8;
         }
         Bausteine.karte(z, x, y, b, Zeilen.H);

@@ -97,9 +97,10 @@ public final class BaulisteSeite implements Seite {
         java.util.List<Bauliste.Posten> liste = new java.util.ArrayList<>(projekt.posten);
         liste.sort((a, c) -> Boolean.compare(Bauliste.erledigt(a), Bauliste.erledigt(c)));
         for (Bauliste.Posten p : liste) {
-            int h = 30;
+            ItemStack s = new ItemStack(Bauliste.item(p));
+            boolean stapel = s.getMaxStackSize() > 1 && p.menge >= s.getMaxStackSize();
+            int h = stapel ? 40 : 30;
             if (rolle.sichtbar(y, h)) {
-                ItemStack s = new ItemStack(Bauliste.item(p));
                 boolean ok = Bauliste.erledigt(p);
                 int hab = Bauliste.imInventar(s.getItem());
                 Bausteine.karte(z, x, y, b, h);
@@ -116,11 +117,18 @@ public final class BaulisteSeite implements Seite {
                 });
                 ItemZeichnen.item(z, s, x + 24, y + 7, 16);
                 String fehlt = !ok && p.menge > hab ? "fehlt " + (p.menge - hab) : "";
-                z.text(z.gekuerzt(s.getHoverName().getString(), b - 70 - z.font.width(fehlt)), x + 44, y + 5, ok ? Farben.TEXT_GRAU : Farben.TEXT);
+                int platz = b - 66;
+                z.text(z.gekuerzt(s.getHoverName().getString(), platz), x + 44, y + 5, ok ? Farben.TEXT_GRAU : Farben.TEXT);
                 String menge = Math.min(hab, p.menge) + " / " + p.menge;
-                z.text(menge + "  (" + Bauliste.stacks(p.menge, s.getMaxStackSize()) + ")", x + 44, y + 17, Farben.TEXT_GRAU);
-                if (!fehlt.isEmpty()) {
-                    z.textRechts(fehlt, x + b - 22, y + 5, 0xFFFF9F0A);
+                z.text(menge, x + 44, y + 17, Farben.TEXT_GRAU);
+                boolean neben = z.font.width(menge) + z.font.width(fehlt) + 6 <= platz;
+                if (neben && !fehlt.isEmpty()) {
+                    z.textRechts(fehlt, x + b - 22, y + 17, 0xFFFF9F0A);
+                }
+                if (!neben) {
+                    z.text(z.gekuerzt(fehlt, platz), x + 44, y + 28, 0xFFFF9F0A);
+                } else if (stapel) {
+                    z.text(z.gekuerzt("= " + Bauliste.stacks(p.menge, s.getMaxStackSize()), platz), x + 44, y + 28, Farben.TEXT_GRAU);
                 }
                 boolean frage = p.item.equals(loeschen);
                 z.textMitte(frage ? "✕?" : "✕", x + b - 10, y + 11, frage ? Farben.ROT : Farben.TEXT_GRAU);

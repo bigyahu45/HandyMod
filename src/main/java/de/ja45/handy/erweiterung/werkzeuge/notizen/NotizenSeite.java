@@ -80,7 +80,7 @@ public final class NotizenSeite implements Seite {
         });
         y += 20;
         int knopfH = 16;
-        int fh = z.h - (y - z.y) - knopfH - 12;
+        int fh = z.h - (y - z.y) - knopfH - 26; // darunter liegen Home-Balken und App-Übersicht
         feld.zeichnen(z, x, y, b, fh);
         z.klickbar(x, y, b, fh, () -> {
             feld.fokus(true);

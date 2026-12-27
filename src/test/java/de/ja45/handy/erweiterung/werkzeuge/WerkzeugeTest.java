@@ -155,7 +155,9 @@ class WerkzeugeTest {
         // Truhe: 8 Bretter, 1 Truhe pro Vorgang
         List<Bedarf.Posten> t = Bedarf.zutaten(java.util.Collections.nCopies(8, "bretter"), Bedarf.vorgaenge(10, 1));
         assertEquals(80, t.get(0).anzahl());
-        assertEquals("1 Stack + 16", Bedarf.menge(80));
+        assertEquals("1 Stack + 16", Bedarf.menge(80, 64));
+        assertEquals("5 Stacks", Bedarf.menge(80, 16), "Eier");
+        assertEquals("80", Bedarf.menge(80, 1), "Milcheimer");
         assertEquals(0, Bedarf.vorgaenge(0, 4));
         assertEquals(1, Bedarf.vorgaenge(1, 4));
     }

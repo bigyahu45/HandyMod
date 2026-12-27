@@ -45,7 +45,7 @@ final class Widgets {
             leer(z, x, y, w, h);
             return;
         }
-        SpielZeit zeit = new SpielZeit(mc.level.getOverworldClockTime());
+        SpielZeit zeit = new SpielZeit(de.ja45.handy.erweiterung.visuals.Visuals.weltZeit(mc.level));
         boolean nacht = zeit.nacht();
         int oben = nacht ? 0xFF0B1636 : 0xFF2F7BE0;
         int unten = nacht ? 0xFF24305E : 0xFF7CC0FF;

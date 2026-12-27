@@ -41,13 +41,13 @@ public final class Bedarf {
         return l;
     }
 
-    /** "3 Stacks + 12" bzw. "40" */
-    public static String menge(long n) {
-        if (n < 64) {
+    /** "3 Stacks + 12" bzw. "40"; {@code stapel} = so viele passen auf einen Stack (Eier 16, Eimer 1). */
+    public static String menge(long n, int stapel) {
+        if (n < stapel || stapel <= 1) {
             return String.valueOf(n);
         }
-        long st = n / 64;
-        long r = n % 64;
+        long st = n / stapel;
+        long r = n % stapel;
         return st + (st == 1 ? " Stack" : " Stacks") + (r > 0 ? " + " + r : "");
     }
 }

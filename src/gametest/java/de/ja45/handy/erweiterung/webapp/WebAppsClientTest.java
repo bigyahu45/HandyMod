@@ -338,7 +338,7 @@ public final class WebAppsClientTest {
         ctx.takeScreenshot("videos_13_kleines_fenster");
         float t1 = zeit();
         ctx.waitTicks(30);
-        ok("… und spielt wirklich (" + t1 + " → " + zeit() + " s)", zeit() > t1 + 0.4 && !hat("pause"));
+        ok("… und spielt wirklich (" + t1 + " → " + zeit() + " s)", (zeit() > t1 + 0.4 || zeit() >= 0 && zeit() < t1 - 5) && !hat("pause")); // das Video fängt am Ende von vorn an
         ok("Minecraft bleibt leiser", Leiser.wert() < 0.35f);
 
         // Die Bedien-Taste gibt die Maus auch ohne Handy frei (ohne Belegung, sonst fragt die Mod die echte Tastatur)
@@ -564,7 +564,7 @@ public final class WebAppsClientTest {
         js(WebApps.TWITCH, "location.href='intent://twitch.tv/testkanal#Intent;scheme=twitch;end'");
         ctx.waitTicks(30);
         gemeldet.clear();
-        ok("Ein Sprung in die Twitch-App führt nicht auf eine Fehlerseite", warten(4, () -> hat("laeuft=true"))
+        ok("Ein Sprung in die Twitch-App führt nicht auf eine Fehlerseite", warten(4, () -> zeile("zeit=").contains("laeuft=true"))
                 && ctx.computeOnClient(mc -> WebApps.TWITCH.tab().browser.getCefBrowser().getURL()).startsWith("http://127.0.0.1"));
         tippenUnten(322, 0, true);
         ok("Stream im Vollbild legt das Handy quer", warten(6, () -> lage() != null));

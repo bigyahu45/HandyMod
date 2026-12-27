@@ -24,7 +24,7 @@ public final class ProfileSeite implements Seite {
         int x = z.x + Bausteine.RAND;
         int b = z.b - 2 * Bausteine.RAND;
         int y = rolle.beginnen(z, y0);
-        y = Bausteine.abschnitt(z, "Aktuelle Einstellungen speichern", y);
+        y = Bausteine.abschnitt(z, "Neues Profil", y);
         int kb = 56;
         name.zeichnen(z, x, y, b - kb - 4, 16);
         rolle.klickbar(z, x, y, b - kb - 4, 16, () -> name.fokus(true));

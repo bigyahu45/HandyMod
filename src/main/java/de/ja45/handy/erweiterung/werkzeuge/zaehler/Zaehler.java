@@ -47,12 +47,20 @@ public final class Zaehler {
         }
     }
 
-    /** Neue Zelle unten anhängen; Name „Zelle N“ (N = ihre Nummer). */
+    /** Neue Zelle unten anhängen; Name „Zelle N“ mit der nächsten freien Nummer. */
     public static Zelle neu() {
-        Zelle z = new Zelle("Zelle " + (daten.zellen.size() + 1));
+        int nr = daten.zellen.size() + 1;
+        while (vergeben("Zelle " + nr)) {
+            nr++;
+        }
+        Zelle z = new Zelle("Zelle " + nr);
         daten.zellen.add(z);
         speichern();
         return z;
+    }
+
+    private static boolean vergeben(String name) {
+        return daten.zellen.stream().anyMatch(z -> name.equalsIgnoreCase(z.name));
     }
 
     /** Zahl ändern; nie unter 0. */

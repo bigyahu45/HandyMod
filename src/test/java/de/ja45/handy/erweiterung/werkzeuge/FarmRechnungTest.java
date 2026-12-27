@@ -18,6 +18,12 @@ class FarmRechnungTest {
     }
 
     @Test
+    void abnahmeWirdWieZunahmeGerundet() {
+        assertEquals("-" + FarmRechnung.zahl(1234.6), FarmRechnung.zahl(-1234.6));
+        assertEquals("-" + FarmRechnung.zahl(12.3), FarmRechnung.zahl(-12.3));
+    }
+
+    @Test
     void eigeneUndGemessen() {
         assertEquals(240, FarmRechnung.proStunde(4, 60), 1e-9);
         assertEquals(300, FarmRechnung.gemessenProStunde(5, 60_000), 1e-9);

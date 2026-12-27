@@ -30,6 +30,8 @@
     "KeyboardHandlerMixin",
     "LevelExtractorArmMixin",
     "LevelRendererLichtMixin",
+    "WesenLichtMixin",
+    "RezeptbuchZugriff",
     "KeyboardInputMixin",
     "MultiPlayerGameModeMixin",
     "MusicManagerMixin",

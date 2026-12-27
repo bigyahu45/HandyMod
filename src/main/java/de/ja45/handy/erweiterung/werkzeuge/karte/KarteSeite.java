@@ -66,6 +66,8 @@ public final class KarteSeite implements Seite {
         // alle Felder als ein Element, sonst bremsen die Tausende einzelnen Flächen das Spiel
         double px = z.nativ();
         int kante = (int) Math.round((zelle + 0.35f) * px);
+        int rechts = (int) Math.floor((x + groesse) * px); // nicht über die runden Ecken hinaus
+        int unten = (int) Math.floor((y + groesse) * px);
         z.g.pose().pushMatrix();
         z.g.pose().scale((float) (1.0 / px), (float) (1.0 / px));
         Rechtecke felder = new Rechtecke(z.g, n * n);
@@ -75,7 +77,7 @@ public final class KarteSeite implements Seite {
                 if (f != 0) {
                     int fx = (int) Math.round((x + c * zelle) * px);
                     int fy = (int) Math.round((y + r * zelle) * px);
-                    felder.dazu(fx, fy, fx + kante, fy + kante, f);
+                    felder.dazu(fx, fy, Math.min(fx + kante, rechts), Math.min(fy + kante, unten), f);
                 }
             }
         }
@@ -105,8 +107,7 @@ public final class KarteSeite implements Seite {
             z.kreis(wx, wy, r, Navigation.FARBEN[Math.floorMod(w.farbe, Navigation.FARBEN.length)]);
         }
         // Spieler-Pfeil (Norden ist oben, Yaw 0 = Süden = unten)
-        Pfeil.zeichnen(z, mx, my, 9, p.getYRot() + 180f, 0xFF000000);
-        Pfeil.zeichnen(z, mx, my, 7, p.getYRot() + 180f, Farben.WEISS);
+        Pfeil.spieler(z, mx, my, 11, p.getYRot() + 180f, Farben.WEISS, 0xFF000000);
         z.eckenMaske(x, y, groesse, groesse, 6.5f, Farben.FLAECHE);
         z.schereAus();
 
@@ -124,7 +125,9 @@ public final class KarteSeite implements Seite {
         int iy = y + groesse + 8;
         // Position
         Bausteine.karte(z, x, iy, b, 42);
-        z.text(String.format("X %d   Y %d   Z %d", p.getBlockX(), p.getBlockY(), p.getBlockZ()), x + 8, iy + 6, Farben.TEXT);
+        String orte = String.format("X %d   Y %d   Z %d", p.getBlockX(), p.getBlockY(), p.getBlockZ());
+        float passt = Math.min(1f, (b - 16f) / z.font.width(orte)); // Millionen von Blöcken weit draußen wird es breit
+        Bausteine.textSkaliert(z, orte, x + 8, iy + 6 + Math.round((1 - passt) * 4), passt, Farben.TEXT);
         z.text("Blick " + Navigation.himmelsrichtung(p.getYRot()) + " · " + Navigation.dimensionName(dim), x + 8, iy + 17, Farben.TEXT_GRAU);
         String umrechnung;
         if (Navigation.OBERWELT.equals(dim)) {
@@ -210,7 +213,7 @@ public final class KarteSeite implements Seite {
             scroll.klickbar(z, x, zy, b, h, () -> HandyIntegration.oeffnen(new WegpunktSeite(w)));
         }
         y += h * alle.size() + 6;
-        y = Bausteine.absatz(z, "Wegpunkte gelten für: " + Karte.welt(), x + 4, y, b - 8, Farben.mitAlpha(Farben.TEXT_GRAU, 0xB0));
+        y = Bausteine.absatz(z, "Wegpunkte gelten für: " + Karte.weltName(), x + 4, y, b - 8, Farben.mitAlpha(Farben.TEXT_GRAU, 0xB0));
         scroll.beenden(z, y + 4);
     }
 

@@ -32,6 +32,8 @@ public final class AnpassenScreen extends Bildschirm {
    private final HandyAnzeige vorschau = new HandyAnzeige();
    private final Eingabe adresse = new Eingabe(120, "host:25590");
    private int reiter;
+   private int rollen;
+   private int rollenMax;
    private KeyMapping wartet;
    private String meldung = "";
    private List<Zeichner.Ziel> ziele = List.of();
@@ -58,7 +60,7 @@ public final class AnpassenScreen extends Bildschirm {
    protected void inhalt(GuiGraphicsExtractor g, int mx, int my) {
       ModEinstellungen e = HandyMod.einstellungen();
       int pb = Math.min(this.width - 20, 430);
-      int ph = Math.min(this.height - 20, 260);
+      int ph = Math.min(this.height - (this.height < 280 ? 8 : 20), 260);
       int px = (this.width - pb) / 2;
       int py = (this.height - ph) / 2;
       Zeichner z = new Zeichner(g, 0, 0, this.width, this.height, mx, my);
@@ -90,24 +92,33 @@ public final class AnpassenScreen extends Bildschirm {
          z.klickbar(x, ry, b, 15, () -> {
             this.reiter = nr;
             this.wartet = null;
+            this.rollen = 0;
             this.adresse.fokus(false);
          });
          x += b + 4;
       }
 
-      int y = ry + 24;
-      switch (this.reiter) {
-         case 0:
-            this.aussehen(z, e, rx, y, rb);
-            break;
-         case 1:
-            this.toene(z, e, rx, y, rb);
-            break;
-         case 2:
-            this.tasten(z, rx, y, rb);
-            break;
-         default:
-            this.server(z, e, rx, y, rb);
+      // Der Inhalt rollt, wenn er nicht in das Fenster passt
+      int oben = ry + 20;
+      int unten = py + ph - (this.meldung.isEmpty() ? 5 : 18);
+      int erstes = z.ziele().size();
+      z.schere(rx - 2, oben, rx + rb + 2, unten);
+      int y = ry + 24 - this.rollen;
+      int ende = this.rollen + switch (this.reiter) {
+         case 0 -> this.aussehen(z, e, rx, y, rb);
+         case 1 -> this.toene(z, e, rx, y, rb);
+         case 2 -> this.tasten(z, rx, y, rb);
+         default -> this.server(z, e, rx, y, rb);
+      };
+      z.schereAus();
+      List<Zeichner.Ziel> inhalt = z.ziele().subList(erstes, z.ziele().size());
+      inhalt.removeIf(k -> k.y() + k.h() / 2 < oben || k.y() + k.h() / 2 >= unten);
+      this.rollenMax = Math.max(0, ende - unten);
+      this.rollen = Math.min(this.rollen, this.rollenMax);
+      if (this.rollenMax > 0) {
+         float sichtbar = unten - oben;
+         float balken = sichtbar * sichtbar / (sichtbar + this.rollenMax);
+         z.rund(px + pb - 6, oben + (sichtbar - balken) * this.rollen / this.rollenMax, 2.0F, balken, 1.0F, 1627389951);
       }
 
       if (!this.meldung.isEmpty()) {
@@ -117,7 +128,7 @@ public final class AnpassenScreen extends Bildschirm {
       this.ziele = z.ziele();
    }
 
-   private void aussehen(Zeichner z, ModEinstellungen e, int x, int y, int b) {
+   private int aussehen(Zeichner z, ModEinstellungen e, int x, int y, int b) {
       y = this.titel(z, "Modell", x, y);
       int cx = x;
 
@@ -137,6 +148,7 @@ public final class AnpassenScreen extends Bildschirm {
             z.kreis(mx, my, 8.5F, -7635969);
          }
 
+         z.kreis(mx, my, 7.5F, f == e.farbe ? f : 0xFF5A5A62); // sonst ist Schwarz auf dem dunklen Grund nicht zu sehen
          z.kreis(mx, my, 7.0F, f);
          z.klickbar(Math.round(mx) - 8, Math.round(my) - 8, 16, 16, () -> e.farbe = f);
       }
@@ -164,9 +176,10 @@ public final class AnpassenScreen extends Bildschirm {
       this.auswahl(z, x + halb + 6, y, halb, "Start: ", hg, e.hintergrundStart, Hintergruende::name, id -> e.hintergrundStart = id);
       y += 20;
       z.link("Ordner für eigene Bilder öffnen", x, y + 2, -7635969, () -> Blaze3D.openPath(Hintergruende.ordner()));
+      return y + 14;
    }
 
-   private void toene(Zeichner z, ModEinstellungen e, int x, int y, int b) {
+   private int toene(Zeichner z, ModEinstellungen e, int x, int y, int b) {
       List<String> liste = Toene.liste();
       y = this.titel(z, "Nachrichtenton", x, y);
       this.auswahl(z, x, y, b, "", liste, e.tonNachricht, Tonliste::anzeigename, id -> {
@@ -192,9 +205,10 @@ public final class AnpassenScreen extends Bildschirm {
       }
 
       z.link("Ordner öffnen", x, y + 3, -7635969, () -> Blaze3D.openPath(Toene.ordner()));
+      return y + 15;
    }
 
-   private void tasten(Zeichner z, int x, int y, int b) {
+   private int tasten(Zeichner z, int x, int y, int b) {
       ModEinstellungen ein = HandyMod.einstellungen();
       y = this.titel(z, "Klick-Taste (Maus frei fürs Handy)", x, y);
       int cx = this.chip(z, x, y, "Gedrückt halten", "halten".equals(ein.bedienen), () -> ein.bedienen = "halten") + 4;
@@ -225,9 +239,10 @@ public final class AnpassenScreen extends Bildschirm {
          Tasten.alle().forEach(t -> Tasten.standard(t.mapping()));
          this.wartet = null;
       });
+      return y + 18;
    }
 
-   private void server(Zeichner z, ModEinstellungen e, int x, int y, int b) {
+   private int server(Zeichner z, ModEinstellungen e, int x, int y, int b) {
       y = this.titel(z, "Adresse des Handy-Servers", x, y);
       this.adresse.zeichnen(z, x, y, b, 15);
       y += 20;
@@ -245,7 +260,10 @@ public final class AnpassenScreen extends Bildschirm {
       String name = HandyMod.zustand().meinName();
       if (!name.isEmpty()) {
          z.text("Angemeldet als " + name, x, y + 4, -6645082);
+         y += 14;
       }
+
+      return y;
    }
 
    private int titel(Zeichner z, String t, int x, int y) {
@@ -325,6 +343,12 @@ public final class AnpassenScreen extends Bildschirm {
       }
 
       return super.mouseClicked(ev, doppelt);
+   }
+
+   @Override
+   public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+      this.rollen = Math.max(0, Math.min(this.rollenMax, this.rollen - (int)Math.round(sy * 14)));
+      return true;
    }
 
    @Override

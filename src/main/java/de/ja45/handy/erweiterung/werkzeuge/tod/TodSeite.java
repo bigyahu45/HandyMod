@@ -12,7 +12,6 @@ import de.ja45.handy.mod.ui.Zeichner;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 
 /** Todes-App: letzter Tod groß mit Richtung, Entfernung und Despawn-Countdown, darunter ältere. */
 public final class TodSeite implements Seite {
@@ -77,12 +76,12 @@ public final class TodSeite implements Seite {
         }
         // Countdown
         int rest = Math.max(0, t.restTicks);
-        boolean geladen = p != null && dim.equals(t.dimension) && Minecraft.getInstance().level.hasChunkAt(new BlockPos(t.x, t.y, t.z));
+        boolean geladen = Tode.laeuft(t);
         float anteil = rest / (float) Tode.DESPAWN_TICKS;
         Bausteine.fortschritt(z, x + 8, y + 58, b - 16, 5, anteil, rest == 0 ? Farben.TEXT_GRAU : anteil < 0.25f ? ROT : 0xFFFF9F0A);
         int s = rest / 20;
         String txt = rest == 0 ? "Items sind vermutlich weg" : "Items noch ca. " + s / 60 + ":" + String.format("%02d", s % 60)
-                + (geladen ? " · läuft" : " · pausiert (nicht geladen)");
+                + (geladen ? " · läuft" : " · pausiert");
         z.text(z.gekuerzt(txt, b - 16), x + 8, y + 67, rest == 0 ? Farben.TEXT_GRAU : Farben.TEXT);
         // Knöpfe
         int kb = (b - 20) / 2;

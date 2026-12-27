@@ -391,7 +391,7 @@ public final class Browser {
         /** „Zurück“ soll nicht auf die leere Seite führen, mit der jeder Tab anfängt, auch wenn die erste Adresse nicht erreichbar war. */
         static void leereSeiteVergessen(Object o) {
             Tab t = (Tab) o;
-            if (t.leereSeite && !laedt(o)) {
+            if (t.leereSeite && t.verbunden) { // nicht auf das Ende des Ladens warten, ein Livestream lädt immer weiter
                 String u = url(o);
                 if (u != null && !u.isEmpty() && !u.equals("about:blank")) {
                     t.leereSeite = false;

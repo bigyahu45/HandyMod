@@ -82,6 +82,7 @@ public final class HandHalter {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) {
+            klickLage = null; // sonst rechnen Klicks dort noch mit der schrägen Lage von eben
             return; // im Inventar zeichnet InventarHandy das Handy flach neben das Inventar
         }
         klickLage = null;

@@ -25,7 +25,7 @@ public final class FreundeSeite implements Seite {
         int y = rolle.beginnen(z, y0);
         Visuals.Daten d = Visuals.daten();
         Zeilen.gruppe(z, x, y, b, 1);
-        Zeilen.schalter(z, rolle, x, y, b, "vis.msgfreunde", "Messenger-Freunde übernehmen", d.messengerFreunde, () -> {
+        Zeilen.schalter(z, rolle, x, y, b, "vis.msgfreunde", "Messenger-Freunde", d.messengerFreunde, () -> {
             d.messengerFreunde = !d.messengerFreunde;
             Visuals.speichern();
         }, null, 8);

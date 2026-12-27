@@ -137,13 +137,15 @@ public final class FarmSeite implements Seite {
         double rate = FarmRechnung.gemessenProStunde(zunahme, dauer);
         Bausteine.karte(z, x, y, b, 58);
         String r = dauer < 20_000 ? "…" : FarmRechnung.zahl(rate);
-        Bausteine.textSkaliert(z, r, x + 8, y + 6, 2f, 0xFF30D158);
+        Bausteine.textSkaliert(z, r, x + 8, y + 6, 2f, zunahme < 0 ? Farben.ROT : 0xFF30D158);
         z.text("Items pro Stunde", x + 8, y + 26, Farben.TEXT_GRAU);
         long s = (jetzt - startZeit) / 1000;
-        z.text("+" + zunahme + " in " + s / 60 + ":" + String.format("%02d", s % 60) + (aktuell < 0 ? " (Truhe zu)" : ""), x + 8, y + 40,
+        z.text((zunahme < 0 ? "" : "+") + zunahme + " in " + s / 60 + ":" + String.format("%02d", s % 60) + (aktuell < 0 ? " (Truhe zu)" : ""), x + 8, y + 40,
                 Farben.TEXT);
         y += 64;
-        if (dauer >= 20_000 && item != null) {
+        if (zunahme < 0) {
+            y = Bausteine.absatz(z, "Es werden weniger. Leg während der Messung nichts weg.", x + 2, y, b - 4, Farben.TEXT_GRAU) + 4;
+        } else if (dauer >= 20_000 && item != null) {
             int st = new ItemStack(item).getMaxStackSize();
             y = Bausteine.absatz(z, "≈ " + Bauliste.stacks((int) Math.round(rate), st) + " pro Stunde · " + FarmRechnung.zahl(rate * 24)
                     + " pro Tag (24 h)", x + 2, y, b - 4, Farben.TEXT_GRAU) + 4;

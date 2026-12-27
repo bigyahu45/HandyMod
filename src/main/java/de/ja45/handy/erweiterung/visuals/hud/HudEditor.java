@@ -163,12 +163,7 @@ public final class HudEditor extends Bildschirm {
                 return true;
             }
             if (mx >= w / 2.0 + 4 && mx < w / 2.0 + 92) {
-                if (fragtReset) {
-                    Visuals.hudZuruecksetzen();
-                    fragtReset = false;
-                } else {
-                    fragtReset = true;
-                }
+                zuruecksetzen();
                 return true;
             }
         }
@@ -265,10 +260,18 @@ public final class HudEditor extends Bildschirm {
         Visuals.spaeterSpeichern();
     }
 
+    /** Knopf oder Taste R: erst nachfragen, beim zweiten Mal alle Plätze zurücksetzen. */
+    private void zuruecksetzen() {
+        if (fragtReset) {
+            Visuals.hudZuruecksetzen();
+        }
+        fragtReset = !fragtReset;
+    }
+
     @Override
     public boolean keyPressed(KeyEvent ev) {
         if (ev.key() == InputConstants.KEY_R) {
-            Visuals.hudZuruecksetzen();
+            zuruecksetzen();
             return true;
         }
         return super.keyPressed(ev);

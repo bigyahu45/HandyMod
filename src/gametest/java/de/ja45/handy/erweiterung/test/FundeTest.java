@@ -1,11 +1,13 @@
 package de.ja45.handy.erweiterung.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.ja45.handy.erweiterung.hand.InventarHandy;
 import de.ja45.handy.erweiterung.integration.ErweiterungsApps;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
 import de.ja45.handy.erweiterung.mitteilungen.Mitteilungen;
 import de.ja45.handy.erweiterung.mitteilungen.Zentrale;
 import de.ja45.handy.erweiterung.mixin.HandyAnzeigeZugriff;
+import de.ja45.handy.erweiterung.mixin.RezeptbuchZugriff;
 import de.ja45.handy.erweiterung.musik.Musik;
 import de.ja45.handy.erweiterung.spass.Haustier;
 import de.ja45.handy.erweiterung.spass.MobRadar;
@@ -26,7 +28,23 @@ import de.ja45.handy.erweiterung.taschenlampe.Taschenlampe;
 import de.ja45.handy.erweiterung.ui.AppWechsel;
 import de.ja45.handy.erweiterung.ui.AppWechslerSeite;
 import de.ja45.handy.erweiterung.ui.NeueStartSeite;
+import de.ja45.handy.erweiterung.visuals.Visuals;
+import de.ja45.handy.erweiterung.visuals.ui.FreundeSeite;
+import de.ja45.handy.erweiterung.visuals.ui.ModulSeite;
+import de.ja45.handy.erweiterung.visuals.ui.ProfileSeite;
+import de.ja45.handy.erweiterung.werkzeuge.bauliste.Bauliste;
+import de.ja45.handy.erweiterung.werkzeuge.bauliste.BaulisteSeite;
+import de.ja45.handy.erweiterung.werkzeuge.bauliste.ItemWahlSeite;
+import de.ja45.handy.erweiterung.werkzeuge.farm.FarmSeite;
+import de.ja45.handy.erweiterung.werkzeuge.karte.Karte;
+import de.ja45.handy.erweiterung.werkzeuge.karte.KarteSeite;
+import de.ja45.handy.erweiterung.werkzeuge.notizen.Notizen;
+import de.ja45.handy.erweiterung.werkzeuge.notizen.NotizenSeite;
 import de.ja45.handy.erweiterung.werkzeuge.rechner.RechnerSeite;
+import de.ja45.handy.erweiterung.werkzeuge.rezepte.RezeptSeite;
+import de.ja45.handy.erweiterung.werkzeuge.rezepte.Rezepte;
+import de.ja45.handy.erweiterung.werkzeuge.tod.TodSeite;
+import de.ja45.handy.erweiterung.werkzeuge.tod.Tode;
 import de.ja45.handy.erweiterung.werkzeuge.uhr.Uhr;
 import de.ja45.handy.erweiterung.werkzeuge.uhr.UhrSeite;
 import de.ja45.handy.erweiterung.werkzeuge.zeit.WetterSeite;
@@ -55,6 +73,11 @@ import java.util.function.BiConsumer;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.LevelResource;
 
 /** Was beim Ausprobieren aller Apps aufgefallen ist, damit es nicht wiederkommt. */
 @SuppressWarnings("UnstableApiUsage")
@@ -261,7 +284,9 @@ final class FundeTest {
 
     /** Einzelspiele mit echter Maus: Klick, Rechtsklick, Ziehen, Pause in der App-Übersicht, Weiterspielen. */
     static void spiele(ClientGameTestContext ctx, BiConsumer<String, Boolean> pruefen) {
+        String bedienen = ctx.computeOnClient(mc -> HandyMod.einstellungen().bedienen);
         ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().bedienen = "umschalten"; // sonst ist die Maus ohne gehaltene Alt-Taste gleich wieder weg
             if (!HandyMod.anzeige().offen()) {
                 HandyMod.anzeige().umschalten();
             }
@@ -326,6 +351,7 @@ final class FundeTest {
         // Snake: Tipp aufs Feld startet, Übersicht macht Pause, Leertaste geht weiter
         ctx.runOnClient(mc -> {
             SnakeSeite.spiel().neuStarten();
+            HandyMod.anzeige().home();
             HandyIntegration.oeffnen(new SnakeSeite());
         });
         ctx.waitTicks(4);
@@ -396,10 +422,254 @@ final class FundeTest {
         ctx.takeScreenshot("funde_30_radar");
         ctx.runOnClient(mc -> {
             mc.gui.setScreen(null);
+            HandyMod.einstellungen().bedienen = bedienen;
             HandyMod.anzeige().home();
             AppWechsel.alleSchliessen();
         });
         ctx.waitTicks(4);
+    }
+
+    /** Karte und Werkzeuge: Pfeil, Todes-Countdown, Mengen und Texte, die aufs Handy passen müssen. */
+    static void werkzeuge(ClientGameTestContext ctx, TestSingleplayerContext welt, BiConsumer<String, Boolean> pruefen) {
+        for (String app : List.of("karte", "bauliste", "farm", "tod", "notizen", "rezepte", "radar", "visuals")) {
+            ctx.runOnClient(mc -> ErweiterungsApps.installationen().sofortInstallieren(app));
+        }
+        // Karte: der Spielerpfeil zeigt schräg nach unten links
+        ctx.runOnClient(mc -> {
+            mc.player.setYRot(30);
+            HandyIntegration.oeffnen(new KarteSeite());
+        });
+        ctx.waitTicks(20);
+        ctx.takeScreenshot("funde_31_karte");
+        pruefen.accept("Karte: Einzelspielerwelt nach Ordner getrennt (" + ctx.computeOnClient(mc -> Karte.welt() + " / " + Karte.weltName()) + ")",
+                ctx.computeOnClient(mc -> Karte.welt().equals("Einzelspieler: " + mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT)
+                        .toAbsolutePath().normalize().getFileName()) && Karte.weltName().endsWith(mc.getSingleplayerServer().getWorldData().getLevelName())));
+
+        // Todes-App: nah dran läuft der Countdown, außerhalb der Simulationsdistanz steht er
+        ctx.runOnClient(mc -> {
+            Tode.tode().forEach(Tode::entfernen);
+            Tode.testMerken();
+            Tode.testMerken();
+            Tode.tode().get(1).x += 5000;
+            HandyIntegration.oeffnen(new TodSeite());
+        });
+        ctx.waitTicks(40);
+        ctx.takeScreenshot("funde_32_tod");
+        int[] rest = ctx.computeOnClient(mc -> Tode.tode().stream().sorted(java.util.Comparator.comparingInt(t -> t.x)).mapToInt(t -> t.restTicks).toArray());
+        pruefen.accept("Todes-App: Countdown läuft nur in der Nähe (" + rest[0] + ", " + rest[1] + ")", rest[0] < Tode.DESPAWN_TICKS && rest[1] == Tode.DESPAWN_TICKS);
+        ctx.runOnClient(mc -> Tode.tode().forEach(Tode::entfernen));
+
+        // Farm: weniger als am Anfang
+        welt.getServer().runCommand("give @a minecraft:kelp 20");
+        ctx.waitTicks(8);
+        ctx.runOnClient(mc -> {
+            FarmSeite.testMessung(Items.KELP, false);
+            FarmSeite.tab(0);
+            HandyIntegration.oeffnen(new FarmSeite());
+        });
+        welt.getServer().runCommand("clear @a minecraft:kelp 12");
+        ctx.waitTicks(8);
+        ctx.takeScreenshot("funde_33_farm");
+        welt.getServer().runCommand("clear @a minecraft:kelp");
+
+        // Bauliste: langer Name, kleine Stapel, große Mengen, drei gleich breite Vorgaben
+        welt.getServer().runCommand("give @a minecraft:egg 5");
+        Bauliste.Projekt burg = ctx.computeOnClient(mc -> {
+            Bauliste.Projekt p = Bauliste.neu("Burg am See");
+            Bauliste.hinzufuegen(p, Items.POLISHED_BLACKSTONE_BRICK_STAIRS, 1728);
+            Bauliste.hinzufuegen(p, Items.EGG, 80);
+            Bauliste.hinzufuegen(p, Items.MILK_BUCKET, 3);
+            Bauliste.hinzufuegen(p, Items.STONE, 99999);
+            HandyIntegration.oeffnen(new BaulisteSeite(p));
+            return p;
+        });
+        ctx.waitTicks(8);
+        ctx.takeScreenshot("funde_34_bauliste");
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new ItemWahlSeite(true, (i, n) -> {
+        }).testWaehlen(Items.STONE)));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_35_menge");
+        welt.getServer().runCommand("clear @a minecraft:egg");
+
+        // Notizen: „Löschen“ liegt frei über Home-Balken und App-Übersicht
+        Notizen.Notiz notiz = ctx.computeOnClient(mc -> {
+            Notizen.Notiz n = Notizen.neu("Turm", "Einkaufsliste");
+            HandyIntegration.oeffnen(new NotizenSeite(n));
+            return n;
+        });
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_36_notizen");
+
+        // Rezepte: 2×2 im 3×3-Gitter
+        welt.getServer().runCommand("recipe give @a *");
+        ctx.waitTicks(40);
+        boolean bank = ctx.computeOnClient(mc -> {
+            Rezepte.neuLaden();
+            var r = Rezepte.alle().stream().filter(e -> e.ergebnis().is(Items.CRAFTING_TABLE)).findFirst();
+            r.ifPresent(e -> HandyIntegration.oeffnen(new RezeptSeite(e)));
+            return r.isPresent();
+        });
+        ctx.waitTicks(6);
+        ctx.takeScreenshot("funde_37_werkbank");
+        pruefen.accept("Rezepte: Werkbank gefunden", bank);
+
+        // Radar: Rüstungsständer sind keine Mobs
+        int mobs = ctx.computeOnClient(mc -> MobRadar.testAnzahl(16));
+        welt.getServer().runCommand("execute at @p run summon minecraft:armor_stand ~2 ~ ~2 {Tags:[\"funde\"],NoGravity:1b}");
+        ctx.waitTicks(10);
+        int danach = ctx.computeOnClient(mc -> MobRadar.testAnzahl(16));
+        pruefen.accept("Radar: Rüstungsständer zählt nicht mit (" + mobs + " → " + danach + ")", danach <= mobs);
+        welt.getServer().runCommand("kill @e[tag=funde]");
+
+        // Visuals: Texte passen, das eigene HUD liegt nicht auf dem offenen Handy
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new ProfileSeite()));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_38_profile");
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new ModulSeite(Visuals.modul("watermark"))));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_39_modul");
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new FreundeSeite()));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_40_freunde");
+        boolean an = ctx.computeOnClient(mc -> Visuals.an("watermark"));
+        double[] platz = ctx.computeOnClient(mc -> {
+            var p = Visuals.hud("watermark");
+            double[] alt = {p.x, p.y};
+            var s = HandyMod.anzeige().bildschirm();
+            p.x = (s.x() + 10.0) / mc.getWindow().getGuiScaledWidth();
+            p.y = (s.y() + s.h() / 2.0) / mc.getWindow().getGuiScaledHeight();
+            Visuals.setzenAn("watermark", true);
+            return alt;
+        });
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_41_hud_offen");
+        ctx.runOnClient(mc -> HandyMod.anzeige().schliessen());
+        ctx.waitTicks(20);
+        ctx.takeScreenshot("funde_42_hud_zu");
+        ctx.runOnClient(mc -> {
+            Visuals.hud("watermark").x = platz[0];
+            Visuals.hud("watermark").y = platz[1];
+            Visuals.setzenAn("watermark", an);
+            Bauliste.projekte().remove(burg);
+            Notizen.alle().remove(notiz);
+            HandyMod.anzeige().umschalten();
+            HandyMod.anzeige().home();
+            AppWechsel.alleSchliessen();
+        });
+        ctx.waitTicks(8);
+    }
+
+    /** Handy in der Hand und im Inventar, eigenes HUD, eigene Zeit, Taschenlampe, kleines Fenster. */
+    static void hand(ClientGameTestContext ctx, TestSingleplayerContext welt, BiConsumer<String, Boolean> pruefen) {
+        String[] vorher = ctx.computeOnClient(mc -> new String[] {HandyMod.einstellungen().modell, HandyMod.einstellungen().position});
+        float groesse = ctx.computeOnClient(mc -> HandyMod.einstellungen().groesse);
+        ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().modell = "insel";
+            HandyMod.einstellungen().position = "links";
+            HandyMod.einstellungen().groesse = 1;
+            mc.gui.setScreen(null);
+            if (!HandyMod.anzeige().offen()) {
+                HandyMod.anzeige().umschalten();
+            }
+            HandyIntegration.oeffnen(new EinstellungenSeite());
+        });
+        ctx.waitTicks(30); // liegt jetzt schräg in der Hand
+        ctx.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
+        ctx.waitTicks(6);
+        int[] zurueck = ctx.computeOnClient(mc -> ((HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$ziele().stream()
+                .filter(k -> k.y() > 12 && k.y() < 50 && k.x() < 50).map(k -> new int[] {k.x() + k.b() / 2, k.y() + k.h() / 2}).findFirst().orElse(new int[2]));
+        klick(ctx, zurueck[0], zurueck[1], false);
+        pruefen.accept("Inventar: Klick auf „Zurück“ trifft, auch wenn das Handy vorher schräg lag",
+                ctx.computeOnClient(mc -> !(HandyMod.anzeige().aktuelle() instanceof EinstellungenSeite)));
+        int[] gross = ctx.computeOnClient(mc -> InventarHandy.lage());
+
+        // Rezeptbuch aufklappen: Das Handy weicht aus
+        int[] inv = ctx.computeOnClient(mc -> {
+            var c = (InventarHandy.ContainerZugriff) mc.gui.screen();
+            return new int[] {c.handyErweiterung$links(), c.handyErweiterung$breite(), mc.gui.screen().width, mc.getWindow().getGuiScale()};
+        });
+        ctx.runOnClient(mc -> buch(mc).toggleVisibility());
+        ctx.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))); // rückt beim Öffnen neben das Buch
+        ctx.waitTicks(6);
+        ctx.takeScreenshot("funde_43_rezeptbuch");
+        int[] lage = ctx.computeOnClient(mc -> InventarHandy.lage());
+        int links = ctx.computeOnClient(mc -> ((InventarHandy.ContainerZugriff) mc.gui.screen()).handyErweiterung$links());
+        pruefen.accept("Inventar: das Handy verdeckt das offene Rezeptbuch nicht (Handy " + lage[0] + "–" + (lage[0] + lage[2]) + ", Buch " + (links - 177) + "–" + links + ")",
+                ctx.computeOnClient(mc -> buch(mc).isVisible()) && (lage[0] >= links + inv[1] || lage[0] + lage[2] <= links - 177));
+        ctx.runOnClient(mc -> buch(mc).toggleVisibility());
+
+        // Effekte rechts neben dem Inventar
+        welt.getServer().runCommand("effect give @a minecraft:speed 60 1");
+        ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().position = "rechts";
+            mc.gui.setScreen(new InventoryScreen(mc.player));
+        });
+        ctx.waitTicks(8);
+        ctx.takeScreenshot("funde_44_effekte");
+        int[] neben = ctx.computeOnClient(mc -> InventarHandy.lage());
+        pruefen.accept("Inventar: das Handy verdeckt die Effekte nicht (Handy ab " + neben[0] + ")", neben[0] + neben[2] <= inv[0] || neben[0] >= inv[0] + inv[1] + 34);
+        welt.getServer().runCommand("effect clear @a");
+        ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().modell = "mini";
+            HandyMod.einstellungen().groesse = 0.7f;
+        });
+        ctx.waitTicks(6);
+        ctx.takeScreenshot("funde_45_mini");
+        int[] klein = ctx.computeOnClient(mc -> InventarHandy.lage());
+        pruefen.accept("Inventar: Größe und Modell wirken auch hier (" + gross[3] + " → " + klein[3] + ")", klein[3] < gross[3] * 0.8);
+
+        // Handy anpassen im kleinen Fenster: Alles ist mit dem Mausrad zu erreichen
+        int[] fenster = ctx.computeOnClient(mc -> new int[] {mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight()});
+        ctx.getInput().resizeWindow(854, 480);
+        ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().modell = "insel";
+            HandyMod.einstellungen().groesse = 1;
+            mc.gui.setScreen(new AnpassenScreen(null));
+        });
+        ctx.waitTicks(8);
+        ctx.takeScreenshot("funde_46_anpassen_klein");
+        ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(300, 150, 0, -20));
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("funde_47_anpassen_gerollt");
+        ctx.getInput().resizeWindow(fenster[0], fenster[1]);
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+        ctx.waitTicks(8);
+
+        // Eigene Zeit gilt nur für den Himmel; Taschenlampe beleuchtet auch Wesen
+        welt.getServer().runCommand("time set midnight");
+        welt.getServer().runCommand("execute as @p at @s rotated ~ 0 positioned ^ ^ ^5 run summon minecraft:cow ~ ~ ~ {NoAI:1b,Tags:[\"funde\"]}");
+        ctx.waitTicks(20);
+        boolean zeitAn = ctx.computeOnClient(mc -> Visuals.an("zeit"));
+        ctx.runOnClient(mc -> Visuals.setzenAn("zeit", true));
+        long[] zeiten = ctx.computeOnClient(mc -> new long[] {Visuals.weltZeit(mc.level) % 24000, mc.level.getOverworldClockTime() % 24000});
+        pruefen.accept("Eigene Zeit: Uhr und Wetter im Handy zeigen die echte (" + zeiten[0] + ", Himmel " + zeiten[1] + ")",
+                zeiten[0] >= 18000 && zeiten[0] < 19000 && zeiten[1] != zeiten[0]);
+        ctx.runOnClient(mc -> {
+            Visuals.setzenAn("zeit", zeitAn);
+            HandyMod.anzeige().schliessen();
+            mc.player.setXRot(8);
+        });
+        ctx.waitTicks(20);
+        ctx.takeScreenshot("funde_48_kuh_dunkel");
+        ctx.runOnClient(mc -> Taschenlampe.setzen(true));
+        ctx.waitTicks(30);
+        ctx.takeScreenshot("funde_49_kuh_licht");
+        ctx.runOnClient(mc -> Taschenlampe.setzen(false));
+        welt.getServer().runCommand("kill @e[tag=funde]");
+        welt.getServer().runCommand("time set noon");
+        ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().modell = vorher[0];
+            HandyMod.einstellungen().position = vorher[1];
+            HandyMod.einstellungen().groesse = groesse;
+            HandyMod.anzeige().umschalten();
+            HandyMod.anzeige().home();
+            AppWechsel.alleSchliessen();
+        });
+        ctx.waitTicks(10);
+    }
+
+    private static RecipeBookComponent<?> buch(Minecraft mc) {
+        return ((RezeptbuchZugriff) mc.gui.screen()).handyErweiterung$buch();
     }
 
     private static int belegt(BlockBlastSpiel s, int zeileVon, int zeileBis, int spalteVon, int spalteBis) {

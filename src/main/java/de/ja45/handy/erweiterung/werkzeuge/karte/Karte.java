@@ -1,11 +1,17 @@
 package de.ja45.handy.erweiterung.werkzeuge.karte;
 
 import de.ja45.handy.erweiterung.storage.JsonDatei;
+import java.io.IOException;
+import java.lang.ref.WeakReference;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
 
 /** Wegpunkte speichern und die aktuelle Welt bzw. den Server bestimmen. */
 public final class Karte {
@@ -20,6 +26,7 @@ public final class Karte {
     public static void initialisieren(Path ordner) {
         datei = new JsonDatei<>(ordner.resolve("wegpunkte.json"), WegpunktDaten.class, WegpunktDaten::new);
         daten = datei.laden().pruefen();
+        speichern(); // merkt sich beim ersten Mal, seit wann Welten nach Ordnern getrennt sind
     }
 
     public static void speichern() {
@@ -28,17 +35,54 @@ public final class Karte {
         }
     }
 
-    /** Schlüssel der aktuellen Welt: Serveradresse oder Name der Einzelspielerwelt. */
+    /** Einzelspielerwelt, für die {@link #ordner} und {@link #name} gelten. */
+    private static WeakReference<MinecraftServer> einzel = new WeakReference<>(null);
+    private static String ordner;
+    private static String name;
+    private static long erstellt;
+
+    /** Schlüssel der aktuellen Welt: Serveradresse oder Ordner der Einzelspielerwelt (zwei Welten können gleich heißen). */
     public static String welt() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getSingleplayerServer() != null) {
-            return "Einzelspieler: " + mc.getSingleplayerServer().getWorldData().getLevelName();
+        MinecraftServer eigener = mc.getSingleplayerServer();
+        if (eigener != null) {
+            if (einzel.get() != eigener) {
+                einzelspieler(eigener);
+            }
+            return ordner;
         }
         ServerData s = mc.getCurrentServer();
         if (s != null && s.ip != null) {
             return "Server: " + s.ip.toLowerCase(java.util.Locale.ROOT);
         }
         return "Unbekannt";
+    }
+
+    private static void einzelspieler(MinecraftServer s) {
+        Path p = s.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        ordner = "Einzelspieler: " + p.getFileName();
+        name = "Einzelspieler: " + s.getWorldData().getLevelName();
+        try {
+            erstellt = Files.readAttributes(p, BasicFileAttributes.class).creationTime().toMillis();
+        } catch (IOException e) {
+            erstellt = System.currentTimeMillis();
+        }
+        einzel = new WeakReference<>(s);
+        if (daten.uebernehmen(name, ordner, erstellt)) {
+            speichern();
+        }
+    }
+
+    /** Name der aktuellen Welt zum Anzeigen. */
+    public static String weltName() {
+        String w = welt();
+        return w.equals(ordner) && Minecraft.getInstance().getSingleplayerServer() != null ? name : w;
+    }
+
+    /** Gehört ein Eintrag mit diesem Schlüssel aus dieser Zeit zur aktuellen Welt? Früher galt der Name der Welt. */
+    public static boolean hier(String schluessel, long zeit) {
+        return schluessel.equals(welt()) || Minecraft.getInstance().getSingleplayerServer() != null && schluessel.equals(name)
+                && daten.alteWelt(erstellt) && zeit < daten.seitOrdner;
     }
 
     public static String dimension() {

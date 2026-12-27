@@ -128,7 +128,7 @@ public final class Visuals {
         neu(new Modul("handposition", "Hand-Position", "Hand und Item verschieben und vergrößern.", Kategorie.HAND, false, false,
                 regler("x", "Links/Rechts", -1, 1, 0.05, 0, ""), regler("y", "Höhe", -1, 1, 0.05, 0, ""),
                 regler("z", "Abstand", -1, 1, 0.05, 0, ""), regler("groesse", "Größe", 0.3, 1.5, 0.05, 1, "")));
-        neu(new Modul("schwung", "Schwung-Animation", "Wie die Hand beim Schlagen schwingt.", Kategorie.HAND, false, false,
+        neu(new Modul("schwung", "Schwung", "Wie die Hand beim Schlagen schwingt.", Kategorie.HAND, false, false,
                 auswahl("stil", "Stil", 0, "Normal", "Weich", "Stich", "Ohne Ausholen"),
                 regler("tempo", "Tempo", 0.3, 2, 0.05, 1, "×")));
         neu(new Modul("blockrahmen", "Blockrahmen", "Eigener Rahmen um den Block, auf den du schaust.", Kategorie.HAND, false, false,
@@ -245,6 +245,27 @@ public final class Visuals {
     public static void initialisieren(Path ordner) {
         datei = new JsonDatei<>(ordner.resolve("visuals.json"), Daten.class, Daten::new);
         daten = datei.laden().pruefen();
+        HudPos combo = daten.hud.get("combo");
+        if (combo != null && combo.x == 0.47 && combo.y == 0.62) {
+            daten.hud.remove("combo"); // nie verschoben: Der alte Platz lag halb unter dem Target HUD
+        }
+    }
+
+    private static boolean echteZeit;
+
+    /** Tageszeit der Welt, auch wenn „Eigene Zeit“ am Himmel eine andere zeigt: für Uhr, Wecker und Wetter im Handy. */
+    public static long weltZeit(net.minecraft.client.multiplayer.ClientLevel level) {
+        echteZeit = true;
+        try {
+            return level.getOverworldClockTime();
+        } finally {
+            echteZeit = false;
+        }
+    }
+
+    /** Zeigt der Himmel gerade die eigene Zeit? */
+    public static boolean eigeneZeit() {
+        return !echteZeit && an("zeit");
     }
 
     public static Daten daten() {
@@ -408,7 +429,7 @@ public final class Visuals {
             Map.entry("keystrokes", new double[] {0.005, 0.62}),
             Map.entry("spielerinfo", new double[] {0.005, 0.12}),
             Map.entry("inventar", new double[] {0.72, 0.62}),
-            Map.entry("combo", new double[] {0.47, 0.62}),
+            Map.entry("combo", new double[] {0.34, 0.55}),
             Map.entry("scoreboard", new double[] {0, 0}),
             Map.entry("bossleiste", new double[] {0, 0}));
 

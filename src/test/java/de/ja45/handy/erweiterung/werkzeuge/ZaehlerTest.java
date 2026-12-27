@@ -26,6 +26,6 @@ class ZaehlerTest {
         assertEquals(11, Zaehler.summe());
         Zaehler.entfernen(a);
         assertEquals("Zelle 2", Zaehler.zellen().get(0).name);
-        assertEquals("Zelle 2", Zaehler.neu().name, "neue Zelle heißt nach ihrer Nummer");
+        assertEquals("Zelle 3", Zaehler.neu().name, "ein vergebener Name kommt nicht doppelt");
     }
 }

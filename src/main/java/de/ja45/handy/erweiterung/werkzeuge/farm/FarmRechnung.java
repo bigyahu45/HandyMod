@@ -49,7 +49,7 @@ public final class FarmRechnung {
     }
 
     public static String zahl(double v) {
-        if (v >= 100) {
+        if (Math.abs(v) >= 100) {
             return String.valueOf(Math.round(v));
         }
         return String.format(java.util.Locale.GERMAN, "%.1f", v);
