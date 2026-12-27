@@ -628,6 +628,8 @@ final class FundeTest {
         });
         ctx.waitTicks(8);
         ctx.takeScreenshot("funde_46_anpassen_klein");
+        ctx.getInput().setCursorPos(280 * 2, 39 * 2); // Reiter „Tasten“
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(300, 150, 0, -20));
         ctx.waitTicks(3);
         ctx.takeScreenshot("funde_47_anpassen_gerollt");

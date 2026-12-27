@@ -2,6 +2,7 @@ package de.ja45.handy.mod.ui;
 
 import com.mojang.blaze3d.Blaze3D;
 import de.ja45.handy.erweiterung.hand.Schirmecken;
+import de.ja45.handy.erweiterung.ui.Bausteine;
 import de.ja45.handy.mod.Tastatur;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.ja45.handy.kern.Tonliste;
@@ -166,8 +167,9 @@ public final class AnpassenScreen extends Bildschirm {
          cx = this.chip(z, cx, y, p[1], p[0].equals(e.position), () -> e.position = p[0]) + 4;
       }
 
-      z.text("Wippen beim Laufen", cx + 10, y + 4, -1);
-      z.schalter(cx + 14 + this.font.width("Wippen beim Laufen"), y + 2, e.wippen, () -> e.wippen = !e.wippen);
+      String wippen = Bausteine.passend(z, x + b - cx - 34, "Wippen beim Laufen", "Wippen");
+      z.text(wippen, cx + 10, y + 4, -1);
+      z.schalter(cx + 14 + this.font.width(wippen), y + 2, e.wippen, () -> e.wippen = !e.wippen);
       y += 22;
       y = this.titel(z, "Hintergrund", x, y);
       List<String> hg = Hintergruende.verfuegbar();

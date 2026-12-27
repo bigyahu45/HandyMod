@@ -23,7 +23,8 @@ public final class Neuigkeiten {
                     new Punkt("app_tiktok", "TikTok füllt das Handy", "Die Seitenleiste ist weg, das Bild ist nicht mehr verschoben."),
                     new Punkt("app_tiktok", "Lautstärke bei TikTok", "Oben links auf den Lautsprecher tippen. Ist die App zu, kommt kein Ton mehr."),
                     new Punkt("app_einstellungen", "Schärferes Bild", "Glatte Schrift und feinere Kanten auf dem ganzen Handy. Abschalten: Einstellungen, Größe & Bild."),
-                    new Punkt("app_messenger", "Kein Ruckeln mehr", "Das Handy braucht nur noch einen Bruchteil der Rechenzeit, auch in Videoanrufen."))),
+                    new Punkt("app_messenger", "Kein Ruckeln mehr", "Das Handy braucht nur noch einen Bruchteil der Rechenzeit, auch in Videoanrufen."),
+                    new Punkt("app_appstore", "Viele Fehler weg", "Jede App wurde ausprobiert. Klicks im Inventar treffen, Spiele pausieren, die Taschenlampe beleuchtet auch Tiere."))),
             new Ausgabe("0.21.0", "YouTube und Twitch", List.of(
                     new Punkt("app_youtube", "YouTube als App", "Liegt schon auf deinem Startbildschirm: Videos, Shorts, Livestreams, Abos und Kommentare, mit deinem Konto."),
                     new Punkt("app_twitch", "Twitch als App", "Streams mit Chat, Aufzeichnungen, Clips und deine gefolgten Kanäle."),

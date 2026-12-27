@@ -126,9 +126,10 @@ public final class RezeptSeite implements Seite {
             }
             ItemStack s = bild.get(p.schluessel());
             ItemZeichnen.item(z, s, x + 5, zy + 3, 16);
-            String name = s.getHoverName().getString() + (p.schluessel().endsWith("*") ? " (o. ä.)" : "");
-            z.text(z.gekuerzt(name, b - 90), x + 26, zy + 7, Farben.TEXT);
-            z.textRechts(Bedarf.menge(p.anzahl(), s.getMaxStackSize()), x + b - 6, zy + 7, Farben.TEXT_GRAU);
+            String name = s.getHoverName().getString();
+            String menge = Bedarf.menge(p.anzahl(), s.getMaxStackSize());
+            z.text(Bausteine.passend(z, b - 40 - z.font.width(menge), name + (p.schluessel().endsWith("*") ? " (o. ä.)" : ""), name), x + 26, zy + 7, Farben.TEXT);
+            z.textRechts(menge, x + b - 6, zy + 7, Farben.TEXT_GRAU);
         }
         y += Math.max(1, posten.size()) * h + 6;
         if (r.art() == RezeptEintrag.Art.OFEN) {

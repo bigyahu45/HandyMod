@@ -356,7 +356,7 @@ Ein echter Webbrowser auf Chromium-Basis, direkt im Handy – **in der HandyMod-
 ## Neue Werkzeuge (0.6)
 - **Bauliste:** Projekte mit Items und Mengen; was im Inventar ist, wird automatisch abgehakt (mit Stacks/Shulker-Anzeige).
 - **Farm-Rechner:** Ertrag messen (Inventar oder offene Truhe), Zuckerrohr/Kaktus/Bambus/Seetang aus dem Random Tick berechnen, eigene Farm durchrechnen.
-- **Todes-App:** speichert jeden Tod mit Ort, zeigt Richtung und Entfernung, Item-Timer (5 Min., läuft nur bei geladenem Bereich), „Als Ziel“ für die Karte.
+- **Todes-App:** speichert jeden Tod mit Ort, zeigt Richtung und Entfernung, Item-Timer (5 Min., läuft wie im Spiel nur, solange du in der Nähe bist), „Als Ziel“ für die Karte.
 - **Notizen:** mehrzeiliger Notizblock, Text aus einem Buch in der Hand oder vom angeschauten Schild übernehmen.
 - **Server-Info:** Ping, Spieler, TPS-Schätzung mit Verlauf, Online-Zeit.
 
@@ -429,7 +429,7 @@ Lange drücken → Bearbeiten-Modus. Eine App antippen (sie wird hervorgehoben),
 
 - Minikarte von oben (48 × 48 Punkte) aus den Chunks, die der Client geladen hat – Farben wie auf einer Minecraft-Karte, mit Höhenschattierung. Zoom 1/2/4/8 Blöcke pro Punkt (Mausrad oder −/+). Im Nether wird unter der Decke gesucht.
 - Koordinaten, Blickrichtung und die passende Nether-/Oberwelt-Position (÷8 / ×8).
-- Wegpunkte mit Name und Farbe, eines davon als Ziel mit Richtungspfeil und Entfernung. Gespeichert in `wegpunkte.json`, getrennt nach Einzelspielerwelt bzw. Serveradresse.
+- Wegpunkte mit Name und Farbe, eines davon als Ziel mit Richtungspfeil und Entfernung. Gespeichert in `wegpunkte.json`, getrennt nach Einzelspielerwelt (Ordner der Welt) bzw. Serveradresse.
 - Grenze: Was nicht geladen ist, kann die Karte nicht zeigen (schwarz).
 
 ## Rezepte
@@ -483,7 +483,7 @@ Lange drücken → Bearbeiten-Modus. Eine App antippen (sie wird hervorgehoben),
 - Das Handy liegt räumlich in der Hand: echte Perspektive (zur Bildmitte gedreht, oben leicht nach hinten gekippt), mit sichtbarer Gehäusekante. Dafür wird es zuerst flach in ein eigenes Bild gezeichnet und dann als 3D-Fläche angezeigt – Listen und Apps bleiben sauber zugeschnitten.
 - Es bewegt sich: beim Umsehen hängt es kurz hinterher und schwingt zurück, beim Laufen wippt es, im Stand „atmet“ es leicht.
 - Gehalten von einem echten Block-Arm in 3D (4×12×4 Skin-Pixel mit Ärmel-Schicht, auch Alex-Arme), in derselben Perspektive wie das Handy. Links/Mitte = linke Hand, rechts = rechte Hand. Die haltende Hand zeigt solange kein Item (z. B. Totem in der Zweithand).
-- **Im Inventar** (auch Truhen, Werkbank, Öfen …): Ist das Handy offen, steht es flach neben dem Inventar und lässt sich mit der Maus bedienen (Linksklick tippen, Rechtsklick zurück, Mausrad scrollen, Schreiben). Die Handy-Taste öffnet und schließt es auch dort.
+- **Im Inventar** (auch Truhen, Werkbank, Öfen …): Ist das Handy offen, steht es flach neben dem Inventar, weicht Rezeptbuch und Effekten aus und lässt sich mit der Maus bedienen (Linksklick tippen, Rechtsklick zurück, Mausrad scrollen, Schreiben). Die Handy-Taste öffnet und schließt es auch dort.
 - Beim Bedienen dreht es sich flach zum Spieler und wird direkt gezeichnet – jede Tippfläche stimmt genau.
 - Ein-/ausschalten: `/handyhand`, `/handyhand an`, `/handyhand aus` (gespeichert in `hand.json`).
 

@@ -41,6 +41,8 @@ Alle Funktionen mit Einzelheiten: **[docs/FUNKTIONEN.md](docs/FUNKTIONEN.md)**. 
 - **Schärferes Handy:** glatte Schrift und doppelt so feine Kanten. Beides lässt sich unter Einstellungen → Größe & Bild abschalten.
 - **Weniger Ruckeln:** Das Handy zeichnet deutlich schneller, auch im Videoanruf.
 - **Minecraft 26.3 und 26.4**, die Datei für 26.4 läuft auch auf 26.4.1.
+- **Alles einmal ausprobiert:** Jede App wurde im Spiel durchgetestet, dabei sind über 70 kleine Fehler verschwunden. Klicks aufs Handy im
+  Inventar treffen jetzt, das Handy weicht dort Rezeptbuch und Effekten aus, Einzelspiele pausieren, und die Taschenlampe beleuchtet auch Wesen.
 - **Behoben:** weiße Videos unter Linux mit NVIDIA-Karte, ein Grafikabsturz unter Vulkan mit AMD-Karten.
 
 ## Neu in 0.21.0
