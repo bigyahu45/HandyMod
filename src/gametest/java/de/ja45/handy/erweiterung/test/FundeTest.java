@@ -498,14 +498,16 @@ final class FundeTest {
         ctx.takeScreenshot("funde_35_menge");
         welt.getServer().runCommand("clear @a minecraft:egg");
 
-        // Karte: weit draußen passen die Koordinaten in die Zeile (nur für ein Bild dort, der Server merkt davon nichts)
+        // Karte: weit draußen passen die Koordinaten in die Zeile. Der Server muss selbst teleportieren: Bei einem Schritt
+        // dorthin prüft er jeden Block dazwischen und bleibt hängen
         double[] ort = ctx.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ()});
+        welt.getServer().runCommand("execute as @a at @s run tp @s -29999983.5 319 -29999983.5");
+        ctx.waitTicks(20);
         ctx.runOnClient(mc -> HandyIntegration.oeffnen(new KarteSeite()));
         ctx.waitTicks(4);
-        ctx.runOnClient(mc -> mc.player.setPos(-29_999_983.5, 319, -29_999_983.5));
         ctx.takeScreenshot("funde_36b_karte_weit");
-        ctx.runOnClient(mc -> mc.player.setPos(ort[0], ort[1], ort[2]));
-        ctx.waitTicks(4);
+        welt.getServer().runCommand("execute as @a at @s run tp @s " + ort[0] + " " + ort[1] + " " + ort[2]);
+        ctx.waitTicks(40);
 
         // Notizen: „Löschen“ liegt frei über Home-Balken und App-Übersicht
         Notizen.Notiz notiz = ctx.computeOnClient(mc -> {
