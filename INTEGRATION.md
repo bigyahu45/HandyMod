@@ -2,33 +2,26 @@
 
 Seit **HandyMod 0.3.0** ist die Erweiterung in die HandyMod eingebaut. Die HandyMod bietet dafür `StartSeite.zusatzApps` an, ein Mixin ist nicht mehr nötig. Dieses Projekt enthält den Quellcode der Erweiterung und baut daraus eine neue HandyMod-JAR.
 
+**Seit 0.22.0 liegt alles in einem Projekt:** Auch der Quellcode der HandyMod selbst (`de.ja45.handy.mod`) steht unter `src/main/java`.
+Es gibt keine Basis-JAR mehr, in die die Erweiterung eingesetzt wird.
+
 ## So wird gebaut
 
 ```
-libs/handymod-0.3.0.jar ──► libs/basis/handymod-0.3.0-basis.jar   (ohne de/ja45/handy/erweiterung, automatisch)
-                                   │  kompilieren + testen gegen die Basis
-src/main/java/de/ja45/handy/erweiterung ──► build/libs/handymod-erweiterung-1.2.0.jar
-                                   │  ./gradlew handyModJar
-                                   ▼
-          build/libs/handymod-0.3.3.jar  =  HandyMod 0.3.0  −  alte Erweiterung  +  neue Erweiterung
+src/main/java            beide Teile, gemeinsam für alle Minecraft-Versionen
+src/mc26.3, src/mc26.4   was sich zwischen den Versionen unterscheidet
+libs/kern-0.3.0.jar, libs/protokoll-0.3.0.jar   werden eingepackt
+          │  ./gradlew build -Pmc=26.3   (oder 26.4)
+          ▼
+build/libs/handymod-<version>+mc26.3.jar
 ```
 
-## Neue HandyMod-Version (z. B. 0.4.0)
+## Neue Minecraft-Version
 
-1. `handymod-0.4.0.jar` plus `kern-0.4.0.jar` und `protokoll-0.4.0.jar` nach `libs/`.
-2. `gradle.properties`: `handymod_jar=libs/handymod-0.4.0.jar`, `handymod_neue_version=0.4.1`.
-3. `./gradlew build`. Kompilierfehler zeigen sofort, ob sich das UI-API geändert hat. Fast alles, was die HandyMod direkt berührt, steckt in `integration/HandyIntegration.java`.
-4. `xvfb-run ./gradlew runClientGameTest` (oder unter Windows `gradlew runClientGameTest`): 49 Prüfungen im echten Spiel.
-
-**Wichtig:** Änderst du die Erweiterung direkt im HandyMod-Projekt, übernimm die Änderungen auch hierher, sonst überschreibt `handyModJar` sie. Am einfachsten ist es, den Ordner `src/main/java/de/ja45/handy/erweiterung/` in beiden Projekten gleich zu halten.
-
-## Die Erweiterung direkt ins HandyMod-Projekt kopieren
-
-Wenn du lieber nur ein Projekt pflegst:
-
-1. `src/main/java/de/ja45/handy/erweiterung/` in das HandyMod-Projekt kopieren (ersetzt die alte Version).
-2. `assets/handymod/textures/gui/app_blockblast.png` dazulegen.
-3. Fertig. `fabric.mod.json` der HandyMod hat Einstiegspunkt und Mixin-Konfiguration schon.
+1. `versionen/<version>.properties` anlegen, am besten als Kopie der neuesten.
+2. `src/mc<version>/java` ebenso.
+3. `./gradlew build -Pmc=<version>`: Kompilierfehler zeigen, was sich geändert hat.
+4. `./gradlew runClientGameTest -Pmc=<version>`: Prüfungen im echten Spiel.
 
 ## Eine neue App für den AppStore schreiben
 
