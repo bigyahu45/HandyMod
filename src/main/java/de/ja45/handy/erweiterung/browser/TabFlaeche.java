@@ -1,12 +1,16 @@
 package de.ja45.handy.erweiterung.browser;
 
+import com.google.gson.JsonObject;
+import de.ja45.handy.erweiterung.HandyErweiterung;
 import de.ja45.handy.erweiterung.hand.Handy3D;
 import de.ja45.handy.mod.Fassung;
 import de.ja45.handy.mod.Grafik;
+import de.ja45.handy.mod.Tastatur;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import de.ja45.handy.mod.ui.Farben;
 import de.ja45.handy.mod.ui.Zeichner;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.input.CharacterEvent;
@@ -186,7 +190,20 @@ public final class TabFlaeche {
 
     // ------------------------------------------------------------------ Tastatur
 
+    /** Was in der Zwischenablage des Spiels lag, als zuletzt in einer Webseite kopiert wurde. */
+    private static String beimKopieren;
+
     public static void taste(Browser.Tab t, int taste, int mods) {
+        if (Tastatur.strg(mods) && (mods & InputConstants.MOD_ALT) == 0) {
+            // Chromium hat unter Linux oft eine andere Zwischenablage als das Spiel. Was aus anderen Programmen kommt, setzt
+            // deshalb die Mod ein; nur was zuletzt in einer Webseite kopiert wurde, kennt womöglich bloß Chromium.
+            String ablage = Minecraft.getInstance().keyboardHandler.getClipboard();
+            if (taste == InputConstants.KEY_C || taste == InputConstants.KEY_X) {
+                beimKopieren = ablage;
+            } else if (taste == InputConstants.KEY_V && !ablage.isEmpty() && !ablage.equals(beimKopieren) && einsetzen(t, ablage)) {
+                return;
+            }
+        }
         KeyEvent e = Fassung.tastendruck(taste, mods);
         t.browser.onKeyPressed(e);
         if (taste == InputConstants.KEY_RETURN || taste == InputConstants.KEY_NUMPADENTER) {
@@ -194,6 +211,18 @@ public final class TabFlaeche {
             t.browser.onCharTyped(new CharacterEvent('\r'));
         }
         t.browser.onKeyReleased(e);
+    }
+
+    private static boolean einsetzen(Browser.Tab t, String text) {
+        try {
+            JsonObject o = new JsonObject();
+            o.addProperty("text", text);
+            t.browser.getCefBrowser().getDevToolsClient().executeDevToolsMethod("Input.insertText", o.toString());
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            HandyErweiterung.LOG.debug("[HandyErweiterung] Einfügen: {}", e.toString());
+            return false; // dann eben mit Chromiums eigener Zwischenablage
+        }
     }
 
     public static void zeichen(Browser.Tab t, String zeichen) {
