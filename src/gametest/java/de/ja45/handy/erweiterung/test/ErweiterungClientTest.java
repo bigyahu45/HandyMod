@@ -159,6 +159,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
                 FundeTest.spiele(ctx, this::pruefen);
                 FundeTest.werkzeuge(ctx, welt, this::pruefen);
                 FundeTest.hand(ctx, welt, this::pruefen);
+                FundeTest.kleines(ctx, this::pruefen);
                 bericht();
                 return;
             }
@@ -272,6 +273,7 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             FundeTest.spiele(ctx, this::pruefen);
             FundeTest.werkzeuge(ctx, welt, this::pruefen);
             FundeTest.hand(ctx, welt, this::pruefen);
+            FundeTest.kleines(ctx, this::pruefen);
 
             // 3) AppStore öffnen
             ctx.runOnClient(mc -> HandyIntegration.oeffnen(new AppStoreSeite()));

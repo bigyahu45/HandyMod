@@ -12,7 +12,9 @@ import de.ja45.handy.erweiterung.musik.Musik;
 import de.ja45.handy.erweiterung.spass.Haustier;
 import de.ja45.handy.erweiterung.spass.MobRadar;
 import de.ja45.handy.erweiterung.spass.OrakelSeite;
+import de.ja45.handy.erweiterung.spass.Schrittzaehler;
 import de.ja45.handy.erweiterung.spass.Spass;
+import de.ja45.handy.erweiterung.spass.WuerfelSeite;
 import de.ja45.handy.erweiterung.spiele.blockblast.BlockBlast;
 import de.ja45.handy.erweiterung.spiele.blockblast.BlockBlastSeite;
 import de.ja45.handy.erweiterung.spiele.blockblast.BlockBlastSpiel;
@@ -24,11 +26,13 @@ import de.ja45.handy.erweiterung.spiele.minesweeper.MinesweeperSeite;
 import de.ja45.handy.erweiterung.spiele.minesweeper.MinesweeperSpiel;
 import de.ja45.handy.erweiterung.spiele.snake.SnakeSeite;
 import de.ja45.handy.erweiterung.spiele.snake.SnakeSpiel;
+import de.ja45.handy.erweiterung.spiele.zwei048.Seite2048;
 import de.ja45.handy.erweiterung.taschenlampe.Taschenlampe;
 import de.ja45.handy.erweiterung.ui.AppWechsel;
 import de.ja45.handy.erweiterung.ui.AppWechslerSeite;
 import de.ja45.handy.erweiterung.ui.NeueStartSeite;
 import de.ja45.handy.erweiterung.visuals.Visuals;
+import de.ja45.handy.erweiterung.visuals.hud.HudEditor;
 import de.ja45.handy.erweiterung.visuals.ui.FreundeSeite;
 import de.ja45.handy.erweiterung.visuals.ui.ModulSeite;
 import de.ja45.handy.erweiterung.visuals.ui.ProfileSeite;
@@ -36,6 +40,8 @@ import de.ja45.handy.erweiterung.werkzeuge.bauliste.Bauliste;
 import de.ja45.handy.erweiterung.werkzeuge.bauliste.BaulisteSeite;
 import de.ja45.handy.erweiterung.werkzeuge.bauliste.ItemWahlSeite;
 import de.ja45.handy.erweiterung.werkzeuge.farm.FarmSeite;
+import de.ja45.handy.erweiterung.werkzeuge.fuchs.FuchsZaehler;
+import de.ja45.handy.erweiterung.werkzeuge.fuchs.FuchsZaehlerSeite;
 import de.ja45.handy.erweiterung.werkzeuge.karte.Karte;
 import de.ja45.handy.erweiterung.werkzeuge.karte.KarteSeite;
 import de.ja45.handy.erweiterung.werkzeuge.notizen.Notizen;
@@ -59,6 +65,7 @@ import de.ja45.handy.mod.ui.HandyAnzeige;
 import de.ja45.handy.mod.ui.Hintergruende;
 import de.ja45.handy.mod.ui.seiten.EinstellungenSeite;
 import de.ja45.handy.mod.ui.seiten.FotoSeite;
+import de.ja45.handy.mod.ui.seiten.KameraSeite;
 import de.ja45.handy.mod.ui.seiten.SperrSeite;
 import de.ja45.handy.mod.ui.seiten.StartSeite;
 import de.ja45.handy.mod.ui.seiten.TastenSeite;
@@ -668,6 +675,165 @@ final class FundeTest {
             AppWechsel.alleSchliessen();
         });
         ctx.waitTicks(10);
+    }
+
+    /** Kleinigkeiten: Home auf Seite 2, Rückfragen, Münze, Schrittziel, Wecker, HUD-Editor, Fuchs-Zähler, Gehäuserand. */
+    static void kleines(ClientGameTestContext ctx, BiConsumer<String, Boolean> pruefen) {
+        String[] alt = ctx.computeOnClient(mc -> new String[] {HandyMod.einstellungen().modell, HandyMod.einstellungen().position});
+        ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().modell = "insel";
+            for (String app : List.of("schritte", "fuchszaehler", "wuerfel")) {
+                if (ErweiterungsApps.registry().app(app).isPresent()) {
+                    ErweiterungsApps.installationen().sofortInstallieren(app);
+                }
+            }
+            HandyMod.anzeige().home();
+            NeueStartSeite.seiteSetzen(1);
+        });
+        ctx.waitTicks(12);
+        int seite = ctx.computeOnClient(mc -> NeueStartSeite.seite());
+        home(ctx);
+        pruefen.accept("Startbildschirm: Home-Balken führt von Seite " + (seite + 1) + " zu Seite 1", seite == 1 && ctx.computeOnClient(mc -> NeueStartSeite.seite() == 0));
+
+        // 2048: Die Rückfrage gilt nur kurz
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new Seite2048()));
+        ctx.waitTicks(4);
+        ctx.runOnClient(mc -> {
+            int[] tasten = {InputConstants.KEY_LEFT, InputConstants.KEY_DOWN, InputConstants.KEY_RIGHT, InputConstants.KEY_DOWN};
+            for (int i = 0; i < 60 && Seite2048.spiel().punkte() == 0; i++) {
+                ((Seite2048) HandyMod.anzeige().aktuelle()).taste(tasten[i % 4], 0, HandyMod.anzeige());
+            }
+        });
+        ctx.waitTicks(6);
+        int punkte = Seite2048.spiel().punkte();
+        ctx.runOnClient(mc -> untersteFlaeche().run());
+        ctx.waitTicks(2);
+        ctx.takeScreenshot("funde_50_2048");
+        warteEcht(ctx, 2700);
+        ctx.runOnClient(mc -> untersteFlaeche().run());
+        ctx.waitTicks(2);
+        pruefen.accept("2048: ein später zweiter Tipp fragt erneut, statt das Spiel zu löschen (" + punkte + ")", punkte > 0 && Seite2048.spiel().punkte() == punkte);
+
+        // Würfel geworfen, Münze noch nicht: kein Ergebnis bei der Münze
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new WuerfelSeite()));
+        ctx.waitTicks(4);
+        ctx.runOnClient(mc -> untersteFlaeche().run());
+        warteEcht(ctx, 900);
+        ctx.runOnClient(mc -> tippen(130, 62));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("funde_51_muenze");
+
+        // Tagesziel: 1000 ist einstellbar
+        int ziel = ctx.computeOnClient(mc -> Spass.daten().ziel);
+        ctx.runOnClient(mc -> {
+            Spass.daten().ziel = 1337;
+            HandyIntegration.oeffnen(new Schrittzaehler());
+        });
+        ctx.waitTicks(4);
+        List<Integer> ziele = ctx.computeOnClient(mc -> {
+            List<Integer> l = new ArrayList<>();
+            for (var z : List.copyOf(((HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$ziele())) {
+                if (z.y() > 100 && z.y() < 350 && l.isEmpty()) {
+                    z.aktion().run();
+                    if (Spass.daten().ziel < 1337) {
+                        l.add(Spass.daten().ziel);
+                        z.aktion().run();
+                        l.add(Spass.daten().ziel);
+                    }
+                }
+            }
+            return l;
+        });
+        ctx.runOnClient(mc -> Spass.daten().ziel = ziel);
+        pruefen.accept("Schrittzähler: Tagesziel in glatten Schritten " + ziele, ziele.equals(List.of(1250, 1000)));
+
+        // Wecker: genau ein Hinweis
+        ctx.runOnClient(mc -> {
+            Mitteilungen.alleLoeschen();
+            HandyMod.anzeige().schliessen();
+        });
+        ctx.waitTicks(20);
+        ctx.runOnClient(mc -> Uhr.klingeln("Wecker 7:30", "Aufstehen"));
+        ctx.waitTicks(12);
+        ctx.takeScreenshot("funde_52_wecker");
+        pruefen.accept("Wecker: eine Mitteilung", ctx.computeOnClient(mc -> Mitteilungen.alle().size() == 1));
+        ctx.runOnClient(mc -> Mitteilungen.alleLoeschen());
+
+        // HUD-Editor: R fragt erst nach; Combo und Target HUD liegen ab Werk nebeneinander
+        ctx.runOnClient(mc -> {
+            Visuals.hudZuruecksetzen();
+            HudEditor.oeffnen();
+        });
+        ctx.waitTicks(6);
+        ctx.takeScreenshot("funde_53_hud_editor");
+        boolean frei = ctx.computeOnClient(mc -> {
+            var f = ((HudEditor) mc.gui.screen()).flaechen();
+            int[] a = f.get("combo");
+            int[] b = f.get("targethud");
+            return a != null && b != null && (a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1]);
+        });
+        pruefen.accept("Visuals: Combo-Zähler und Target HUD überlappen ab Werk nicht", frei);
+        ctx.runOnClient(mc -> Visuals.hud("keystrokes").x = 0.3);
+        ctx.getInput().pressKey(InputConstants.KEY_R);
+        ctx.waitTicks(2);
+        boolean blieb = ctx.computeOnClient(mc -> Visuals.hud("keystrokes").x == 0.3);
+        ctx.getInput().pressKey(InputConstants.KEY_R);
+        ctx.waitTicks(2);
+        pruefen.accept("HUD-Editor: R setzt erst nach der Rückfrage zurück", blieb && ctx.computeOnClient(mc -> Visuals.hud("keystrokes").x != 0.3));
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+
+        // Fuchs-Zähler: vorgeschlagene Höhen liegen in der Welt; Kamera; Rand von „Groß“ mit 130 %
+        ctx.runOnClient(mc -> {
+            HandyMod.anzeige().umschalten();
+            FuchsZaehler.daten().hoeheBegrenzt = false;
+            FuchsZaehler.daten().von = 60;
+            FuchsZaehler.daten().bis = 100;
+            HandyIntegration.oeffnen(new FuchsZaehlerSeite());
+        });
+        ctx.waitTicks(4);
+        int[] hoehen = ctx.computeOnClient(mc -> {
+            for (var z : List.copyOf(((HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$ziele())) {
+                if (z.y() > 100 && !FuchsZaehler.daten().hoeheBegrenzt) {
+                    z.aktion().run();
+                }
+            }
+            return new int[] {FuchsZaehler.daten().von, FuchsZaehler.daten().bis, mc.level.getMinY(), mc.level.getMaxY()};
+        });
+        pruefen.accept("Fuchs-Zähler: vorgeschlagene Höhen liegen in der Welt (" + hoehen[0] + " bis " + hoehen[1] + ")",
+                hoehen[0] != 60 && hoehen[0] >= hoehen[2] && hoehen[1] <= hoehen[3]);
+        ctx.runOnClient(mc -> {
+            FuchsZaehler.daten().hoeheBegrenzt = false;
+            HandyMod.anzeige().oeffne(new KameraSeite());
+        });
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("funde_54_kamera");
+        float groesse = ctx.computeOnClient(mc -> HandyMod.einstellungen().groesse);
+        int farbe = ctx.computeOnClient(mc -> HandyMod.einstellungen().farbe);
+        ctx.runOnClient(mc -> {
+            HandyMod.einstellungen().modell = "gross";
+            HandyMod.einstellungen().groesse = 1.3f;
+            HandyMod.einstellungen().farbe = Gehaeuse.FARBEN[3];
+            HandyMod.anzeige().home();
+            mc.gui.setScreen(new BedienScreen(HandyMod.anzeige()));
+        });
+        ctx.waitTicks(30);
+        ctx.takeScreenshot("funde_55_gross");
+        ctx.runOnClient(mc -> {
+            mc.gui.setScreen(null);
+            HandyMod.einstellungen().modell = alt[0];
+            HandyMod.einstellungen().position = alt[1];
+            HandyMod.einstellungen().groesse = groesse;
+            HandyMod.einstellungen().farbe = farbe;
+            HandyMod.anzeige().home();
+            AppWechsel.alleSchliessen();
+        });
+        ctx.waitTicks(8);
+    }
+
+    /** Aktion der Tippfläche, die am weitesten unten liegt (ohne Home-Balken und App-Übersicht). */
+    private static Runnable untersteFlaeche() {
+        return ((HandyAnzeigeZugriff) (Object) HandyMod.anzeige()).handyErweiterung$ziele().stream().filter(z -> z.y() + z.h() < 368)
+                .max(java.util.Comparator.comparingInt(z -> z.y() + z.h())).orElseThrow().aktion();
     }
 
     private static RecipeBookComponent<?> buch(Minecraft mc) {
