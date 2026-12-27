@@ -27,6 +27,7 @@ sind behoben. Die wichtigsten prüft seitdem ein eigener Durchlauf auf beiden Ve
 | Glatte Schrift und doppelt so feine Kanten auf allen Seiten | In-Game, Bilder angesehen | ✅ |
 | Kosten des feinen Bildes: Radeon-Grafikchip im Prozessor, 1920×1080, Vulkan, je dreimal gemessen | von Hand | ohne Handy 240 fps, mit Handy 230, mit feinem Bild 212 (0,4 ms pro Bild) |
 | Strg+V in Webseiten setzt Text aus der Zwischenablage des Spiels ein, „Zurück“ führt nicht auf eine leere Seite | In-Game `HANDY_NUR_VIDEOAPPS=1` | ✅ |
+| Fertige Dateien im Spiel: 26.3 (Spielhalle, TikTok), 26.4 (YouTube, Twitch), 26.4.1 (Spielhalle, Anrufe, TikTok, YouTube, Twitch, Visuals, Funde) und die beiden ohne Auto-Update (Funde) | In-Game gegen `build/libs/*.jar` | ✅ |
 
 Nicht geprüft:
 
