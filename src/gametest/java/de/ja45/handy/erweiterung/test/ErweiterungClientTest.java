@@ -1145,10 +1145,6 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> HandyIntegration.oeffnen(new BeitretenSeite().vorbelegen("Anna", "K7M2-QX9P")));
             ctx.waitTicks(10);
             ctx.takeScreenshot("08_code_eingeben");
-            // Klappt es nicht, steht der Grund auf der Seite, auch auf einem kurzen Handy sichtbar
-            ctx.runOnClient(mc -> FundeTest.untersteFlaeche().run());
-            ctx.waitTicks(10);
-            ctx.takeScreenshot("08b_code_fehler");
             ctx.runOnClient(mc -> HandyIntegration.zurueck());
 
             // 9) Beispiel-Verbindungen für die Oberfläche (zwei echte Clients: siehe JUnit-Simulation)

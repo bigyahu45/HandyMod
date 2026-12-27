@@ -1,6 +1,7 @@
 package de.ja45.handy.erweiterung.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.ja45.handy.erweiterung.familylink.ui.BeitretenSeite;
 import de.ja45.handy.erweiterung.hand.InventarHandy;
 import de.ja45.handy.erweiterung.integration.ErweiterungsApps;
 import de.ja45.handy.erweiterung.integration.HandyIntegration;
@@ -508,6 +509,13 @@ final class FundeTest {
         ctx.takeScreenshot("funde_36b_karte_weit");
         welt.getServer().runCommand("execute as @a at @s run tp @s " + ort[0] + " " + ort[1] + " " + ort[2]);
         ctx.waitTicks(40);
+
+        // Family Link: Klappt ein Code nicht, steht der Grund auf der Seite, auch auf einem kurzen Handy sichtbar
+        ctx.runOnClient(mc -> HandyIntegration.oeffnen(new BeitretenSeite().vorbelegen("Anna", "K7M2-QX9P")));
+        ctx.waitTicks(8);
+        ctx.runOnClient(mc -> untersteFlaeche().run());
+        ctx.waitTicks(8);
+        ctx.takeScreenshot("funde_36c_code_fehler");
 
         // Notizen: „Löschen“ liegt frei über Home-Balken und App-Übersicht
         Notizen.Notiz notiz = ctx.computeOnClient(mc -> {

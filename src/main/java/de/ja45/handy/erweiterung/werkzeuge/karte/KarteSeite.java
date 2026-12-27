@@ -137,7 +137,8 @@ public final class KarteSeite implements Seite {
         } else {
             umrechnung = "";
         }
-        z.text(z.gekuerzt(umrechnung, b - 16), x + 8, iy + 28, 0xFFFF9F0A);
+        passt = Math.min(1f, (b - 16f) / Math.max(1, z.font.width(umrechnung)));
+        Bausteine.textSkaliert(z, umrechnung, x + 8, iy + 28 + Math.round((1 - passt) * 4), passt, 0xFFFF9F0A);
         iy += 48;
 
         // Ziel
