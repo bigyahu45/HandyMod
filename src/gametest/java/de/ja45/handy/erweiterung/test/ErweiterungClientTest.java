@@ -479,7 +479,8 @@ public final class ErweiterungClientTest implements FabricClientGameTest {
             pruefen("Memory: alle Paare gefunden", me.spiel().fertig());
             ctx.waitTicks(15);
             ctx.takeScreenshot("me_02_geschafft");
-            pruefen("Memory: Bestwert gespeichert", lesen(ordner.resolve("spiele.json")).contains("memory.leicht.zuege"));
+            pruefen("Memory: Bestwert gespeichert", lesen(ordner.resolve("spiele.json"))
+                    .contains("memory." + me.spiel().stufe().name().toLowerCase(java.util.Locale.ROOT) + ".zuege"));
 
             MinesweeperSeite ms = new MinesweeperSeite();
             ctx.runOnClient(mc -> HandyIntegration.oeffnen(ms));

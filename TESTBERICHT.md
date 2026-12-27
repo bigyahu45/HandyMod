@@ -9,6 +9,31 @@ Drei Testebenen, alle grün (Stand 0.21.1):
 
 Dazu kommen **59 Prüfungen mit einem Test-Addon** (`HANDY_NUR_ADDONS=1`, eigener Durchlauf).
 
+## Spielhalle, TikTok und schärferes Bild (0.22.0)
+
+Jede App wurde im laufenden Spiel ferngesteuert ausprobiert, je nach App auf 26.3 oder 26.4. Dabei kamen 73 kleine Fehler heraus, sie
+sind behoben. Die wichtigsten prüft seitdem ein eigener Durchlauf auf beiden Versionen (`HANDY_NUR_FUNDE=1`).
+
+| Prüfung | Wo | Ergebnis |
+|---|---|---|
+| Spielhalle: alle sieben Spiele gegen einen zweiten Spieler, vom Einladen bis zum Ergebnis (Vier gewinnt bis zum Aufgeben) | In-Game `wetten_*` (`HANDY_NUR_WETTEN=1`), JUnit | ✅ |
+| Um Geld: Das Handy des Verlierers zahlt von selbst und genau einmal, der Gewinner erfährt es. Bis dahin gibt es keine neue Wette um Geld | In-Game | ✅ |
+| Zu wenig Geld: Die Schuld bleibt offen, gezahlt wird erst wieder auf Knopfdruck | In-Game | ✅ |
+| Schummeln: Wette ohne Zustimmung, Annehmen für den anderen, falsches Geheimnis, erfundene oder doppelte „Bezahlt“-Meldung | In-Game und JUnit | ✅ Wird abgelehnt und kostet nichts |
+| Schummeln: zurückziehen, sobald man das Ergebnis kennt | In-Game und JUnit | ✅ Die Wette platzt, niemand zahlt, und es fällt auf |
+| Zufall ist gleich verteilt, beide Handys rechnen dasselbe aus | In-Game und JUnit | ✅ |
+| TikTok: keine Seitenleiste, Video ab dem linken Rand und so breit wie das Handy | In-Game `tiktok_06` | ✅ |
+| TikTok: Regler, Taste M, Wert bleibt gespeichert | In-Game `tiktok_07`, `tiktok_08` | ✅ |
+| TikTok: still in der App-Übersicht, auf dem Startbildschirm, mit weggestecktem Handy und nach dem Neuladen im Hintergrund, auch wenn die Seite ständig weiterspielen will | In-Game `tiktok_09` | ✅ |
+| Glatte Schrift und doppelt so feine Kanten auf allen Seiten | In-Game, Bilder angesehen | ✅ |
+
+Nicht geprüft:
+
+- Bezahlen auf einem öffentlichen Server. Im Test gibt es dafür einen eigenen Bezahlbefehl in der Testwelt.
+- TikTok mit angemeldetem Konto.
+
+Grenze: Wer seine Mod verändert oder kein Geld mehr hat, kann das Bezahlen verweigern. Das Ergebnis fälschen kann er nicht.
+
 ## TikTok: Bild, Ton und Start (0.21.1)
 
 Neu ist der Browser-Prüfstand (`./gradlew browserPruefstand`): das echte Chromium der Mod ohne Minecraft, gegenüber eine nachgebaute
